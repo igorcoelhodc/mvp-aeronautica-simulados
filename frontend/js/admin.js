@@ -1,6 +1,12 @@
-// admin.js — Painel Administrativo por Cards Expansíveis (Categorias, Questões com Imagens e Gestão de Alunos)
+// admin.js — Painel Administrativo por Cards Expansíveis (Categorias, Questões, Alunos e Métricas Chart.js)
 
 import { apiRequest, apiUpload, getToken } from './api.js';
+import {
+  confirmAction,
+  createIcon,
+  renderFeedbackBanner,
+  showToast,
+} from './icons.js';
 import { initNavbar } from './navbar.js';
 
 const IMAGE_FIELD_KEYS = [
@@ -17,6 +23,13 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 
 function isSafeUploadUrl(url) {
   return typeof url === 'string' && url.startsWith('/uploads/');
+}
+
+function extractInitials(nome = '') {
+  const parts = String(nome).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'A';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 function generateStrongPassword(length = 14) {
@@ -37,7 +50,6 @@ function generateStrongPassword(length = 14) {
     chars.push(pick(all));
   }
 
-  // Embaralhamento Fisher-Yates com crypto.getRandomValues
   for (let i = chars.length - 1; i > 0; i -= 1) {
     const arr = new Uint32Array(1);
     window.crypto.getRandomValues(arr);
@@ -46,6 +58,28 @@ function generateStrongPassword(length = 14) {
   }
 
   return chars.join('');
+}
+
+function renderListSkeletons(container, count = 3) {
+  if (!container) return;
+  container.replaceChildren();
+  for (let i = 0; i < count; i += 1) {
+    const box = document.createElement('div');
+    box.className = 'surface-card p-5 bg-cloud/50 space-y-3';
+    const top = document.createElement('div');
+    top.className = 'flex justify-between items-center gap-3';
+    const b1 = document.createElement('div');
+    b1.className = 'skeleton h-5 w-44 rounded-full';
+    const b2 = document.createElement('div');
+    b2.className = 'skeleton h-8 w-28 rounded-xl';
+    top.append(b1, b2);
+    const line1 = document.createElement('div');
+    line1.className = 'skeleton h-4 w-full';
+    const line2 = document.createElement('div');
+    line2.className = 'skeleton h-4 w-2/3';
+    box.append(top, line1, line2);
+    container.appendChild(box);
+  }
 }
 
 function bootstrapAdminPage() {
@@ -156,27 +190,7 @@ function bootstrapAdminPage() {
   let chartPaginas = null;
 
   function showFeedback(el, message, type = 'error') {
-    if (!el) return;
-    if (!message) {
-      el.classList.add('hidden');
-      el.textContent = '';
-      return;
-    }
-    el.textContent = message;
-    el.classList.remove(
-      'hidden',
-      'bg-red-50',
-      'text-red-700',
-      'border-red-200',
-      'bg-emerald-50',
-      'text-emerald-700',
-      'border-emerald-200'
-    );
-    if (type === 'success') {
-      el.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
-    } else {
-      el.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
-    }
+    renderFeedbackBanner(el, message, type);
   }
 
   function formatDate(iso) {
@@ -196,12 +210,12 @@ function bootstrapAdminPage() {
       if (mobileSlot && panelEl.parentElement !== mobileSlot) {
         mobileSlot.appendChild(panelEl);
       }
-      panelEl.classList.add('mt-4');
+      panelEl.classList.add('mt-3.5');
     } else {
       if (desktopSlot && panelEl.parentElement !== desktopSlot) {
         desktopSlot.appendChild(panelEl);
       }
-      panelEl.classList.remove('mt-4');
+      panelEl.classList.remove('mt-3.5');
     }
 
     return panelEl;
@@ -228,6 +242,11 @@ function bootstrapAdminPage() {
     panels.forEach((panel) => {
       const isSelected = panel.dataset.adminPanel === activePanelKey;
       panel.classList.toggle('hidden', !isSelected);
+      if (isSelected) {
+        panel.classList.remove('admin-panel-enter');
+        void panel.offsetWidth;
+        panel.classList.add('admin-panel-enter');
+      }
     });
 
     emptyHintEl?.classList.toggle('hidden', Boolean(activePanelKey));
@@ -265,7 +284,9 @@ function bootstrapAdminPage() {
         scrollToPanel: mobileMediaQuery.matches && willOpen,
       });
       if (activePanelKey === 'alunos') {
-        loadAlunos().catch((err) => showFeedback(alunosFeedback, err.message || 'Erro ao carregar alunos.'));
+        loadAlunos({ showSkeleton: false }).catch((err) =>
+          showFeedback(alunosFeedback, err.message || 'Erro ao carregar alunos.')
+        );
       }
     });
   });
@@ -356,11 +377,13 @@ function bootstrapAdminPage() {
 
         if (file.size > MAX_UPLOAD_BYTES) {
           setWidgetStatus(widget, 'Arquivo maior que 5 MB.', true);
+          showToast('A imagem selecionada excede o limite de 5 MB.', 'error');
           fileInput.value = '';
           return;
         }
         if (file.type && !ALLOWED_IMAGE_TYPES.has(file.type)) {
           setWidgetStatus(widget, 'Use apenas JPEG, PNG ou WebP.', true);
+          showToast('Formato não suportado. Use JPEG, PNG ou WebP.', 'error');
           fileInput.value = '';
           return;
         }
@@ -379,8 +402,10 @@ function bootstrapAdminPage() {
           }
           setImageFieldValue(fieldKey, data.url);
           setWidgetStatus(widget, 'Imagem anexada.');
+          showToast('Imagem enviada com sucesso.', 'success');
         } catch (err) {
           setWidgetStatus(widget, err.message || 'Erro ao enviar imagem.', true);
+          showToast(err.message || 'Erro ao enviar imagem.', 'error');
         } finally {
           activeUploadsCount = Math.max(0, activeUploadsCount - 1);
           triggerBtn.disabled = false;
@@ -426,7 +451,6 @@ function bootstrapAdminPage() {
     questaoCancelBtn?.classList.remove('hidden');
     showFeedback(questaoFeedback, '');
 
-    // Expande automaticamente o painel "Nova Questão" e rola suavemente até o formulário
     setActivePanel('nova-questao', { allowToggleClose: false, scrollToPanel: true });
   }
 
@@ -446,7 +470,7 @@ function bootstrapAdminPage() {
     img.src = url;
     img.alt = altText;
     img.loading = 'lazy';
-    img.className = `${sizeClass} w-auto max-w-full rounded-xl border border-gray-200/80 bg-white mt-2 object-contain`;
+    img.className = `${sizeClass} w-auto max-w-full rounded-xl border border-carbon/12 bg-white p-1 mt-2.5 object-contain shadow-xs`;
     return img;
   }
 
@@ -493,7 +517,7 @@ function bootstrapAdminPage() {
       categoriasChips.replaceChildren();
       if (!categorias.length) {
         const empty = document.createElement('span');
-        empty.className = 'text-carbon/60';
+        empty.className = 'text-carbon/55 text-xs';
         empty.textContent = 'Nenhuma categoria cadastrada ainda.';
         categoriasChips.appendChild(empty);
         return;
@@ -501,15 +525,23 @@ function bootstrapAdminPage() {
 
       categorias.forEach((cat) => {
         const chip = document.createElement('span');
-        chip.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/80 border border-primary/20 text-carbon font-medium';
+        chip.className =
+          'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-carbon/10 shadow-xs text-carbon font-medium';
 
         const lic = document.createElement('strong');
-        lic.className = 'text-primary font-poppins';
+        lic.className = 'text-primary font-poppins font-bold';
         lic.textContent = cat.licenca;
 
+        const mat = document.createElement('span');
+        mat.textContent = `• ${cat.materia}`;
+
         const qtd = Number(cat.total_questoes_ativas ?? 0);
-        const sep = document.createTextNode(` • ${cat.materia} (${qtd})`);
-        chip.append(lic, sep);
+        const countPill = document.createElement('span');
+        countPill.className =
+          'ml-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary font-poppins font-semibold text-[11px]';
+        countPill.textContent = String(qtd);
+
+        chip.append(lic, mat, countPill);
         categoriasChips.appendChild(chip);
       });
     }
@@ -519,7 +551,9 @@ function bootstrapAdminPage() {
   function renderQuestoes(questoes) {
     if (cardCountQuestoes) cardCountQuestoes.textContent = String(questoes.length);
     if (questoesCountBadge) {
-      questoesCountBadge.textContent = `${questoes.length} ${questoes.length === 1 ? 'questão' : 'questões'}`;
+      questoesCountBadge.textContent = `${questoes.length} ${
+        questoes.length === 1 ? 'questão' : 'questões'
+      }`;
     }
 
     if (!listaQuestoesEl) return;
@@ -527,50 +561,49 @@ function bootstrapAdminPage() {
 
     if (!questoes.length) {
       const emptyBox = document.createElement('div');
-      emptyBox.className = 'rounded-2xl bg-cloud border border-dashed border-primary/25 p-10 text-center';
+      emptyBox.className =
+        'rounded-2xl bg-cloud/80 border border-dashed border-carbon/15 p-10 text-center space-y-2';
 
-      const icon = document.createElement('i');
-      icon.className = 'ph-duotone ph-list-magnifying-glass text-4xl text-primary/60 mb-3 block';
+      const iconWrap = document.createElement('div');
+      iconWrap.className =
+        'w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto';
+      iconWrap.appendChild(createIcon('search', 'w-5 h-5'));
 
       const title = document.createElement('p');
-      title.className = 'font-poppins font-semibold text-carbon';
+      title.className = 'font-poppins font-semibold text-base text-carbon';
       title.textContent = 'Nenhuma questão encontrada';
 
       const sub = document.createElement('p');
-      sub.className = 'text-sm text-carbon/65 mt-1';
-      sub.textContent = 'Ajuste os filtros ou cadastre uma nova questão.';
+      sub.className = 'text-sm text-carbon/60';
+      sub.textContent = 'Ajuste os filtros de busca ou cadastre uma nova questão comentada.';
 
-      emptyBox.append(icon, title, sub);
+      emptyBox.append(iconWrap, title, sub);
       listaQuestoesEl.appendChild(emptyBox);
       return;
     }
 
     questoes.forEach((q) => {
       const card = document.createElement('article');
-      card.className = `rounded-2xl p-6 border transition-all ${
-        q.ativa
-          ? 'bg-cloud border-gray-200/80 hover:border-primary/40'
-          : 'bg-gray-50/80 border-gray-200 opacity-75'
-      }`;
+      card.className = q.ativa
+        ? 'surface-card p-5 sm:p-6 bg-cloud/45 space-y-4 hover:border-primary/35 transition-colors'
+        : 'surface-card p-5 sm:p-6 bg-slate-50/80 opacity-80 space-y-4';
 
       const header = document.createElement('div');
-      header.className = 'flex flex-wrap items-center justify-between gap-3 mb-4';
+      header.className = 'flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-carbon/8';
 
       const badges = document.createElement('div');
       badges.className = 'flex flex-wrap items-center gap-2';
 
       const catBadge = document.createElement('span');
-      catBadge.className = 'px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-poppins font-semibold';
+      catBadge.className = 'badge badge-primary';
       catBadge.textContent = `${q.categoria_licenca} • ${q.categoria_materia}`;
 
       const statusBadge = document.createElement('span');
-      statusBadge.className = q.ativa
-        ? 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold'
-        : 'px-3 py-1 rounded-full bg-gray-200 text-gray-600 text-xs font-semibold';
+      statusBadge.className = q.ativa ? 'badge badge-success' : 'badge badge-neutral';
       statusBadge.textContent = q.ativa ? 'Ativa' : 'Inativa';
 
       const gabBadge = document.createElement('span');
-      gabBadge.className = 'px-3 py-1 rounded-full bg-accent/15 text-accent text-xs font-poppins font-bold';
+      gabBadge.className = 'badge badge-accent';
       gabBadge.textContent = `Gabarito: ${q.gabarito}`;
 
       badges.append(catBadge, statusBadge, gabBadge);
@@ -578,10 +611,8 @@ function bootstrapAdminPage() {
       const hasImages = IMAGE_FIELD_KEYS.some((key) => isSafeUploadUrl(q[key]));
       if (hasImages) {
         const imgBadge = document.createElement('span');
-        imgBadge.className = 'px-2.5 py-1 rounded-full bg-secondary/15 text-primary text-xs font-semibold inline-flex items-center gap-1';
-        const imgIcon = document.createElement('i');
-        imgIcon.className = 'ph-fill ph-image';
-        imgBadge.append(imgIcon, document.createTextNode('Com imagem'));
+        imgBadge.className = 'badge badge-neutral !text-primary';
+        imgBadge.append(createIcon('image', 'w-3.5 h-3.5'), document.createTextNode('Com imagem'));
         badges.appendChild(imgBadge);
       }
 
@@ -590,29 +621,24 @@ function bootstrapAdminPage() {
 
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
-      editBtn.className = 'px-3.5 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-poppins font-semibold text-carbon hover:border-primary hover:text-primary transition-colors flex items-center gap-1.5';
-      const editIcon = document.createElement('i');
-      editIcon.className = 'ph-bold ph-pencil-simple';
-      editBtn.append(editIcon, document.createTextNode('Editar'));
+      editBtn.className = 'btn btn-secondary btn-sm !py-1.5 !px-3';
+      editBtn.append(createIcon('edit', 'w-3.5 h-3.5'), document.createTextNode('Editar'));
       editBtn.addEventListener('click', () => enterEditMode(q));
       actions.appendChild(editBtn);
 
       if (q.ativa) {
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'px-3.5 py-1.5 rounded-xl bg-white border border-red-200 text-xs font-poppins font-semibold text-red-600 hover:bg-red-50 transition-colors flex items-center gap-1.5';
-        const delIcon = document.createElement('i');
-        delIcon.className = 'ph-bold ph-eye-slash';
-        delBtn.append(delIcon, document.createTextNode('Desativar'));
+        delBtn.className = 'btn btn-danger btn-sm !py-1.5 !px-3';
+        delBtn.append(createIcon('eye-off', 'w-3.5 h-3.5'), document.createTextNode('Desativar'));
         delBtn.addEventListener('click', () => handleDesativarQuestao(q.id));
         actions.appendChild(delBtn);
       } else {
         const reactivateBtn = document.createElement('button');
         reactivateBtn.type = 'button';
-        reactivateBtn.className = 'px-3.5 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs font-poppins font-semibold text-emerald-700 hover:bg-emerald-50 transition-colors flex items-center gap-1.5';
-        const actIcon = document.createElement('i');
-        actIcon.className = 'ph-bold ph-eye';
-        reactivateBtn.append(actIcon, document.createTextNode('Ativar'));
+        reactivateBtn.className =
+          'btn btn-secondary btn-sm !py-1.5 !px-3 !text-emerald-700 !border-emerald-200 hover:!bg-emerald-50';
+        reactivateBtn.append(createIcon('eye', 'w-3.5 h-3.5'), document.createTextNode('Ativar'));
         reactivateBtn.addEventListener('click', () => handleReativarQuestao(q));
         actions.appendChild(reactivateBtn);
       }
@@ -620,10 +646,8 @@ function bootstrapAdminPage() {
       header.append(badges, actions);
 
       const enunciadoWrap = document.createElement('div');
-      enunciadoWrap.className = 'mb-4';
-
       const enunciadoEl = document.createElement('h3');
-      enunciadoEl.className = 'font-poppins font-semibold text-base text-carbon leading-relaxed';
+      enunciadoEl.className = 'font-inter font-semibold text-base text-carbon leading-relaxed';
       enunciadoEl.textContent = q.enunciado;
       enunciadoWrap.appendChild(enunciadoEl);
 
@@ -631,7 +655,7 @@ function bootstrapAdminPage() {
       if (enunThumb) enunciadoWrap.appendChild(enunThumb);
 
       const altsGrid = document.createElement('div');
-      altsGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-4 text-sm';
+      altsGrid.className = 'grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm';
 
       const alts = [
         ['A', q.alternativa_a, q.alternativa_a_imagem_url],
@@ -644,14 +668,23 @@ function bootstrapAdminPage() {
         const isCorrect = q.gabarito === letra;
         const altItem = document.createElement('div');
         altItem.className = isCorrect
-          ? 'p-3 rounded-xl border border-primary/50 bg-primary/10 text-carbon font-medium'
-          : 'p-3 rounded-xl border border-gray-200/80 bg-white text-carbon/85';
+          ? 'p-3.5 rounded-xl border border-primary/40 bg-primary/[0.07] text-carbon font-medium'
+          : 'p-3.5 rounded-xl border border-carbon/10 bg-white text-carbon/85';
 
         const textLine = document.createElement('div');
-        const strong = document.createElement('strong');
-        strong.className = isCorrect ? 'text-primary font-poppins mr-1.5' : 'text-carbon/70 font-poppins mr-1.5';
-        strong.textContent = `${letra})`;
-        textLine.append(strong, document.createTextNode(texto));
+        textLine.className = 'flex items-start gap-2';
+
+        const chip = document.createElement('span');
+        chip.className = isCorrect
+          ? 'w-6 h-6 rounded-lg bg-primary text-white font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5'
+          : 'w-6 h-6 rounded-lg bg-slate-100 text-carbon/70 font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
+        chip.textContent = letra;
+
+        const span = document.createElement('span');
+        span.className = 'flex-1 leading-relaxed';
+        span.textContent = texto;
+
+        textLine.append(chip, span);
         altItem.appendChild(textLine);
 
         const altThumb = createAdminThumb(imgUrl, `Imagem da alternativa ${letra}`, 'max-h-24');
@@ -661,7 +694,8 @@ function bootstrapAdminPage() {
       });
 
       const comentarioBox = document.createElement('div');
-      comentarioBox.className = 'p-3.5 rounded-xl glass-dark text-xs sm:text-sm text-carbon/85 leading-relaxed';
+      comentarioBox.className =
+        'p-3.5 rounded-xl bg-white border-l-4 border-primary text-xs sm:text-sm text-carbon/85 leading-relaxed';
 
       const comText = document.createElement('div');
       const comLabel = document.createElement('strong');
@@ -690,20 +724,23 @@ function bootstrapAdminPage() {
 
     if (!alunos.length) {
       const emptyBox = document.createElement('div');
-      emptyBox.className = 'rounded-2xl bg-cloud border border-dashed border-primary/25 p-10 text-center';
+      emptyBox.className =
+        'rounded-2xl bg-cloud/80 border border-dashed border-carbon/15 p-10 text-center space-y-2';
 
-      const icon = document.createElement('i');
-      icon.className = 'ph-duotone ph-users-three text-4xl text-primary/60 mb-3 block';
+      const iconWrap = document.createElement('div');
+      iconWrap.className =
+        'w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto';
+      iconWrap.appendChild(createIcon('users', 'w-5 h-5'));
 
       const title = document.createElement('p');
-      title.className = 'font-poppins font-semibold text-carbon';
+      title.className = 'font-poppins font-semibold text-base text-carbon';
       title.textContent = 'Nenhum aluno encontrado';
 
       const sub = document.createElement('p');
-      sub.className = 'text-sm text-carbon/65 mt-1';
-      sub.textContent = 'Tente outro termo de busca ou aguarde novos cadastros.';
+      sub.className = 'text-sm text-carbon/60';
+      sub.textContent = 'Tente outro filtro ou aguarde novas solicitações de cadastro.';
 
-      emptyBox.append(icon, title, sub);
+      emptyBox.append(iconWrap, title, sub);
       listaAlunosEl.appendChild(emptyBox);
       return;
     }
@@ -711,10 +748,19 @@ function bootstrapAdminPage() {
     alunos.forEach((aluno) => {
       const row = document.createElement('article');
       row.className =
-        'rounded-2xl bg-cloud border border-gray-200/80 hover:border-primary/40 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all';
+        'surface-card surface-card-interactive p-5 bg-cloud/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4';
 
       const left = document.createElement('div');
-      left.className = 'space-y-1 min-w-0';
+      left.className = 'flex items-start gap-3.5 min-w-0';
+
+      const avatar = document.createElement('span');
+      avatar.className = aluno.ativo
+        ? 'w-10 h-10 rounded-2xl bg-primary/12 text-primary font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5'
+        : 'w-10 h-10 rounded-2xl bg-red-50 text-red-600 border border-red-100 font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5';
+      avatar.textContent = extractInitials(aluno.nome);
+
+      const metaWrap = document.createElement('div');
+      metaWrap.className = 'space-y-1 min-w-0';
 
       const nameLine = document.createElement('div');
       nameLine.className = 'flex flex-wrap items-center gap-2';
@@ -724,13 +770,22 @@ function bootstrapAdminPage() {
       nameEl.textContent = aluno.nome;
 
       const statusBadge = document.createElement('span');
-      statusBadge.className = aluno.ativo
-        ? 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold'
-        : 'px-2.5 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-semibold';
-      statusBadge.textContent = aluno.ativo ? 'Habilitado' : 'Desabilitado';
+      if (aluno.ativo) {
+        statusBadge.className = 'badge badge-success';
+        statusBadge.append(
+          createIcon('check-circle', 'w-3 h-3'),
+          document.createTextNode('Habilitado')
+        );
+      } else {
+        statusBadge.className = 'badge badge-danger';
+        statusBadge.append(
+          createIcon('x-circle', 'w-3 h-3'),
+          document.createTextNode('Desabilitado')
+        );
+      }
 
       const simsBadge = document.createElement('span');
-      simsBadge.className = 'px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-poppins font-semibold';
+      simsBadge.className = 'badge badge-primary';
       const totalSims = Number(aluno.total_simulados ?? 0);
       simsBadge.textContent = `${totalSims} ${totalSims === 1 ? 'simulado' : 'simulados'}`;
 
@@ -741,41 +796,36 @@ function bootstrapAdminPage() {
       emailEl.textContent = aluno.email;
 
       const metaEl = document.createElement('p');
-      metaEl.className = 'text-xs text-carbon/60';
+      metaEl.className = 'text-xs text-carbon/55';
       const finalizados = Number(aluno.simulados_finalizados ?? 0);
       metaEl.textContent = `Cadastro em ${formatDate(aluno.criado_em)} • ${finalizados} ${
         finalizados === 1 ? 'finalizado' : 'finalizados'
       }`;
 
-      left.append(nameLine, emailEl, metaEl);
+      metaWrap.append(nameLine, emailEl, metaEl);
+      left.append(avatar, metaWrap);
 
       const actions = document.createElement('div');
-      actions.className = 'flex flex-wrap items-center gap-2 shrink-0';
+      actions.className =
+        'flex flex-wrap items-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-carbon/8 shrink-0';
 
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       if (aluno.ativo) {
-        toggleBtn.className =
-          'px-3.5 py-2.5 rounded-xl bg-white border border-red-200 text-xs sm:text-sm font-poppins font-semibold text-red-600 hover:bg-red-50 transition-all inline-flex items-center justify-center gap-1.5';
-        const blockIcon = document.createElement('i');
-        blockIcon.className = 'ph-bold ph-prohibit text-base';
-        toggleBtn.append(blockIcon, document.createTextNode('Desabilitar'));
+        toggleBtn.className = 'btn btn-danger btn-sm !py-2 !px-3.5';
+        toggleBtn.append(createIcon('user-x', 'w-4 h-4'), document.createTextNode('Desabilitar'));
       } else {
         toggleBtn.className =
-          'px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-poppins font-semibold hover:bg-emerald-700 transition-all inline-flex items-center justify-center gap-1.5';
-        const checkIcon = document.createElement('i');
-        checkIcon.className = 'ph-bold ph-check-circle text-base';
-        toggleBtn.append(checkIcon, document.createTextNode('Habilitar'));
+          'btn btn-sm !py-2 !px-3.5 !bg-emerald-600 !text-white hover:!bg-emerald-700 shadow-xs';
+        toggleBtn.append(createIcon('user-check', 'w-4 h-4'), document.createTextNode('Habilitar'));
       }
       toggleBtn.addEventListener('click', () => handleToggleStatusAluno(aluno, toggleBtn));
 
       const resetBtn = document.createElement('button');
       resetBtn.type = 'button';
       resetBtn.className =
-        'px-4 py-2.5 rounded-xl bg-white border border-accent/40 text-xs sm:text-sm font-poppins font-semibold text-accent hover:bg-accent hover:text-white transition-all inline-flex items-center justify-center gap-1.5';
-      const keyIcon = document.createElement('i');
-      keyIcon.className = 'ph-bold ph-key text-base';
-      resetBtn.append(keyIcon, document.createTextNode('Resetar Senha'));
+        'btn btn-secondary btn-sm !py-2 !px-3.5 !text-accent !border-accent/30 hover:!bg-accent hover:!text-white';
+      resetBtn.append(createIcon('key', 'w-4 h-4'), document.createTextNode('Resetar Senha'));
       resetBtn.addEventListener('click', () => openResetSenhaModal(aluno));
 
       actions.append(toggleBtn, resetBtn);
@@ -828,19 +878,20 @@ function bootstrapAdminPage() {
   btnCopiarSenha?.addEventListener('click', async () => {
     const senha = resetNovaSenhaInput?.value || '';
     if (!senha) {
-      showFeedback(resetModalFeedback, 'Gere ou digite uma senha antes de copiar.');
+      showFeedback(resetModalFeedback, 'Gere ou digite uma senha antes de copiar.', 'warning');
       return;
     }
 
     try {
       await navigator.clipboard.writeText(senha);
       if (btnCopiarLabel) btnCopiarLabel.textContent = 'Copiada!';
+      showToast('Senha copiada para a área de transferência.', 'info');
       setTimeout(() => {
         if (btnCopiarLabel) btnCopiarLabel.textContent = 'Copiar senha';
       }, 2500);
     } catch {
       resetNovaSenhaInput?.select();
-      showFeedback(resetModalFeedback, 'Selecione e copie a senha manualmente (Ctrl+C).');
+      showFeedback(resetModalFeedback, 'Selecione e copie a senha manualmente (Ctrl+C).', 'info');
     }
   });
 
@@ -865,11 +916,10 @@ function bootstrapAdminPage() {
         method: 'POST',
         body: JSON.stringify({ nova_senha: novaSenha }),
       });
-      showFeedback(
-        resetModalFeedback,
-        data?.message || 'Senha atualizada com sucesso! Copie a senha acima para enviar ao aluno.',
-        'success'
-      );
+      const msg =
+        data?.message || 'Senha atualizada com sucesso! Copie a senha acima para enviar ao aluno.';
+      showFeedback(resetModalFeedback, msg, 'success');
+      showToast('Senha do aluno redefinida com sucesso!', 'success');
     } catch (err) {
       showFeedback(resetModalFeedback, err.message || 'Erro ao redefinir senha do aluno.');
     } finally {
@@ -884,7 +934,8 @@ function bootstrapAdminPage() {
     renderCategorias(data?.categorias || []);
   }
 
-  async function loadQuestoes() {
+  async function loadQuestoes({ showSkeleton = false } = {}) {
+    if (showSkeleton) renderListSkeletons(listaQuestoesEl, 3);
     const params = new URLSearchParams();
     if (filtroCategoria?.value) params.set('categoria_id', filtroCategoria.value);
     if (filtroAtiva?.value) params.set('ativa', filtroAtiva.value);
@@ -895,7 +946,8 @@ function bootstrapAdminPage() {
     renderQuestoes(data?.questoes || []);
   }
 
-  async function loadAlunos() {
+  async function loadAlunos({ showSkeleton = false } = {}) {
+    if (showSkeleton) renderListSkeletons(listaAlunosEl, 3);
     const params = new URLSearchParams();
     const busca = alunosBuscaInput?.value.trim() || '';
     const ativoFilter = alunosFiltroAtivo?.value || '';
@@ -910,11 +962,16 @@ function bootstrapAdminPage() {
   async function handleToggleStatusAluno(aluno, buttonEl) {
     const novoStatus = !aluno.ativo;
     const acao = novoStatus ? 'habilitar' : 'desabilitar';
-    if (
-      !novoStatus &&
-      !window.confirm(`Deseja desabilitar o acesso de ${aluno.nome}? O aluno será desconectado imediatamente.`)
-    ) {
-      return;
+
+    if (!novoStatus) {
+      const confirmed = await confirmAction({
+        title: 'Desabilitar acesso do aluno?',
+        message: `O acesso de ${aluno.nome} será revogado imediatamente e sessões ativas serão encerradas.`,
+        confirmText: 'Desabilitar Acesso',
+        cancelText: 'Cancelar',
+        variant: 'danger',
+      });
+      if (!confirmed) return;
     }
 
     showFeedback(alunosFeedback, '');
@@ -925,13 +982,11 @@ function bootstrapAdminPage() {
         method: 'PATCH',
         body: JSON.stringify({ ativo: novoStatus }),
       });
-      showFeedback(
-        alunosFeedback,
-        novoStatus
-          ? `Acesso de ${aluno.nome} habilitado com sucesso.`
-          : `Acesso de ${aluno.nome} desabilitado imediatamente.`,
-        'success'
-      );
+      const msg = novoStatus
+        ? `Acesso de ${aluno.nome} habilitado com sucesso.`
+        : `Acesso de ${aluno.nome} desabilitado imediatamente.`;
+      showFeedback(alunosFeedback, msg, 'success');
+      showToast(msg, 'success');
       await loadAlunos();
     } catch (err) {
       showFeedback(alunosFeedback, err.message || `Erro ao ${acao} aluno.`);
@@ -939,7 +994,7 @@ function bootstrapAdminPage() {
     }
   }
 
-  // Métricas em Tempo Real (Chart.js + Polling inteligente de 10s)
+  // Métricas em Tempo Real (Chart.js harmonizado com o Design System + Polling de 10s)
   function formatDuracao(segundos) {
     const total = Math.max(0, Math.round(Number(segundos || 0)));
     if (total < 60) return `${total}s`;
@@ -964,7 +1019,7 @@ function bootstrapAdminPage() {
       case 'tablet':
         return 'Tablet';
       default:
-        return 'Desconhecido';
+        return 'Outros';
     }
   }
 
@@ -972,7 +1027,7 @@ function bootstrapAdminPage() {
     const parts = [loc.cidade, loc.regiao, loc.pais].filter(
       (p) => p && p !== 'Desconhecido' && p !== 'Desconhecida'
     );
-    return parts.length ? parts.join(' - ') : 'Localidade desconhecida';
+    return parts.length ? parts.join(' - ') : 'Localidade não identificada';
   }
 
   function resizeMetricasCharts() {
@@ -982,6 +1037,27 @@ function bootstrapAdminPage() {
       }
     });
   }
+
+  const CHART_TOOLTIP_STYLE = {
+    backgroundColor: 'rgba(30, 43, 56, 0.94)',
+    titleColor: '#FFFFFF',
+    bodyColor: '#E2E8F0',
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    borderWidth: 1,
+    padding: 10,
+    cornerRadius: 10,
+    titleFont: { family: "'Poppins', sans-serif", size: 12, weight: '600' },
+    bodyFont: { family: "'Inter', sans-serif", size: 12 },
+  };
+
+  const CHART_AXIS_TICK = {
+    color: '#64748B',
+    font: { family: "'Inter', sans-serif", size: 11 },
+  };
+
+  const CHART_GRID_STYLE = {
+    color: 'rgba(44, 62, 80, 0.06)',
+  };
 
   function renderMetricasCharts(data) {
     if (typeof window.Chart === 'undefined') {
@@ -1011,19 +1087,25 @@ function bootstrapAdminPage() {
                 label: 'Sessões',
                 data: sessoesData,
                 borderColor: '#1E88E5',
-                backgroundColor: 'rgba(30, 136, 229, 0.14)',
+                backgroundColor: 'rgba(30, 136, 229, 0.12)',
+                borderWidth: 2.25,
                 fill: true,
-                tension: 0.35,
+                tension: 0.36,
                 pointRadius: 3,
+                pointHoverRadius: 5,
+                pointBackgroundColor: '#1E88E5',
               },
               {
                 label: 'Visitantes únicos',
                 data: unicosData,
                 borderColor: '#FF6D00',
-                backgroundColor: 'rgba(255, 109, 0, 0.08)',
+                backgroundColor: 'rgba(255, 109, 0, 0.07)',
+                borderWidth: 2.25,
                 fill: true,
-                tension: 0.35,
+                tension: 0.36,
                 pointRadius: 3,
+                pointHoverRadius: 5,
+                pointBackgroundColor: '#FF6D00',
               },
             ],
           },
@@ -1031,8 +1113,26 @@ function bootstrapAdminPage() {
             responsive: true,
             maintainAspectRatio: false,
             interaction: { mode: 'index', intersect: false },
-            plugins: { legend: { position: 'bottom' } },
-            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  usePointStyle: true,
+                  boxWidth: 8,
+                  color: '#2C3E50',
+                  font: { family: "'Inter', sans-serif", size: 12, weight: '500' },
+                },
+              },
+              tooltip: CHART_TOOLTIP_STYLE,
+            },
+            scales: {
+              x: { grid: { display: false }, ticks: CHART_AXIS_TICK },
+              y: {
+                beginAtZero: true,
+                grid: CHART_GRID_STYLE,
+                ticks: { ...CHART_AXIS_TICK, precision: 0 },
+              },
+            },
           },
         });
       } else {
@@ -1048,7 +1148,7 @@ function bootstrapAdminPage() {
       emptyDispositivos?.classList.toggle('hidden', dispositivos.length > 0);
       const labels = dispositivos.map((d) => formatDispositivoLabel(d.dispositivo_tipo));
       const values = dispositivos.map((d) => d.total_sessoes);
-      const colors = ['#1E88E5', '#00E5FF', '#FF6D00', '#2C3E50'];
+      const colors = ['#1E88E5', '#00ACC1', '#FF6D00', '#64748B'];
 
       if (!chartDispositivos) {
         chartDispositivos = new window.Chart(canvasDispositivos, {
@@ -1059,16 +1159,28 @@ function bootstrapAdminPage() {
               {
                 data: values,
                 backgroundColor: colors,
-                borderWidth: 2,
+                borderWidth: 2.5,
                 borderColor: '#FFFFFF',
+                hoverOffset: 4,
               },
             ],
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '62%',
-            plugins: { legend: { position: 'bottom' } },
+            cutout: '66%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  usePointStyle: true,
+                  boxWidth: 8,
+                  color: '#2C3E50',
+                  font: { family: "'Inter', sans-serif", size: 12, weight: '500' },
+                },
+              },
+              tooltip: CHART_TOOLTIP_STYLE,
+            },
           },
         });
       } else {
@@ -1094,7 +1206,9 @@ function bootstrapAdminPage() {
                 label: 'Sessões',
                 data: values,
                 backgroundColor: 'rgba(30, 136, 229, 0.85)',
-                borderRadius: 6,
+                hoverBackgroundColor: '#1565C0',
+                borderRadius: 8,
+                maxBarThickness: 24,
               },
             ],
           },
@@ -1102,8 +1216,18 @@ function bootstrapAdminPage() {
             indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
+            plugins: {
+              legend: { display: false },
+              tooltip: CHART_TOOLTIP_STYLE,
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                grid: CHART_GRID_STYLE,
+                ticks: { ...CHART_AXIS_TICK, precision: 0 },
+              },
+              y: { grid: { display: false }, ticks: CHART_AXIS_TICK },
+            },
           },
         });
       } else {
@@ -1129,7 +1253,9 @@ function bootstrapAdminPage() {
                 label: 'Acessos',
                 data: values,
                 backgroundColor: 'rgba(255, 109, 0, 0.85)',
-                borderRadius: 6,
+                hoverBackgroundColor: '#E65100',
+                borderRadius: 8,
+                maxBarThickness: 24,
               },
             ],
           },
@@ -1137,8 +1263,18 @@ function bootstrapAdminPage() {
             indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
+            plugins: {
+              legend: { display: false },
+              tooltip: CHART_TOOLTIP_STYLE,
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                grid: CHART_GRID_STYLE,
+                ticks: { ...CHART_AXIS_TICK, precision: 0 },
+              },
+              y: { grid: { display: false }, ticks: CHART_AXIS_TICK },
+            },
           },
         });
       } else {
@@ -1165,7 +1301,9 @@ function bootstrapAdminPage() {
       if (kpiSessoesHoje) kpiSessoesHoje.textContent = String(kpis.sessoes_hoje ?? 0);
       if (kpiAutenticadosHoje) {
         const aut = Number(kpis.usuarios_autenticados_hoje ?? 0);
-        kpiAutenticadosHoje.textContent = `${aut} ${aut === 1 ? 'usuário autenticado hoje' : 'usuários autenticados hoje'}`;
+        kpiAutenticadosHoje.textContent = `${aut} ${
+          aut === 1 ? 'usuário autenticado hoje' : 'usuários autenticados hoje'
+        }`;
       }
       if (kpiDuracaoMedia) kpiDuracaoMedia.textContent = formatDuracao(kpis.duracao_media_segundos);
       if (kpiPaginasSessao) {
@@ -1228,12 +1366,18 @@ function bootstrapAdminPage() {
 
   btnAtualizarMetricas?.addEventListener('click', () => {
     loadMetricas({ silent: false });
+    showToast('Métricas atualizadas.', 'info', 2200);
   });
 
   async function handleDesativarQuestao(id) {
-    const confirmed = window.confirm(
-      'Deseja desativar esta questão? Ela não será sorteada em novos simulados, mas permanecerá preservada no histórico de simulados já finalizados.'
-    );
+    const confirmed = await confirmAction({
+      title: 'Desativar esta questão?',
+      message:
+        'Ela deixará de ser sorteada em novos simulados, mas permanecerá preservada no histórico de simulados já finalizados.',
+      confirmText: 'Desativar Questão',
+      cancelText: 'Cancelar',
+      variant: 'danger',
+    });
     if (!confirmed) return;
 
     showFeedback(bancoFeedback, '');
@@ -1243,6 +1387,7 @@ function bootstrapAdminPage() {
         resetQuestaoFormMode();
       }
       showFeedback(bancoFeedback, 'Questão desativada com sucesso.', 'success');
+      showToast('Questão desativada (soft delete).', 'success');
       await Promise.all([loadQuestoes(), loadCategorias()]);
     } catch (err) {
       showFeedback(bancoFeedback, err.message || 'Erro ao desativar questão.');
@@ -1273,6 +1418,7 @@ function bootstrapAdminPage() {
         }),
       });
       showFeedback(bancoFeedback, 'Questão reativada com sucesso.', 'success');
+      showToast('Questão reativada no banco!', 'success');
       await Promise.all([loadQuestoes(), loadCategorias()]);
     } catch (err) {
       showFeedback(bancoFeedback, err.message || 'Erro ao reativar questão.');
@@ -1299,6 +1445,7 @@ function bootstrapAdminPage() {
       });
       if (catMateriaInput) catMateriaInput.value = '';
       showFeedback(categoriaFeedback, 'Categoria cadastrada com sucesso!', 'success');
+      showToast('Nova categoria adicionada!', 'success');
       await loadCategorias();
     } catch (err) {
       showFeedback(categoriaFeedback, err.message || 'Erro ao cadastrar categoria.');
@@ -1312,7 +1459,11 @@ function bootstrapAdminPage() {
     showFeedback(questaoFeedback, '');
 
     if (activeUploadsCount > 0) {
-      showFeedback(questaoFeedback, 'Aguarde o término do envio das imagens antes de salvar.');
+      showFeedback(
+        questaoFeedback,
+        'Aguarde o término do envio das imagens antes de salvar.',
+        'warning'
+      );
       return;
     }
 
@@ -1347,12 +1498,14 @@ function bootstrapAdminPage() {
           body: JSON.stringify(payload),
         });
         showFeedback(questaoFeedback, 'Questão atualizada com sucesso!', 'success');
+        showToast('Questão atualizada com sucesso!', 'success');
       } else {
         await apiRequest('/admin/questoes', {
           method: 'POST',
           body: JSON.stringify(payload),
         });
         showFeedback(questaoFeedback, 'Questão cadastrada com sucesso!', 'success');
+        showToast('Questão salva no banco!', 'success');
       }
 
       resetQuestaoFormMode();
@@ -1368,28 +1521,32 @@ function bootstrapAdminPage() {
     event.preventDefault();
     showFeedback(bancoFeedback, '');
     try {
-      await loadQuestoes();
+      await loadQuestoes({ showSkeleton: true });
     } catch (err) {
       showFeedback(bancoFeedback, err.message || 'Erro ao filtrar questões.');
     }
   });
 
-  filtroCategoria?.addEventListener('change', () => loadQuestoes().catch(() => {}));
-  filtroAtiva?.addEventListener('change', () => loadQuestoes().catch(() => {}));
+  filtroCategoria?.addEventListener('change', () =>
+    loadQuestoes({ showSkeleton: true }).catch(() => {})
+  );
+  filtroAtiva?.addEventListener('change', () =>
+    loadQuestoes({ showSkeleton: true }).catch(() => {})
+  );
 
   filtroLimparBtn?.addEventListener('click', () => {
     if (filtroCategoria) filtroCategoria.value = '';
     if (filtroAtiva) filtroAtiva.value = 'true';
     if (filtroBusca) filtroBusca.value = '';
     showFeedback(bancoFeedback, '');
-    loadQuestoes().catch(() => {});
+    loadQuestoes({ showSkeleton: true }).catch(() => {});
   });
 
   alunosFiltroForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     showFeedback(alunosFeedback, '');
     try {
-      await loadAlunos();
+      await loadAlunos({ showSkeleton: true });
     } catch (err) {
       showFeedback(alunosFeedback, err.message || 'Erro ao buscar alunos.');
     }
@@ -1397,14 +1554,16 @@ function bootstrapAdminPage() {
 
   alunosFiltroAtivo?.addEventListener('change', () => {
     showFeedback(alunosFeedback, '');
-    loadAlunos().catch((err) => showFeedback(alunosFeedback, err.message || 'Erro ao filtrar alunos.'));
+    loadAlunos({ showSkeleton: true }).catch((err) =>
+      showFeedback(alunosFeedback, err.message || 'Erro ao filtrar alunos.')
+    );
   });
 
   alunosLimparBtn?.addEventListener('click', () => {
     if (alunosBuscaInput) alunosBuscaInput.value = '';
     if (alunosFiltroAtivo) alunosFiltroAtivo.value = '';
     showFeedback(alunosFeedback, '');
-    loadAlunos().catch(() => {});
+    loadAlunos({ showSkeleton: true }).catch(() => {});
   });
 
   async function initAdminPage() {
@@ -1423,11 +1582,18 @@ function bootstrapAdminPage() {
 
       initNavbar(usuario);
       initImageWidgets();
+      renderListSkeletons(listaQuestoesEl, 3);
+      renderListSkeletons(listaAlunosEl, 3);
 
       loadingEl?.classList.add('hidden');
       contentEl?.classList.remove('hidden');
 
-      await Promise.all([loadCategorias(), loadQuestoes(), loadAlunos(), loadMetricas({ silent: true })]);
+      await Promise.all([
+        loadCategorias(),
+        loadQuestoes(),
+        loadAlunos(),
+        loadMetricas({ silent: true }),
+      ]);
     } catch {
       window.location.href = './login.html';
     }

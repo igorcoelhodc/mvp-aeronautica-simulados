@@ -22,192 +22,268 @@
 </head>
 <body class="font-inter antialiased relative min-h-screen flex flex-col">
 
-    <!-- BACKGROUND DINÂMICO DE NAVEGAÇÃO AÉREA -->
-    <!-- Elemento 1: VOR / Rosa dos Ventos -->
-    <svg class="nav-chart chart-vor" viewBox="0 0 200 200" fill="none" stroke="currentColor">
-        <circle cx="100" cy="100" r="80" stroke-width="1.5" stroke-dasharray="4 8" />
+    <!-- BACKGROUND DINÂMICO DE NAVEGAÇÃO AÉREA (Suavizado) -->
+    <svg class="nav-chart chart-vor" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="100" cy="100" r="80" stroke-width="1.25" stroke-dasharray="4 8" />
         <circle cx="100" cy="100" r="60" stroke-width="0.5" />
-        <path d="M100 5 L100 195 M5 100 L195 100" stroke-width="1" stroke-dasharray="10 5" />
+        <path d="M100 5 L100 195 M5 100 L195 100" stroke-width="0.8" stroke-dasharray="10 5" />
         <polygon points="95,20 105,20 100,5" fill="currentColor" />
         <text x="110" y="30" font-family="monospace" font-size="10" fill="currentColor">360°</text>
         <text x="110" y="100" font-family="monospace" font-size="12" font-weight="bold" fill="currentColor">VCP</text>
         <circle cx="100" cy="100" r="3" fill="currentColor" />
     </svg>
 
-    <!-- Elemento 2: Aerovia (Airway) e Waypoints -->
-    <svg class="nav-chart chart-airway" viewBox="0 0 400 200" fill="none" stroke="currentColor">
-        <path d="M20 150 L150 80 L280 120 L380 40" stroke-width="2" stroke-dasharray="12 6" />
+    <svg class="nav-chart chart-airway" viewBox="0 0 400 200" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M20 150 L150 80 L280 120 L380 40" stroke-width="1.5" stroke-dasharray="12 6" />
         <path d="M150 80 L200 20" stroke-width="1" stroke-dasharray="4 4" />
-        <!-- Waypoint Triangles -->
-        <polygon points="20,145 25,155 15,155" fill="none" stroke-width="2" />
-        <polygon points="150,75 155,85 145,85" fill="none" stroke-width="2" />
-        <polygon points="280,115 285,125 275,125" fill="none" stroke-width="2" />
-        <polygon points="380,35 385,45 375,45" fill="none" stroke-width="2" />
-        <!-- Textos técnicos decorativos -->
+        <polygon points="20,145 25,155 15,155" fill="none" stroke-width="1.5" />
+        <polygon points="150,75 155,85 145,85" fill="none" stroke-width="1.5" />
+        <polygon points="280,115 285,125 275,125" fill="none" stroke-width="1.5" />
+        <polygon points="380,35 385,45 375,45" fill="none" stroke-width="1.5" />
         <text x="50" y="110" font-family="monospace" font-size="10" fill="currentColor" transform="rotate(-28, 50, 110)">UZ45 • FL240</text>
         <text x="150" y="65" font-family="monospace" font-size="12" fill="currentColor">MUKIT</text>
         <text x="280" y="145" font-family="monospace" font-size="12" fill="currentColor">NIBEK</text>
     </svg>
 
-    <!-- Elemento 3: Layout de Pista (Runway) -->
-    <svg class="nav-chart chart-runway" viewBox="0 0 150 150" fill="none" stroke="currentColor">
-        <rect x="60" y="20" width="30" height="110" rx="2" stroke-width="1.5" />
+    <svg class="nav-chart chart-runway" viewBox="0 0 150 150" fill="none" stroke="currentColor" aria-hidden="true">
+        <rect x="60" y="20" width="30" height="110" rx="2" stroke-width="1.25" />
         <path d="M75 25 L75 125" stroke-width="1" stroke-dasharray="6 6" />
-        <!-- Thresholds -->
-        <path d="M65 30 L85 30 M65 120 L85 120" stroke-width="1.5" />
-        <path d="M20 50 L60 75 M130 50 L90 75" stroke-width="1" stroke-dasharray="2 4" />
-        <!-- Frequencia ILS -->
+        <path d="M65 30 L85 30 M65 120 L85 120" stroke-width="1.25" />
         <text x="20" y="45" font-family="monospace" font-size="10" fill="currentColor">ILS 109.30</text>
         <text x="63" y="15" font-family="monospace" font-size="8" fill="currentColor">RWY 09</text>
     </svg>
 
-    <!-- Elemento 4: VOR Menor Deslocado -->
-    <svg class="nav-chart chart-vor-2" viewBox="0 0 150 150" fill="none" stroke="currentColor">
+    <svg class="nav-chart chart-vor-2" viewBox="0 0 150 150" fill="none" stroke="currentColor" aria-hidden="true">
         <rect x="60" y="60" width="30" height="30" stroke-width="1" />
-        <circle cx="75" cy="75" r="5" fill="currentColor" />
+        <circle cx="75" cy="75" r="4" fill="currentColor" />
         <circle cx="75" cy="75" r="40" stroke-width="0.5" stroke-dasharray="2 4" />
         <path d="M75 15 L75 135 M15 75 L135 75" stroke-width="0.5" />
         <text x="80" y="70" font-family="monospace" font-size="10" fill="currentColor">BGC</text>
     </svg>
 
-    <!-- Blobs (Luzes de Fundo) -->
-    <div class="blob bg-primary/40 w-96 h-96 top-[-10%] left-[-10%]"></div>
-    <div class="blob bg-secondary/40 w-80 h-80 top-[20%] right-[-5%]"></div>
+    <!-- Blobs (Luzes de Fundo suaves) -->
+    <div class="blob bg-primary/35 w-96 h-96 top-[-8%] left-[-8%]"></div>
+    <div class="blob bg-secondary/30 w-80 h-80 top-[18%] right-[-5%]"></div>
 
     <!-- Navegação Padronizada -->
     <header id="app-navbar" data-page="index" class="relative z-50"></header>
 
     <main class="flex-1">
-    <!-- Hero Section -->
-    <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden z-10">
-        <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+        <!-- Hero Section -->
+        <section class="relative pt-28 pb-20 lg:pt-40 lg:pb-28 overflow-hidden z-10">
+            <div class="absolute inset-0 aero-grid-bg pointer-events-none -z-10"></div>
 
-            <div class="space-y-8 z-10">
-                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-dark text-primary font-medium text-sm border border-primary/20 backdrop-blur-md">
-                    <span class="relative flex h-3 w-3">
-                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
-                      <span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
-                    </span>
-                    Nova plataforma no ar!
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-12 lg:gap-10 items-center page-enter">
+                <!-- Coluna de Texto (7 colunas) -->
+                <div class="lg:col-span-7 space-y-7 z-10">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/80 text-primary font-poppins font-semibold text-xs tracking-wide border border-primary/20 shadow-xs backdrop-blur-md">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary"></span>
+                        </span>
+                        Padrão Oficial de Banca ANAC • PP, PC, IFR e MMA
+                    </div>
+
+                    <h1 class="font-poppins font-extrabold text-4xl sm:text-5xl lg:text-[3.5rem] text-carbon leading-[1.12] tracking-tight">
+                        Decole seus estudos com
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#00ACC1]">precisão técnica</span>
+                        e leveza.
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-carbon/75 max-w-xl leading-relaxed">
+                        Treine em simulados cronometrados com questões selecionadas por matéria, ilustrações técnicas ampliáveis e gabarito comentado para conquistar sua licença na aviação.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-3.5 pt-1">
+                        <a href="./login.html?tab=register" class="btn btn-accent btn-lg">
+                            <span>Criar Conta Gratuita</span>
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14"></path>
+                                <path d="m12 5 7 7-7 7"></path>
+                            </svg>
+                        </a>
+                        <a href="#recursos" class="btn btn-secondary btn-lg">
+                            <svg class="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                            </svg>
+                            <span>Conhecer Recursos</span>
+                        </a>
+                    </div>
+
+                    <!-- Faixa de Critérios Oficiais -->
+                    <div class="grid grid-cols-3 gap-3 sm:gap-5 pt-4 max-w-lg border-t border-carbon/10">
+                        <div>
+                            <p class="font-poppins font-bold text-xl sm:text-2xl text-carbon">20</p>
+                            <p class="text-xs text-carbon/65">Questões por prova</p>
+                        </div>
+                        <div>
+                            <p class="font-poppins font-bold text-xl sm:text-2xl text-primary">30 min</p>
+                            <p class="text-xs text-carbon/65">Tempo oficial por matéria</p>
+                        </div>
+                        <div>
+                            <p class="font-poppins font-bold text-xl sm:text-2xl text-emerald-600">&ge; 70%</p>
+                            <p class="text-xs text-carbon/65">Critério de aprovação</p>
+                        </div>
+                    </div>
                 </div>
 
-                <h1 class="font-poppins font-extrabold text-5xl lg:text-6xl text-carbon leading-tight">
-                    Decole seus estudos com <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">precisão</span> e <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">leveza</span>.
-                </h1>
+                <!-- Coluna Mockup Interativo (5 colunas) -->
+                <div class="lg:col-span-5 relative z-10 flex justify-center lg:justify-end">
+                    <div class="absolute w-72 h-72 sm:w-96 sm:h-96 bg-gradient-to-tr from-primary/15 to-secondary/15 rounded-full blur-3xl -z-10"></div>
 
-                <p class="text-lg lg:text-xl text-carbon/80 max-w-lg leading-relaxed bg-white/40 p-2 rounded-lg backdrop-blur-sm">
-                    Esqueça as apostilas monótonas. Nossa plataforma traz simulados dinâmicos e cursos para aviação com uma pegada moderna, jovem e gamificada.
+                    <div class="relative w-full max-w-md glass-strong rounded-[2rem] p-6 sm:p-7 border border-white/80">
+                        <div class="flex justify-between items-center pb-4 mb-5 border-b border-carbon/10">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full bg-red-400"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            </div>
+                            <span class="badge badge-primary">PP • Navegação Aérea</span>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between text-xs text-carbon/60 font-medium">
+                                <span>Questão 14 de 20</span>
+                                <span class="inline-flex items-center gap-1 font-poppins font-semibold text-carbon">
+                                    <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <polyline points="12 6 12 12 16 14"></polyline>
+                                    </svg>
+                                    18:42
+                                </span>
+                            </div>
+
+                            <h2 class="font-poppins font-semibold text-base sm:text-lg text-carbon leading-snug">
+                                Qual é o efeito predominante de um vento de través constante durante a aproximação final para pouso?
+                            </h2>
+
+                            <div class="space-y-2.5">
+                                <div class="p-3.5 rounded-xl border border-carbon/10 bg-white/80 flex items-center gap-3">
+                                    <span class="w-6 h-6 rounded-lg bg-cloud border border-carbon/15 text-xs font-poppins font-bold text-carbon/70 flex items-center justify-center shrink-0">A</span>
+                                    <span class="text-sm text-carbon/80">Aumento contínuo do ângulo de ataque.</span>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl border-2 border-primary bg-primary/[0.07] flex items-center gap-3 shadow-xs">
+                                    <span class="w-6 h-6 rounded-lg bg-primary text-white text-xs font-poppins font-bold flex items-center justify-center shrink-0">B</span>
+                                    <span class="text-sm font-semibold text-carbon flex-1">Deriva lateral em relação ao eixo da pista.</span>
+                                    <svg class="w-5 h-5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <path d="m9 12 2 2 4-4"></path>
+                                    </svg>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl border border-carbon/10 bg-white/80 flex items-center gap-3">
+                                    <span class="w-6 h-6 rounded-lg bg-cloud border border-carbon/15 text-xs font-poppins font-bold text-carbon/70 flex items-center justify-center shrink-0">C</span>
+                                    <span class="text-sm text-carbon/80">Redução imediata do arrasto induzido.</span>
+                                </div>
+                            </div>
+
+                            <div class="pt-3 space-y-1.5">
+                                <div class="flex justify-between text-xs font-medium text-carbon/65">
+                                    <span>Progresso da prova</span>
+                                    <span class="font-poppins font-semibold text-primary">70% concluído</span>
+                                </div>
+                                <div class="h-2 w-full bg-carbon/10 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-primary to-secondary w-[70%] rounded-full"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="hidden sm:flex absolute -right-4 -top-4 w-12 h-12 rounded-2xl bg-accent text-white shadow-lg shadow-accent/30 items-center justify-center transform rotate-6">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção de Recursos -->
+        <section id="recursos" class="py-20 sm:py-24 bg-white/90 backdrop-blur-sm relative z-10 rounded-t-[2.5rem] sm:rounded-t-[3rem] border-t border-carbon/5 shadow-[0_-12px_40px_rgba(44,62,80,0.03)]">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6">
+                <div class="text-center mb-14 space-y-3">
+                    <span class="badge badge-primary">Metodologia Focada</span>
+                    <h2 class="font-poppins font-bold text-3xl md:text-4xl text-carbon tracking-tight">
+                        Preparação objetiva, sem ruído visual
+                    </h2>
+                    <p class="text-carbon/70 text-base sm:text-lg max-w-2xl mx-auto">
+                        Cada tela foi projetada para manter seu foco no conteúdo técnico exigido nas provas oficiais da aviação civil.
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6 lg:gap-8">
+                    <!-- Card 1 -->
+                    <article class="surface-card surface-card-interactive p-7 sm:p-8 rounded-[1.75rem] bg-cloud/70">
+                        <div class="w-13 h-13 w-12 h-12 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-poppins font-semibold text-xl mb-2.5 text-carbon">Questões Selecionadas</h3>
+                        <p class="text-carbon/70 text-sm leading-relaxed">
+                            Banco curado por instrutores para PP, PC, IFR e MMA, com suporte a cartas aeronáuticas, diagramas de instrumentos e gabarito comentado.
+                        </p>
+                    </article>
+
+                    <!-- Card 2 -->
+                    <article class="surface-card surface-card-interactive p-7 sm:p-8 rounded-[1.75rem] bg-cloud/70">
+                        <div class="w-12 h-12 rounded-2xl bg-cyan-500/10 text-cyan-700 border border-cyan-500/20 flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
+                                <path d="m19 9-5 5-4-4-3 3"></path>
+                            </svg>
+                        </div>
+                        <h3 class="font-poppins font-semibold text-xl mb-2.5 text-carbon">Diagnóstico por Matéria</h3>
+                        <p class="text-carbon/70 text-sm leading-relaxed">
+                            Acompanhe sua média de acertos, histórico completo de tentativas e evolução específica em Regulamentos, Meteorologia, Navegação e Conhecimentos Técnicos.
+                        </p>
+                    </article>
+
+                    <!-- Card 3 -->
+                    <article class="surface-card surface-card-interactive p-7 sm:p-8 rounded-[1.75rem] bg-cloud/70">
+                        <div class="w-12 h-12 rounded-2xl bg-accent/10 text-accent border border-accent/20 flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="14" height="10" x="2" y="4" rx="2"></rect>
+                                <path d="M6 18h4"></path>
+                                <path d="M8 14v4"></path>
+                                <rect width="6" height="11" x="16" y="9" rx="1.5"></rect>
+                            </svg>
+                        </div>
+                        <h3 class="font-poppins font-semibold text-xl mb-2.5 text-carbon">Fluido em Qualquer Tela</h3>
+                        <p class="text-carbon/70 text-sm leading-relaxed">
+                            Interface leve e responsiva para revisar no computador, no tablet durante o briefing ou no celular nos intervalos do dia.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Final Section -->
+        <section id="comecar" class="py-20 sm:py-24 relative overflow-hidden z-10 bg-gradient-to-b from-white/90 to-blue-50/60 border-t border-carbon/5">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-6">
+                <h2 class="font-poppins font-extrabold text-3xl sm:text-4xl md:text-5xl text-carbon tracking-tight">
+                    Pronto para assumir o comando?
+                </h2>
+                <p class="text-base sm:text-lg text-carbon/75 max-w-xl mx-auto">
+                    Solicite seu acesso gratuito e treine no ritmo exato das provas oficiais da ANAC.
                 </p>
 
-                <div class="flex flex-col sm:flex-row gap-4 pt-4">
-                    <a href="./login.html?tab=register" class="bg-accent text-white px-8 py-4 rounded-2xl font-poppins font-semibold text-lg shadow-lg shadow-accent/30 hover:shadow-glow hover:-translate-y-1 transition-all flex items-center justify-center gap-2">
-                        Criar Conta Gratuita <i class="ph-bold ph-arrow-right"></i>
+                <div class="pt-2">
+                    <a href="./login.html?tab=register" class="btn btn-accent btn-lg !px-9 !py-4 !text-lg">
+                        <span>Solicitar Minha Conta</span>
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
                     </a>
-                    <a href="#recursos" class="glass px-8 py-4 rounded-2xl font-poppins font-semibold text-carbon hover:bg-white/80 transition-all flex items-center justify-center gap-2">
-                        <i class="ph-bold ph-play-circle text-primary text-xl"></i> Ver como funciona
-                    </a>
+                    <p class="mt-3.5 text-xs text-carbon/55 font-medium">
+                        Cadastro rápido • Liberação validada pelo instrutor.
+                    </p>
                 </div>
             </div>
-
-            <!-- "Dashboard" Mockup Estático -->
-            <div class="relative z-10 flex justify-center lg:justify-end">
-                <div class="absolute w-[300px] h-[300px] lg:w-[450px] lg:h-[450px] bg-gradient-to-tr from-primary/20 to-secondary/20 rounded-full blur-2xl"></div>
-
-                <div class="relative w-full max-w-md glass-dark rounded-[2rem] p-6 shadow-glass border border-white/60 bg-white/40 backdrop-blur-xl">
-                    <div class="flex justify-between items-center mb-6">
-                        <div class="flex gap-2">
-                            <div class="w-3 h-3 rounded-full bg-red-400"></div>
-                            <div class="w-3 h-3 rounded-full bg-yellow-400"></div>
-                            <div class="w-3 h-3 rounded-full bg-green-400"></div>
-                        </div>
-                        <div class="text-xs font-semibold text-primary px-3 py-1 bg-primary/10 rounded-full">Simulado de Navegação</div>
-                    </div>
-
-                    <div class="space-y-4">
-                        <h3 class="font-poppins font-semibold text-lg text-carbon">Qual o efeito do vento de través no pouso?</h3>
-
-                        <div class="space-y-3">
-                            <div class="p-3 rounded-xl border-2 border-white/50 bg-white/60 cursor-pointer hover:border-primary transition-colors flex items-center gap-3">
-                                <div class="w-5 h-5 rounded-full border-2 border-carbon/30 bg-white"></div>
-                                <span class="text-sm font-medium">Aumento da sustentação.</span>
-                            </div>
-                            <div class="p-3 rounded-xl border-2 border-primary bg-primary/10 cursor-pointer flex items-center gap-3 relative overflow-hidden shadow-sm">
-                                <div class="absolute right-0 top-0 bottom-0 w-1 bg-primary"></div>
-                                <i class="ph-fill ph-check-circle text-primary text-xl"></i>
-                                <span class="text-sm font-medium text-primary">Desvio da trajetória ideal.</span>
-                            </div>
-                            <div class="p-3 rounded-xl border-2 border-white/50 bg-white/60 cursor-pointer hover:border-primary transition-colors flex items-center gap-3">
-                                <div class="w-5 h-5 rounded-full border-2 border-carbon/30 bg-white"></div>
-                                <span class="text-sm font-medium">Redução brusca de arrasto.</span>
-                            </div>
-                        </div>
-
-                        <div class="pt-4 flex items-center gap-4">
-                            <div class="h-2 w-full bg-carbon/10 rounded-full overflow-hidden">
-                                <div class="h-full bg-accent w-2/3 rounded-full"></div>
-                            </div>
-                            <span class="text-xs font-bold text-accent">66%</span>
-                        </div>
-                    </div>
-
-                    <div class="absolute -right-8 -top-8 text-5xl text-accent transform rotate-12 drop-shadow-xl">
-                        <i class="ph-fill ph-paper-plane-tilt"></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Seção de Recursos -->
-    <section id="recursos" class="py-20 bg-white relative z-10 rounded-[3rem] shadow-[0_-10px_40px_rgba(0,0,0,0.03)] border-t border-gray-100">
-        <div class="max-w-7xl mx-auto px-6">
-            <div class="text-center mb-16">
-                <h2 class="font-poppins font-bold text-3xl md:text-4xl text-carbon mb-4">Preparação sem complicação</h2>
-                <p class="text-carbon/70 text-lg max-w-2xl mx-auto">Tudo que você precisa para passar nas bancas da ANAC, organizado em uma interface que você vai adorar usar.</p>
-            </div>
-
-            <div class="grid md:grid-cols-3 gap-8">
-                <div class="p-8 rounded-[2rem] bg-cloud border border-gray-100 hover:shadow-xl hover:-translate-y-2 transition-all group">
-                    <div class="w-16 h-16 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
-                        <i class="ph-fill ph-target"></i>
-                    </div>
-                    <h3 class="font-poppins font-semibold text-xl mb-3 text-carbon">Questões Atualizadas</h3>
-                    <p class="text-carbon/70 text-sm leading-relaxed">Nosso banco de dados é constantemente revisado com as questões mais recentes das bancas de PP, PC e IFR.</p>
-                </div>
-
-                <div class="p-8 rounded-[2rem] bg-cloud border border-gray-100 hover:shadow-xl hover:-translate-y-2 transition-all group">
-                    <div class="w-16 h-16 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
-                        <i class="ph-fill ph-chart-line-up"></i>
-                    </div>
-                    <h3 class="font-poppins font-semibold text-xl mb-3 text-carbon">Dashboard Inteligente</h3>
-                    <p class="text-carbon/70 text-sm leading-relaxed">Acompanhe seu progresso por matéria. Descubra onde estão seus pontos fracos e receba dicas de estudo personalizadas.</p>
-                </div>
-
-                <div class="p-8 rounded-[2rem] bg-cloud border border-gray-100 hover:shadow-xl hover:-translate-y-2 transition-all group">
-                    <div class="w-16 h-16 rounded-2xl bg-accent/10 text-accent flex items-center justify-center text-3xl mb-6 group-hover:scale-110 transition-transform">
-                        <i class="ph-fill ph-devices"></i>
-                    </div>
-                    <h3 class="font-poppins font-semibold text-xl mb-3 text-carbon">Estude Onde Quiser</h3>
-                    <p class="text-carbon/70 text-sm leading-relaxed">Plataforma 100% responsiva. Treine no computador de casa, no tablet durante o voo ou no celular esperando o ônibus.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CTA Final Section -->
-    <section id="comecar" class="py-24 relative overflow-hidden z-10 bg-transparent">
-        <div class="absolute top-0 w-full h-full bg-gradient-to-b from-white to-blue-50/50 -z-10 rounded-b-[3rem]"></div>
-
-        <div class="max-w-4xl mx-auto px-6 text-center">
-            <h2 class="font-poppins font-extrabold text-4xl md:text-5xl text-carbon mb-6">Pronto para assumir o controle?</h2>
-            <p class="text-xl text-carbon/80 mb-10">Junte-se aos futuros pilotos e mecânicos que estão revolucionando a forma de estudar para a aviação.</p>
-
-            <a href="./login.html?tab=register" class="inline-block bg-accent text-white px-10 py-5 rounded-2xl font-poppins font-bold text-xl shadow-xl shadow-accent/40 hover:shadow-glow hover:scale-105 transition-all">
-                Criar Minha Conta Grátis
-            </a>
-            <p class="mt-4 text-sm text-carbon/60 font-medium">Nenhum cartão de crédito necessário no cadastro.</p>
-        </div>
-    </section>
+        </section>
     </main>
 
     <!-- Rodapé Padronizado -->

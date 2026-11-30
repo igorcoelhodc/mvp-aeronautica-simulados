@@ -1,9 +1,10 @@
-// auth.js — Lógica das abas de Login/Cadastro e validação de sessão (/api/auth/me)
+// auth.js — Lógica das abas de Login/Cadastro, toggle de senha e validação de sessão (/api/auth/me)
 
 import { apiRequest, clearToken, consumeAuthNotice, getToken, setToken } from './api.js';
+import { attachPasswordToggle, renderFeedbackBanner, showToast } from './icons.js';
 import { initNavbar } from './navbar.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+function bootstrapAuth() {
   const authCard = document.getElementById('auth-card');
   const sessionPanel = document.getElementById('session-panel');
   const tabButtons = document.querySelectorAll('[data-auth-tab]');
@@ -15,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const senhaHint = document.getElementById('senha-hint');
   const submitBtn = document.getElementById('auth-submit-btn');
   const submitLabel = document.getElementById('auth-submit-label');
+  const submitIcon = document.getElementById('auth-submit-icon');
   const feedbackEl = document.getElementById('auth-feedback');
 
   const sessionNome = document.getElementById('session-nome');
@@ -24,43 +26,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const logoutBtn = document.getElementById('logout-btn');
 
   let currentMode = 'login';
+  let spinnerEl = null;
+
+  // Botão mostrar/ocultar senha idempotente
+  attachPasswordToggle(senhaInput);
 
   function setFeedback(message, type = 'error') {
-    if (!feedbackEl) return;
-    if (!message) {
-      feedbackEl.classList.add('hidden');
-      feedbackEl.textContent = '';
-      return;
-    }
-
-    feedbackEl.textContent = message;
-    feedbackEl.classList.remove(
-      'hidden',
-      'bg-red-50',
-      'text-red-700',
-      'border-red-200',
-      'bg-emerald-50',
-      'text-emerald-700',
-      'border-emerald-200'
-    );
-
-    if (type === 'success') {
-      feedbackEl.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
-    } else {
-      feedbackEl.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
-    }
+    renderFeedbackBanner(feedbackEl, message, type);
   }
 
   function setLoading(isLoading) {
     if (!submitBtn || !submitLabel) return;
     submitBtn.disabled = isLoading;
-    submitBtn.classList.toggle('opacity-70', isLoading);
-    submitBtn.classList.toggle('cursor-not-allowed', isLoading);
 
     if (isLoading) {
-      submitLabel.textContent = currentMode === 'register' ? 'Criando conta...' : 'Entrando...';
+      submitLabel.textContent = currentMode === 'register' ? 'Criando conta...' : 'Autenticando...';
+      submitIcon?.classList.add('hidden');
+      if (!spinnerEl) {
+        spinnerEl = document.createElement('span');
+        spinnerEl.className = 'btn-spinner';
+        spinnerEl.setAttribute('aria-hidden', 'true');
+      }
+      if (!submitBtn.contains(spinnerEl)) {
+        submitBtn.appendChild(spinnerEl);
+      }
     } else {
-      submitLabel.textContent = currentMode === 'register' ? 'Criar Conta Gratuita' : 'Entrar na Plataforma';
+      spinnerEl?.remove();
+      submitIcon?.classList.remove('hidden');
+      submitLabel.textContent =
+        currentMode === 'register' ? 'Criar Conta Gratuita' : 'Entrar na Plataforma';
     }
   }
 
@@ -70,10 +64,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     tabButtons.forEach((btn) => {
       const isActive = btn.dataset.authTab === currentMode;
-      btn.classList.toggle('bg-primary', isActive);
-      btn.classList.toggle('text-white', isActive);
-      btn.classList.toggle('shadow-sm', isActive);
-      btn.classList.toggle('text-carbon/70', !isActive);
+      btn.classList.toggle('bg-white', isActive);
+      btn.classList.toggle('text-primary', isActive);
+      btn.classList.toggle('shadow-xs', isActive);
+      btn.classList.toggle('text-carbon/65', !isActive);
       btn.setAttribute('aria-selected', String(isActive));
     });
 
@@ -97,12 +91,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!authCard || !sessionPanel) return;
     if (sessionNome) sessionNome.textContent = usuario.nome;
     if (sessionEmail) sessionEmail.textContent = usuario.email;
-    if (sessionPerfil) sessionPerfil.textContent = usuario.perfil;
+    if (sessionPerfil) {
+      const isAdmin = usuario.perfil === 'ADMIN';
+      sessionPerfil.textContent = usuario.perfil;
+      sessionPerfil.className = isAdmin ? 'badge badge-accent' : 'badge badge-primary';
+    }
 
     if (adminPanelLink) {
       const isAdmin = usuario.perfil === 'ADMIN';
       adminPanelLink.classList.toggle('hidden', !isAdmin);
-      adminPanelLink.classList.toggle('flex', isAdmin);
+      adminPanelLink.classList.toggle('inline-flex', isAdmin);
     }
 
     authCard.classList.add('hidden');
@@ -119,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!getToken()) {
       showAuthForm();
       const notice = consumeAuthNotice();
-      if (notice) setFeedback(notice, 'error');
+      if (notice) setFeedback(notice, 'warning');
       return;
     }
 
@@ -136,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showAuthForm();
       initNavbar(null);
       const notice = consumeAuthNotice() || (err?.status === 403 ? err.message : '');
-      if (notice) setFeedback(notice, 'error');
+      if (notice) setFeedback(notice, 'warning');
     }
   }
 
@@ -150,8 +148,9 @@ document.addEventListener('DOMContentLoaded', () => {
       form?.reset();
       setMode('login');
       showAuthForm();
-      initNavbar();
-      setFeedback('Você saiu da sua conta.', 'success');
+      initNavbar(null);
+      setFeedback('Sessão encerrada com segurança.', 'info');
+      showToast('Você saiu da sua conta.', 'info');
     });
   }
 
@@ -166,12 +165,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (currentMode === 'register') {
         const nome = nomeInput?.value.trim() || '';
         if (nome.length < 2) {
-          setFeedback('Informe seu nome completo (pelo menos 2 caracteres).');
+          setFeedback('Informe seu nome completo (pelo menos 2 caracteres).', 'error');
           nomeInput?.focus();
           return;
         }
         if (senha.length < 8) {
-          setFeedback('A senha deve ter pelo menos 8 caracteres.');
+          setFeedback('A senha deve ter pelo menos 8 caracteres.', 'error');
           senhaInput?.focus();
           return;
         }
@@ -194,11 +193,11 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentMode === 'register' && (data?.aguardando_aprovacao || !data?.token)) {
           form.reset();
           setMode('login');
-          setFeedback(
+          const pendingMsg =
             data?.message ||
-              'Cadastro realizado com sucesso! Sua conta está aguardando liberação do instrutor para acessar os simulados.',
-            'success'
-          );
+            'Cadastro recebido! Sua conta aguarda liberação do instrutor para acessar os simulados.';
+          setFeedback(pendingMsg, 'info');
+          showToast('Cadastro enviado para aprovação do instrutor!', 'success');
           return;
         }
 
@@ -210,11 +209,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (usuario?.perfil === 'ADMIN') {
           showSession(usuario);
           initNavbar(usuario);
+          showToast(`Bem-vindo, ${usuario.nome.split(' ')[0]}!`, 'success');
         } else {
           window.location.href = './dashboard.html';
         }
       } catch (err) {
-        setFeedback(err.message || 'Não foi possível concluir a autenticação.');
+        const isDisabled =
+          err?.status === 403 ||
+          String(err?.message || '').toLowerCase().includes('desabilitada');
+        setFeedback(
+          err.message || 'Não foi possível concluir a autenticação.',
+          isDisabled ? 'warning' : 'error'
+        );
       } finally {
         setLoading(false);
       }
@@ -224,4 +230,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
   setMode(params.get('tab') === 'register' ? 'register' : 'login');
   verifyExistingSession();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrapAuth);
+} else {
+  bootstrapAuth();
+}

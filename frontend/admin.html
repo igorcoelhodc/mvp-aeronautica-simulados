@@ -26,49 +26,75 @@
 <body class="font-inter antialiased relative min-h-screen flex flex-col">
 
     <!-- BACKGROUND DINÂMICO DE NAVEGAÇÃO AÉREA -->
-    <svg class="nav-chart chart-vor" viewBox="0 0 200 200" fill="none" stroke="currentColor">
-        <circle cx="100" cy="100" r="80" stroke-width="1.5" stroke-dasharray="4 8" />
+    <svg class="nav-chart chart-vor" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="100" cy="100" r="80" stroke-width="1.25" stroke-dasharray="4 8" />
         <circle cx="100" cy="100" r="60" stroke-width="0.5" />
-        <path d="M100 5 L100 195 M5 100 L195 100" stroke-width="1" stroke-dasharray="10 5" />
+        <path d="M100 5 L100 195 M5 100 L195 100" stroke-width="0.8" stroke-dasharray="10 5" />
         <text x="110" y="100" font-family="monospace" font-size="12" font-weight="bold" fill="currentColor">VCP</text>
         <circle cx="100" cy="100" r="3" fill="currentColor" />
     </svg>
-    <svg class="nav-chart chart-airway" viewBox="0 0 400 200" fill="none" stroke="currentColor">
-        <path d="M20 150 L150 80 L280 120 L380 40" stroke-width="2" stroke-dasharray="12 6" />
-        <polygon points="150,75 155,85 145,85" fill="none" stroke-width="2" />
-        <polygon points="280,115 285,125 275,125" fill="none" stroke-width="2" />
+    <svg class="nav-chart chart-airway" viewBox="0 0 400 200" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M20 150 L150 80 L280 120 L380 40" stroke-width="1.5" stroke-dasharray="12 6" />
         <text x="50" y="110" font-family="monospace" font-size="10" fill="currentColor" transform="rotate(-28, 50, 110)">UZ45 • FL240</text>
     </svg>
 
-    <!-- Blobs (Luzes de Fundo) -->
-    <div class="blob bg-primary/40 w-96 h-96 top-[-10%] left-[-10%]"></div>
-    <div class="blob bg-secondary/40 w-80 h-80 top-[25%] right-[-5%]"></div>
+    <div class="blob bg-primary/30 w-96 h-96 top-[-10%] left-[-10%]"></div>
+    <div class="blob bg-secondary/25 w-80 h-80 top-[25%] right-[-5%]"></div>
 
     <!-- Navegação Padronizada -->
     <header id="app-navbar" data-page="admin" class="relative z-50"></header>
 
-    <!-- Estado de Validação de Acesso -->
-    <div id="admin-loading" class="relative z-10 flex-1 flex items-center justify-center px-6 pt-28 pb-16">
-        <div class="glass-dark rounded-[2rem] p-8 shadow-glass border border-white/60 bg-white/60 backdrop-blur-xl text-center space-y-3 max-w-md w-full">
-            <i class="ph-bold ph-shield-check text-4xl text-primary animate-pulse"></i>
-            <p class="font-poppins font-semibold text-carbon">Verificando credenciais de administrador...</p>
+    <!-- Skeleton Loader de Validação de Acesso -->
+    <div id="admin-loading" aria-busy="true" aria-label="Carregando painel administrativo" class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-8">
+        <div class="space-y-3">
+            <div class="skeleton h-6 w-56 rounded-full"></div>
+            <div class="skeleton h-10 w-80"></div>
+            <div class="skeleton h-4 w-full max-w-lg"></div>
         </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div class="glass rounded-[1.5rem] p-5 space-y-4">
+                <div class="flex justify-between"><div class="skeleton w-11 h-11 rounded-2xl"></div><div class="skeleton w-10 h-6 rounded-full"></div></div>
+                <div class="space-y-2"><div class="skeleton h-5 w-28"></div><div class="skeleton h-3.5 w-full"></div></div>
+            </div>
+            <div class="glass rounded-[1.5rem] p-5 space-y-4">
+                <div class="flex justify-between"><div class="skeleton w-11 h-11 rounded-2xl"></div><div class="skeleton w-16 h-6 rounded-full"></div></div>
+                <div class="space-y-2"><div class="skeleton h-5 w-32"></div><div class="skeleton h-3.5 w-full"></div></div>
+            </div>
+            <div class="glass rounded-[1.5rem] p-5 space-y-4">
+                <div class="flex justify-between"><div class="skeleton w-11 h-11 rounded-2xl"></div><div class="skeleton w-10 h-6 rounded-full"></div></div>
+                <div class="space-y-2"><div class="skeleton h-5 w-36"></div><div class="skeleton h-3.5 w-full"></div></div>
+            </div>
+            <div class="glass rounded-[1.5rem] p-5 space-y-4">
+                <div class="flex justify-between"><div class="skeleton w-11 h-11 rounded-2xl"></div><div class="skeleton w-10 h-6 rounded-full"></div></div>
+                <div class="space-y-2"><div class="skeleton h-5 w-24"></div><div class="skeleton h-3.5 w-full"></div></div>
+            </div>
+            <div class="glass rounded-[1.5rem] p-5 space-y-4">
+                <div class="flex justify-between"><div class="skeleton w-11 h-11 rounded-2xl"></div><div class="skeleton w-12 h-6 rounded-full"></div></div>
+                <div class="space-y-2"><div class="skeleton h-5 w-24"></div><div class="skeleton h-3.5 w-full"></div></div>
+            </div>
+        </div>
+        <div class="skeleton h-28 w-full rounded-[2rem]"></div>
     </div>
 
     <!-- Conteúdo Principal (exibido somente após confirmação de perfil ADMIN em /api/auth/me) -->
-    <main id="admin-content" class="hidden relative z-10 flex-1 max-w-7xl w-full mx-auto px-6 pt-28 pb-16 space-y-8">
+    <main id="admin-content" class="hidden relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-8 page-enter">
 
         <!-- Cabeçalho -->
         <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-dark text-primary font-medium text-xs border border-primary/20 mb-3">
-                    <i class="ph-fill ph-seal-check text-base"></i>
+            <div class="space-y-2">
+                <span class="badge badge-primary">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
+                        <path d="m9 12 2 2 4-4"></path>
+                    </svg>
                     Curadoria e Gestão Administrativa
-                </div>
-                <h1 class="font-poppins font-extrabold text-3xl md:text-4xl text-carbon">
-                    Painel <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Administrativo</span>
+                </span>
+                <h1 class="font-poppins font-extrabold text-3xl md:text-4xl text-carbon tracking-tight">
+                    Painel <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#00ACC1]">Administrativo</span>
                 </h1>
-                <p class="text-carbon/70 mt-1 text-sm md:text-base">Escolha uma ferramenta abaixo para gerenciar categorias, questões comentadas ou contas de alunos.</p>
+                <p class="text-carbon/70 text-sm md:text-base max-w-2xl">
+                    Selecione um módulo abaixo para gerenciar bancas/matérias, cadastrar questões comentadas, liberar contas de alunos ou acompanhar métricas em tempo real.
+                </p>
             </div>
         </section>
 
@@ -76,19 +102,25 @@
         <section aria-label="Menu do painel administrativo" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
             <!-- Card 1: Categorias -->
             <div class="flex flex-col">
-                <button type="button" data-admin-card="categorias" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border-2 border-white/60 shadow-glass flex flex-col justify-between gap-4 focus:outline-none">
+                <button type="button" data-admin-card="categorias" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
-                        <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-2xl">
-                            <i class="ph-fill ph-folders"></i>
+                        <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path>
+                                <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path>
+                                <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path>
+                            </svg>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="card-count-categorias" class="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-poppins font-semibold">0</span>
-                            <i class="ph-bold ph-caret-down md:hidden admin-card-chevron text-carbon/50 text-lg"></i>
+                            <span id="card-count-categorias" class="badge badge-primary">0</span>
+                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-carbon/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-lg text-carbon">Categorias</h2>
-                        <p class="text-xs text-carbon/70 mt-1">Criar e consultar combinações de licença + matéria.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Categorias</h2>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Criar e consultar combinações de licença + matéria.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="categorias" class="md:hidden"></div>
@@ -96,19 +128,25 @@
 
             <!-- Card 2: Nova Questão -->
             <div class="flex flex-col">
-                <button type="button" data-admin-card="nova-questao" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border-2 border-white/60 shadow-glass flex flex-col justify-between gap-4 focus:outline-none">
+                <button type="button" data-admin-card="nova-questao" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
-                        <div class="w-12 h-12 rounded-2xl bg-accent/10 text-accent flex items-center justify-center text-2xl">
-                            <i class="ph-fill ph-note-pencil"></i>
+                        <div class="w-11 h-11 rounded-2xl bg-accent/10 text-accent border border-accent/20 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M8 12h8"></path>
+                                <path d="M12 8v8"></path>
+                            </svg>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="card-badge-questao" class="px-3 py-1 rounded-full bg-accent/15 text-accent text-xs font-poppins font-semibold">Cadastrar</span>
-                            <i class="ph-bold ph-caret-down md:hidden admin-card-chevron text-carbon/50 text-lg"></i>
+                            <span id="card-badge-questao" class="badge badge-accent">Cadastrar</span>
+                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-carbon/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-lg text-carbon">Nova Questão</h2>
-                        <p class="text-xs text-carbon/70 mt-1">Cadastrar ou editar questão comentada com imagens.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Nova Questão</h2>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Cadastrar ou editar questão comentada com imagens.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="nova-questao" class="md:hidden"></div>
@@ -116,19 +154,25 @@
 
             <!-- Card 3: Banco de Questões -->
             <div class="flex flex-col">
-                <button type="button" data-admin-card="banco-questoes" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border-2 border-white/60 shadow-glass flex flex-col justify-between gap-4 focus:outline-none">
+                <button type="button" data-admin-card="banco-questoes" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
-                        <div class="w-12 h-12 rounded-2xl bg-secondary/15 text-primary flex items-center justify-center text-2xl">
-                            <i class="ph-fill ph-database"></i>
+                        <div class="w-11 h-11 rounded-2xl bg-cyan-500/10 text-cyan-700 border border-cyan-500/20 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                                <path d="M3 5v14a9 3 0 0 0 18 0V5"></path>
+                                <path d="M3 12a9 3 0 0 0 18 0"></path>
+                            </svg>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="card-count-questoes" class="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-poppins font-semibold">0</span>
-                            <i class="ph-bold ph-caret-down md:hidden admin-card-chevron text-carbon/50 text-lg"></i>
+                            <span id="card-count-questoes" class="badge badge-primary">0</span>
+                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-carbon/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-lg text-carbon">Banco de Questões</h2>
-                        <p class="text-xs text-carbon/70 mt-1">Filtrar, editar, ativar e desativar questões.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Banco de Questões</h2>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Filtrar, revisar, editar, ativar e desativar itens.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="banco-questoes" class="md:hidden"></div>
@@ -136,19 +180,26 @@
 
             <!-- Card 4: Alunos -->
             <div class="flex flex-col">
-                <button type="button" data-admin-card="alunos" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border-2 border-white/60 shadow-glass flex flex-col justify-between gap-4 focus:outline-none">
+                <button type="button" data-admin-card="alunos" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">
-                            <i class="ph-fill ph-users-three"></i>
+                        <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="card-count-alunos" class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-poppins font-semibold">0</span>
-                            <i class="ph-bold ph-caret-down md:hidden admin-card-chevron text-carbon/50 text-lg"></i>
+                            <span id="card-count-alunos" class="badge badge-success">0</span>
+                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-carbon/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-lg text-carbon">Alunos</h2>
-                        <p class="text-xs text-carbon/70 mt-1">Buscar contas, liberar/bloquear acesso e resetar senhas.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Alunos</h2>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Habilitar novos cadastros, bloquear ou resetar senhas.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="alunos" class="md:hidden"></div>
@@ -156,22 +207,27 @@
 
             <!-- Card 5: Métricas -->
             <div class="flex flex-col">
-                <button type="button" data-admin-card="metricas" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border-2 border-white/60 shadow-glass flex flex-col justify-between gap-4 focus:outline-none">
+                <button type="button" data-admin-card="metricas" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
-                        <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-2xl">
-                            <i class="ph-fill ph-chart-line-up"></i>
+                        <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
+                                <path d="m19 9-5 5-4-4-3 3"></path>
+                            </svg>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="card-count-online" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-poppins font-semibold">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span id="card-count-online" class="badge badge-success">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                                 <span id="card-online-num">0</span>
                             </span>
-                            <i class="ph-bold ph-caret-down md:hidden admin-card-chevron text-carbon/50 text-lg"></i>
+                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-carbon/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m6 9 6 6 6-6"></path>
+                            </svg>
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-lg text-carbon">Métricas</h2>
-                        <p class="text-xs text-carbon/70 mt-1">Acessos em tempo real, dispositivos e páginas.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Métricas</h2>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Acessos ao vivo, dispositivos, regiões e páginas.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="metricas" class="md:hidden"></div>
@@ -179,32 +235,41 @@
         </section>
 
         <!-- Placeholder quando nenhum card está expandido -->
-        <div id="admin-empty-hint" class="glass rounded-[2rem] p-8 text-center border border-dashed border-primary/25 text-carbon/70 text-sm">
-            <i class="ph-duotone ph-hand-pointing text-3xl text-primary/70 mb-2 block"></i>
-            Clique em um dos cards acima para expandir a ferramenta desejada.
+        <div id="admin-empty-hint" class="glass rounded-[2rem] p-9 text-center border border-dashed border-primary/25 space-y-2">
+            <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path>
+                    <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path>
+                    <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path>
+                </svg>
+            </div>
+            <p class="font-poppins font-semibold text-sm text-carbon">Selecione um módulo acima para começar</p>
+            <p class="text-xs text-carbon/60">Clique em qualquer um dos 5 cards para abrir suas ferramentas de gestão.</p>
         </div>
 
         <!-- Container Desktop para o painel expandido (em mobile o painel é movido para o slot logo abaixo do card) -->
         <div id="admin-desktop-slot">
 
         <!-- PAINEL 1: Categorias (Licença + Matéria) -->
-        <section id="painel-categorias" data-admin-panel="categorias" class="hidden scroll-mt-24 admin-panel-enter glass-dark rounded-[2rem] p-6 sm:p-8 shadow-glass border border-white/60 bg-white/60 backdrop-blur-xl space-y-6">
-            <div class="flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-2xl">
-                        <i class="ph-fill ph-folders"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-poppins font-bold text-2xl text-carbon">Categorias (Licença + Matéria)</h2>
-                        <p class="text-sm text-carbon/70">Crie novas combinações de licença ANAC e matéria para classificar o banco de questões.</p>
-                    </div>
+        <section id="painel-categorias" data-admin-panel="categorias" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80 space-y-6">
+            <div class="flex items-start sm:items-center gap-3.5 pb-4 border-b border-carbon/8">
+                <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path>
+                        <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path>
+                        <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Categorias (Licença + Matéria)</h2>
+                    <p class="text-xs sm:text-sm text-carbon/65">Crie novas combinações de licença ANAC e matéria para classificar o banco de questões.</p>
                 </div>
             </div>
 
             <form id="categoria-form" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                 <div class="md:col-span-4">
-                    <label for="cat-licenca" class="block text-sm font-medium text-carbon mb-1.5">Licença / Banca</label>
-                    <select id="cat-licenca" name="licenca" required class="w-full px-4 py-3 rounded-xl bg-white/85 border border-gray-200 text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <label for="cat-licenca" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Licença / Banca</label>
+                    <select id="cat-licenca" name="licenca" required class="input-field">
                         <option value="PPA">PPA — Piloto Privado Avião</option>
                         <option value="PCA">PCA — Piloto Comercial Avião</option>
                         <option value="PPH">PPH — Piloto Privado Helicóptero</option>
@@ -218,40 +283,48 @@
                 </div>
 
                 <div class="md:col-span-5">
-                    <label for="cat-materia" class="block text-sm font-medium text-carbon mb-1.5">Matéria</label>
-                    <input id="cat-materia" name="materia" type="text" required maxlength="120" placeholder="Ex.: Regulamentos de Tráfego Aéreo" class="w-full px-4 py-3 rounded-xl bg-white/85 border border-gray-200 text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <label for="cat-materia" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Matéria</label>
+                    <input id="cat-materia" name="materia" type="text" required maxlength="120" placeholder="Ex.: Regulamentos de Tráfego Aéreo" class="input-field">
                 </div>
 
                 <div class="md:col-span-3">
-                    <button id="cat-submit-btn" type="submit" class="w-full bg-primary text-white px-6 py-3 rounded-xl font-poppins font-semibold text-sm shadow-md shadow-primary/25 hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
-                        <i class="ph-bold ph-plus-circle text-lg"></i> Nova Categoria
+                    <button id="cat-submit-btn" type="submit" class="btn btn-primary w-full !py-3 !rounded-xl">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M8 12h8"></path>
+                            <path d="M12 8v8"></path>
+                        </svg>
+                        <span>Nova Categoria</span>
                     </button>
                 </div>
             </form>
 
-            <p id="categoria-feedback" role="alert" class="hidden px-4 py-3 rounded-xl border text-sm font-medium"></p>
+            <div id="categoria-feedback" role="alert" class="hidden"></div>
 
-            <div>
-                <p class="text-xs font-semibold text-carbon/60 uppercase tracking-wide mb-2.5">Categorias ativas</p>
+            <div class="pt-2">
+                <p class="text-xs font-poppins font-semibold text-carbon/55 uppercase tracking-wider mb-3">Categorias ativas e volume de questões</p>
                 <div id="categorias-chips" class="flex flex-wrap gap-2 text-xs"></div>
             </div>
         </section>
 
         <!-- PAINEL 2: Formulário de Cadastro / Edição de Questões Comentadas -->
-        <section id="painel-nova-questao" data-admin-panel="nova-questao" class="hidden scroll-mt-24 admin-panel-enter glass-dark rounded-[2rem] p-6 sm:p-8 shadow-glass border border-white/60 bg-white/60 backdrop-blur-xl">
-            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-accent/10 text-accent flex items-center justify-center text-2xl">
-                        <i class="ph-fill ph-note-pencil"></i>
+        <section id="painel-nova-questao" data-admin-panel="nova-questao" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-carbon/8">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-accent/10 text-accent border border-accent/20 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9"></path>
+                            <path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"></path>
+                        </svg>
                     </div>
                     <div>
-                        <h2 id="questao-form-title" class="font-poppins font-bold text-2xl text-carbon">Cadastrar Questão Comentada</h2>
-                        <p class="text-sm text-carbon/70">Preencha o enunciado, as quatro alternativas (A–D), o gabarito, o comentário técnico e imagens opcionais.</p>
+                        <h2 id="questao-form-title" class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Cadastrar Questão Comentada</h2>
+                        <p class="text-xs sm:text-sm text-carbon/65">Preencha o enunciado, as alternativas (A–D), o gabarito oficial, o comentário técnico e anexos opcionais.</p>
                     </div>
                 </div>
 
-                <span id="questao-edit-badge" class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-accent/15 text-accent text-xs font-poppins font-semibold">
-                    <i class="ph-fill ph-pencil-simple"></i> Modo de Edição
+                <span id="questao-edit-badge" class="hidden badge badge-accent">
+                    Modo de Edição
                 </span>
             </div>
 
@@ -259,182 +332,236 @@
                 <input type="hidden" id="questao-id" name="id">
 
                 <div>
-                    <label for="categoria_id" class="block text-sm font-medium text-carbon mb-1.5">Categoria (Licença / Matéria)</label>
-                    <select id="categoria_id" name="categoria_id" required class="w-full px-4 py-3 rounded-xl bg-white/85 border border-gray-200 text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <label for="categoria_id" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Categoria (Licença / Matéria)</label>
+                    <select id="categoria_id" name="categoria_id" required class="input-field">
                         <option value="">Selecione a categoria</option>
                     </select>
                 </div>
 
                 <div>
-                    <label for="gabarito" class="block text-sm font-medium text-carbon mb-1.5">Gabarito (Alternativa Correta)</label>
-                    <select id="gabarito" name="gabarito" required class="w-full px-4 py-3 rounded-xl bg-white/85 border border-gray-200 text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
-                        <option value="A">A</option>
-                        <option value="B">B</option>
-                        <option value="C">C</option>
-                        <option value="D">D</option>
+                    <label for="gabarito" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Gabarito Oficial</label>
+                    <select id="gabarito" name="gabarito" required class="input-field font-poppins font-semibold">
+                        <option value="A">Alternativa A</option>
+                        <option value="B">Alternativa B</option>
+                        <option value="C">Alternativa C</option>
+                        <option value="D">Alternativa D</option>
                     </select>
                 </div>
 
-                <div class="md:col-span-2">
-                    <label for="enunciado" class="block text-sm font-medium text-carbon mb-1.5">Enunciado da Questão</label>
-                    <textarea id="enunciado" name="enunciado" rows="3" required placeholder="Digite o enunciado completo..." class="w-full px-4 py-3 rounded-xl bg-white/85 border border-gray-200 text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"></textarea>
-                    <div data-image-field="enunciado_imagem_url" class="mt-2 flex flex-wrap items-center gap-3">
+                <div class="md:col-span-2 surface-card p-4 sm:p-5 bg-cloud/55 space-y-2.5">
+                    <label for="enunciado" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Enunciado da Questão</label>
+                    <textarea id="enunciado" name="enunciado" rows="3" required placeholder="Digite o enunciado completo da questão..." class="input-field"></textarea>
+                    <div data-image-field="enunciado_imagem_url" class="pt-1 flex flex-wrap items-center gap-3">
                         <input type="hidden" name="enunciado_imagem_url" data-image-url>
                         <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" data-image-file>
-                        <button type="button" data-image-trigger class="px-3 py-1.5 rounded-lg bg-white/85 border border-gray-200 text-xs font-poppins font-semibold text-carbon hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-1.5">
-                            <i class="ph-bold ph-image text-sm"></i> <span data-image-btn-label>Anexar imagem</span>
+                        <button type="button" data-image-trigger class="btn btn-secondary btn-sm">
+                            <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                                <circle cx="9" cy="9" r="2"></circle>
+                                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                            </svg>
+                            <span data-image-btn-label>Anexar imagem</span>
                         </button>
                         <span data-image-status class="text-xs text-carbon/65"></span>
-                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl bg-white/90 border border-primary/25">
-                            <img data-image-preview alt="Preview do enunciado" class="h-12 w-16 object-cover rounded-lg border border-gray-100">
+                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl bg-white border border-primary/25 shadow-xs">
+                            <img data-image-preview alt="Preview do enunciado" class="h-12 w-16 object-cover rounded-lg border border-carbon/10">
                             <button type="button" data-image-remove title="Remover imagem" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
-                                <i class="ph-bold ph-trash text-sm"></i>
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 6h18"></path>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                </svg>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div>
-                    <label for="alternativa_a" class="block text-sm font-medium text-carbon mb-1.5">Alternativa A</label>
-                    <input id="alternativa_a" name="alternativa_a" type="text" required class="w-full px-4 py-3 rounded-xl bg-white/85 border border-gray-200 text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
-                    <div data-image-field="alternativa_a_imagem_url" class="mt-2 flex flex-wrap items-center gap-2.5">
+                <div class="surface-card p-4 bg-white/80 space-y-2">
+                    <label for="alternativa_a" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Alternativa A</label>
+                    <input id="alternativa_a" name="alternativa_a" type="text" required placeholder="Texto da alternativa A" class="input-field">
+                    <div data-image-field="alternativa_a_imagem_url" class="pt-1 flex flex-wrap items-center gap-2.5">
                         <input type="hidden" name="alternativa_a_imagem_url" data-image-url>
                         <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" data-image-file>
-                        <button type="button" data-image-trigger class="px-3 py-1.5 rounded-lg bg-white/85 border border-gray-200 text-xs font-poppins font-semibold text-carbon hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-1.5">
-                            <i class="ph-bold ph-image text-sm"></i> <span data-image-btn-label>Anexar imagem</span>
+                        <button type="button" data-image-trigger class="btn btn-secondary btn-sm !py-1.5 !px-3 !text-xs">
+                            <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                                <circle cx="9" cy="9" r="2"></circle>
+                                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                            </svg>
+                            <span data-image-btn-label>Anexar imagem</span>
                         </button>
                         <span data-image-status class="text-xs text-carbon/65"></span>
-                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl bg-white/90 border border-primary/25">
-                            <img data-image-preview alt="Preview da alternativa A" class="h-10 w-14 object-cover rounded-lg border border-gray-100">
+                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl bg-white border border-primary/25">
+                            <img data-image-preview alt="Preview da alternativa A" class="h-10 w-14 object-cover rounded-lg border border-carbon/10">
                             <button type="button" data-image-remove title="Remover imagem" class="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
-                                <i class="ph-bold ph-trash text-sm"></i>
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 6 6 18"></path>
+                                    <path d="m6 6 12 12"></path>
+                                </svg>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div>
-                    <label for="alternativa_b" class="block text-sm font-medium text-carbon mb-1.5">Alternativa B</label>
-                    <input id="alternativa_b" name="alternativa_b" type="text" required class="w-full px-4 py-3 rounded-xl bg-white/85 border border-gray-200 text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
-                    <div data-image-field="alternativa_b_imagem_url" class="mt-2 flex flex-wrap items-center gap-2.5">
+                <div class="surface-card p-4 bg-white/80 space-y-2">
+                    <label for="alternativa_b" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Alternativa B</label>
+                    <input id="alternativa_b" name="alternativa_b" type="text" required placeholder="Texto da alternativa B" class="input-field">
+                    <div data-image-field="alternativa_b_imagem_url" class="pt-1 flex flex-wrap items-center gap-2.5">
                         <input type="hidden" name="alternativa_b_imagem_url" data-image-url>
                         <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" data-image-file>
-                        <button type="button" data-image-trigger class="px-3 py-1.5 rounded-lg bg-white/85 border border-gray-200 text-xs font-poppins font-semibold text-carbon hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-1.5">
-                            <i class="ph-bold ph-image text-sm"></i> <span data-image-btn-label>Anexar imagem</span>
+                        <button type="button" data-image-trigger class="btn btn-secondary btn-sm !py-1.5 !px-3 !text-xs">
+                            <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                                <circle cx="9" cy="9" r="2"></circle>
+                                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                            </svg>
+                            <span data-image-btn-label>Anexar imagem</span>
                         </button>
                         <span data-image-status class="text-xs text-carbon/65"></span>
-                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl bg-white/90 border border-primary/25">
-                            <img data-image-preview alt="Preview da alternativa B" class="h-10 w-14 object-cover rounded-lg border border-gray-100">
+                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl bg-white border border-primary/25">
+                            <img data-image-preview alt="Preview da alternativa B" class="h-10 w-14 object-cover rounded-lg border border-carbon/10">
                             <button type="button" data-image-remove title="Remover imagem" class="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
-                                <i class="ph-bold ph-trash text-sm"></i>
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 6 6 18"></path>
+                                    <path d="m6 6 12 12"></path>
+                                </svg>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div>
-                    <label for="alternativa_c" class="block text-sm font-medium text-carbon mb-1.5">Alternativa C</label>
-                    <input id="alternativa_c" name="alternativa_c" type="text" required class="w-full px-4 py-3 rounded-xl bg-white/85 border border-gray-200 text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
-                    <div data-image-field="alternativa_c_imagem_url" class="mt-2 flex flex-wrap items-center gap-2.5">
+                <div class="surface-card p-4 bg-white/80 space-y-2">
+                    <label for="alternativa_c" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Alternativa C</label>
+                    <input id="alternativa_c" name="alternativa_c" type="text" required placeholder="Texto da alternativa C" class="input-field">
+                    <div data-image-field="alternativa_c_imagem_url" class="pt-1 flex flex-wrap items-center gap-2.5">
                         <input type="hidden" name="alternativa_c_imagem_url" data-image-url>
                         <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" data-image-file>
-                        <button type="button" data-image-trigger class="px-3 py-1.5 rounded-lg bg-white/85 border border-gray-200 text-xs font-poppins font-semibold text-carbon hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-1.5">
-                            <i class="ph-bold ph-image text-sm"></i> <span data-image-btn-label>Anexar imagem</span>
+                        <button type="button" data-image-trigger class="btn btn-secondary btn-sm !py-1.5 !px-3 !text-xs">
+                            <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                                <circle cx="9" cy="9" r="2"></circle>
+                                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                            </svg>
+                            <span data-image-btn-label>Anexar imagem</span>
                         </button>
                         <span data-image-status class="text-xs text-carbon/65"></span>
-                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl bg-white/90 border border-primary/25">
-                            <img data-image-preview alt="Preview da alternativa C" class="h-10 w-14 object-cover rounded-lg border border-gray-100">
+                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl bg-white border border-primary/25">
+                            <img data-image-preview alt="Preview da alternativa C" class="h-10 w-14 object-cover rounded-lg border border-carbon/10">
                             <button type="button" data-image-remove title="Remover imagem" class="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
-                                <i class="ph-bold ph-trash text-sm"></i>
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 6 6 18"></path>
+                                    <path d="m6 6 12 12"></path>
+                                </svg>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div>
-                    <label for="alternativa_d" class="block text-sm font-medium text-carbon mb-1.5">Alternativa D</label>
-                    <input id="alternativa_d" name="alternativa_d" type="text" required class="w-full px-4 py-3 rounded-xl bg-white/85 border border-gray-200 text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
-                    <div data-image-field="alternativa_d_imagem_url" class="mt-2 flex flex-wrap items-center gap-2.5">
+                <div class="surface-card p-4 bg-white/80 space-y-2">
+                    <label for="alternativa_d" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Alternativa D</label>
+                    <input id="alternativa_d" name="alternativa_d" type="text" required placeholder="Texto da alternativa D" class="input-field">
+                    <div data-image-field="alternativa_d_imagem_url" class="pt-1 flex flex-wrap items-center gap-2.5">
                         <input type="hidden" name="alternativa_d_imagem_url" data-image-url>
                         <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" data-image-file>
-                        <button type="button" data-image-trigger class="px-3 py-1.5 rounded-lg bg-white/85 border border-gray-200 text-xs font-poppins font-semibold text-carbon hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-1.5">
-                            <i class="ph-bold ph-image text-sm"></i> <span data-image-btn-label>Anexar imagem</span>
+                        <button type="button" data-image-trigger class="btn btn-secondary btn-sm !py-1.5 !px-3 !text-xs">
+                            <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                                <circle cx="9" cy="9" r="2"></circle>
+                                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                            </svg>
+                            <span data-image-btn-label>Anexar imagem</span>
                         </button>
                         <span data-image-status class="text-xs text-carbon/65"></span>
-                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl bg-white/90 border border-primary/25">
-                            <img data-image-preview alt="Preview da alternativa D" class="h-10 w-14 object-cover rounded-lg border border-gray-100">
+                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl bg-white border border-primary/25">
+                            <img data-image-preview alt="Preview da alternativa D" class="h-10 w-14 object-cover rounded-lg border border-carbon/10">
                             <button type="button" data-image-remove title="Remover imagem" class="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
-                                <i class="ph-bold ph-trash text-sm"></i>
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 6 6 18"></path>
+                                    <path d="m6 6 12 12"></path>
+                                </svg>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="md:col-span-2">
-                    <label for="comentario" class="block text-sm font-medium text-carbon mb-1.5">Comentário Explicativo do Gabarito</label>
-                    <textarea id="comentario" name="comentario" rows="3" required placeholder="Explique o embasamento técnico ou regulamento (RBAC/ICA)..." class="w-full px-4 py-3 rounded-xl bg-white/85 border border-gray-200 text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"></textarea>
-                    <div data-image-field="comentario_imagem_url" class="mt-2 flex flex-wrap items-center gap-3">
+                <div class="md:col-span-2 surface-card p-4 sm:p-5 bg-cloud/55 space-y-2.5">
+                    <label for="comentario" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Comentário Técnico do Gabarito</label>
+                    <textarea id="comentario" name="comentario" rows="3" required placeholder="Explique o embasamento técnico ou regulamento aplicável (RBAC / ICA / física de voo)..." class="input-field"></textarea>
+                    <div data-image-field="comentario_imagem_url" class="pt-1 flex flex-wrap items-center gap-3">
                         <input type="hidden" name="comentario_imagem_url" data-image-url>
                         <input type="file" accept="image/jpeg,image/png,image/webp" class="hidden" data-image-file>
-                        <button type="button" data-image-trigger class="px-3 py-1.5 rounded-lg bg-white/85 border border-gray-200 text-xs font-poppins font-semibold text-carbon hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-1.5">
-                            <i class="ph-bold ph-image text-sm"></i> <span data-image-btn-label>Anexar imagem</span>
+                        <button type="button" data-image-trigger class="btn btn-secondary btn-sm">
+                            <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                                <circle cx="9" cy="9" r="2"></circle>
+                                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                            </svg>
+                            <span data-image-btn-label>Anexar imagem</span>
                         </button>
                         <span data-image-status class="text-xs text-carbon/65"></span>
-                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl bg-white/90 border border-primary/25">
-                            <img data-image-preview alt="Preview do comentário" class="h-12 w-16 object-cover rounded-lg border border-gray-100">
+                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl bg-white border border-primary/25 shadow-xs">
+                            <img data-image-preview alt="Preview do comentário" class="h-12 w-16 object-cover rounded-lg border border-carbon/10">
                             <button type="button" data-image-remove title="Remover imagem" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
-                                <i class="ph-bold ph-trash text-sm"></i>
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 6h18"></path>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                </svg>
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="md:col-span-2 flex flex-wrap justify-end gap-3 pt-2">
-                    <button id="questao-cancel-btn" type="button" class="hidden glass px-6 py-3 rounded-xl font-poppins font-semibold text-sm text-carbon hover:bg-white transition-all">
+                <div class="md:col-span-2 flex flex-wrap justify-end gap-2.5 pt-2">
+                    <button id="questao-cancel-btn" type="button" class="hidden btn btn-secondary">
                         Cancelar Edição
                     </button>
-                    <button type="reset" id="questao-reset-btn" class="glass px-6 py-3 rounded-xl font-poppins font-semibold text-sm text-carbon hover:bg-white transition-all">
-                        Limpar
+                    <button type="reset" id="questao-reset-btn" class="btn btn-ghost">
+                        Limpar Campos
                     </button>
-                    <button id="questao-submit-btn" type="submit" class="bg-accent text-white px-7 py-3 rounded-xl font-poppins font-semibold text-sm shadow-lg shadow-accent/30 hover:shadow-glow hover:-translate-y-0.5 transition-all flex items-center gap-2">
-                        <i class="ph-bold ph-floppy-disk text-lg"></i>
+                    <button id="questao-submit-btn" type="submit" class="btn btn-accent !px-7">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5"></path>
+                        </svg>
                         <span id="questao-submit-label">Salvar Questão</span>
                     </button>
                 </div>
             </form>
 
-            <p id="questao-feedback" role="alert" class="hidden mt-5 px-4 py-3 rounded-xl border text-sm font-medium"></p>
+            <div id="questao-feedback" role="alert" class="hidden mt-5"></div>
         </section>
 
         <!-- PAINEL 3: Banco de Questões (Listagem, Filtros, Editar e Ativar/Desativar) -->
-        <section id="painel-banco-questoes" data-admin-panel="banco-questoes" class="hidden scroll-mt-24 admin-panel-enter bg-white rounded-[2rem] p-6 sm:p-8 shadow-glass border border-gray-100 space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-secondary/15 text-primary flex items-center justify-center text-2xl">
-                        <i class="ph-fill ph-database"></i>
+        <section id="painel-banco-questoes" data-admin-panel="banco-questoes" class="hidden scroll-mt-24 admin-panel-enter surface-card rounded-[2rem] p-6 sm:p-8 bg-white/95 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-carbon/8">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-cyan-500/10 text-cyan-700 border border-cyan-500/20 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                            <path d="M3 5v14a9 3 0 0 0 18 0V5"></path>
+                            <path d="M3 12a9 3 0 0 0 18 0"></path>
+                        </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-2xl text-carbon">Banco de Questões</h2>
-                        <p class="text-sm text-carbon/70">Filtre, edite, reative ou desative questões (soft delete preserva histórico).</p>
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Banco de Questões</h2>
+                        <p class="text-xs sm:text-sm text-carbon/65">Filtre, edite, reative ou desative questões (soft delete preserva histórico de provas).</p>
                     </div>
                 </div>
-                <span id="questoes-count-badge" class="px-3.5 py-1.5 rounded-full glass-dark text-xs font-semibold text-primary">
-                    0 questões
-                </span>
+                <span id="questoes-count-badge" class="badge badge-primary">0 questões</span>
             </div>
 
             <!-- Barra de Filtros -->
-            <form id="filtro-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-cloud border border-gray-100 items-end">
+            <form id="filtro-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-cloud/80 border border-carbon/8 items-end">
                 <div class="md:col-span-4">
-                    <label for="filtro-categoria" class="block text-xs font-semibold text-carbon/70 mb-1">Categoria</label>
-                    <select id="filtro-categoria" name="categoria_id" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm text-carbon focus:outline-none focus:border-primary">
+                    <label for="filtro-categoria" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Categoria</label>
+                    <select id="filtro-categoria" name="categoria_id" class="input-field !py-2.5">
                         <option value="">Todas as categorias</option>
                     </select>
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="filtro-ativa" class="block text-xs font-semibold text-carbon/70 mb-1">Status</label>
-                    <select id="filtro-ativa" name="ativa" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm text-carbon focus:outline-none focus:border-primary">
+                    <label for="filtro-ativa" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Status</label>
+                    <select id="filtro-ativa" name="ativa" class="input-field !py-2.5">
                         <option value="">Todas</option>
                         <option value="true" selected>Somente ativas</option>
                         <option value="false">Somente inativas</option>
@@ -442,195 +569,250 @@
                 </div>
 
                 <div class="md:col-span-4">
-                    <label for="filtro-busca" class="block text-xs font-semibold text-carbon/70 mb-1">Buscar no enunciado</label>
+                    <label for="filtro-busca" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Buscar no enunciado</label>
                     <div class="relative">
-                        <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-carbon/40"></i>
-                        <input id="filtro-busca" name="busca" type="text" placeholder="Ex.: declinação magnética, ISA..." class="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm text-carbon focus:outline-none focus:border-primary">
+                        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-carbon/40">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.3-4.3"></path>
+                            </svg>
+                        </span>
+                        <input id="filtro-busca" name="busca" type="text" placeholder="Ex.: declinação magnética, ISA..." class="input-field !pl-10 !py-2.5">
                     </div>
                 </div>
 
                 <div class="md:col-span-2 flex gap-2">
-                    <button type="submit" class="flex-1 bg-primary text-white px-4 py-2.5 rounded-xl font-poppins font-semibold text-sm hover:bg-primary/90 transition-colors">
+                    <button type="submit" class="btn btn-primary flex-1 !py-2.5">
                         Filtrar
                     </button>
-                    <button id="filtro-limpar-btn" type="button" title="Limpar filtros" class="px-3 py-2.5 rounded-xl border border-gray-200 bg-white text-carbon/70 hover:text-primary hover:border-primary transition-colors">
-                        <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                    <button id="filtro-limpar-btn" type="button" title="Limpar filtros" aria-label="Limpar filtros" class="btn btn-secondary !px-3 !py-2.5">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                            <path d="M21 3v5h-5"></path>
+                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                            <path d="M8 16H3v5"></path>
+                        </svg>
                     </button>
                 </div>
             </form>
 
-            <p id="banco-feedback" role="alert" class="hidden px-4 py-3 rounded-xl border text-sm font-medium"></p>
+            <div id="banco-feedback" role="alert" class="hidden"></div>
 
             <div id="lista-questoes" class="space-y-4"></div>
         </section>
 
         <!-- PAINEL 4: Gestão de Alunos e Reset de Senha -->
-        <section id="painel-alunos" data-admin-panel="alunos" class="hidden scroll-mt-24 admin-panel-enter bg-white rounded-[2rem] p-6 sm:p-8 shadow-glass border border-gray-100 space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl">
-                        <i class="ph-fill ph-users-three"></i>
+        <section id="painel-alunos" data-admin-panel="alunos" class="hidden scroll-mt-24 admin-panel-enter surface-card rounded-[2rem] p-6 sm:p-8 bg-white/95 space-y-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-carbon/8">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                        </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-2xl text-carbon">Gestão de Alunos</h2>
-                        <p class="text-sm text-carbon/70">Pesquise contas de alunos por nome ou e-mail e redefina senhas com segurança.</p>
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Gestão de Alunos</h2>
+                        <p class="text-xs sm:text-sm text-carbon/65">Pesquise alunos, aprove novos cadastros, bloqueie acessos ou redefina senhas.</p>
                     </div>
                 </div>
-                <span id="alunos-count-badge" class="px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">
-                    0 alunos
-                </span>
+                <span id="alunos-count-badge" class="badge badge-success">0 alunos</span>
             </div>
 
             <!-- Busca e Filtro de Alunos -->
-            <form id="alunos-filtro-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-cloud border border-gray-100 items-end">
+            <form id="alunos-filtro-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-cloud/80 border border-carbon/8 items-end">
                 <div class="md:col-span-6">
-                    <label for="alunos-busca" class="block text-xs font-semibold text-carbon/70 mb-1">Buscar por nome ou e-mail</label>
+                    <label for="alunos-busca" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Buscar por nome ou e-mail</label>
                     <div class="relative">
-                        <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-carbon/40 text-lg"></i>
-                        <input id="alunos-busca" name="q" type="text" placeholder="Buscar aluno por nome ou e-mail..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-gray-200 text-sm text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-carbon/40">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.3-4.3"></path>
+                            </svg>
+                        </span>
+                        <input id="alunos-busca" name="q" type="text" placeholder="Buscar aluno por nome ou e-mail..." class="input-field !pl-10 !py-2.5">
                     </div>
                 </div>
                 <div class="md:col-span-3">
-                    <label for="alunos-filtro-ativo" class="block text-xs font-semibold text-carbon/70 mb-1">Status de acesso</label>
-                    <select id="alunos-filtro-ativo" name="ativo" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm text-carbon focus:outline-none focus:border-primary">
+                    <label for="alunos-filtro-ativo" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Status de acesso</label>
+                    <select id="alunos-filtro-ativo" name="ativo" class="input-field !py-2.5">
                         <option value="">Todos os alunos</option>
                         <option value="true">Somente habilitados</option>
                         <option value="false">Somente desabilitados</option>
                     </select>
                 </div>
                 <div class="md:col-span-3 flex gap-2">
-                    <button type="submit" class="flex-1 bg-primary text-white px-5 py-2.5 rounded-xl font-poppins font-semibold text-sm hover:bg-primary/90 transition-colors inline-flex items-center justify-center gap-1.5">
-                        <i class="ph-bold ph-magnifying-glass"></i> Buscar
+                    <button type="submit" class="btn btn-primary flex-1 !py-2.5">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <path d="m21 21-4.3-4.3"></path>
+                        </svg>
+                        <span>Buscar</span>
                     </button>
-                    <button id="alunos-limpar-btn" type="button" title="Limpar busca" class="px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-carbon/70 hover:text-primary hover:border-primary transition-colors">
-                        <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                    <button id="alunos-limpar-btn" type="button" title="Limpar busca" aria-label="Limpar busca" class="btn btn-secondary !px-3 !py-2.5">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                            <path d="M21 3v5h-5"></path>
+                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                            <path d="M8 16H3v5"></path>
+                        </svg>
                     </button>
                 </div>
             </form>
 
-            <p id="alunos-feedback" role="alert" class="hidden px-4 py-3 rounded-xl border text-sm font-medium"></p>
+            <div id="alunos-feedback" role="alert" class="hidden"></div>
 
             <div id="lista-alunos" class="space-y-3"></div>
         </section>
 
         <!-- PAINEL 5: Métricas em Tempo Real (Chart.js + Polling 10s) -->
-        <section id="painel-metricas" data-admin-panel="metricas" class="hidden scroll-mt-24 admin-panel-enter glass-dark rounded-[2rem] p-6 sm:p-8 shadow-glass border border-white/60 bg-white/65 backdrop-blur-xl space-y-6">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-2xl">
-                        <i class="ph-fill ph-chart-line-up"></i>
+        <section id="painel-metricas" data-admin-panel="metricas" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80 space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-carbon/8">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
+                            <path d="m19 9-5 5-4-4-3 3"></path>
+                        </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-2xl text-carbon">Métricas em Tempo Real</h2>
-                        <p class="text-sm text-carbon/70">
-                            Atualização automática a cada 10s enquanto este painel está aberto.
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Métricas em Tempo Real</h2>
+                        <p class="text-xs sm:text-sm text-carbon/65">
+                            Atualização automática a cada 10s com o painel aberto.
                             <span id="metricas-ultima-atualizacao" class="font-semibold text-primary ml-1"></span>
                         </p>
                     </div>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <select id="metricas-dias" aria-label="Período de análise" class="px-4 py-2.5 rounded-xl bg-white/90 border border-gray-200 text-sm font-poppins font-semibold text-carbon focus:outline-none focus:border-primary">
+                    <select id="metricas-dias" aria-label="Período de análise" class="input-field !w-auto !py-2 !px-3.5 font-poppins font-semibold !text-xs sm:!text-sm">
                         <option value="7" selected>Últimos 7 dias</option>
                         <option value="15">Últimos 15 dias</option>
                         <option value="30">Últimos 30 dias</option>
                     </select>
-                    <button id="btn-atualizar-metricas" type="button" class="px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-poppins font-semibold hover:bg-primary/90 transition-colors inline-flex items-center gap-1.5">
-                        <i class="ph-bold ph-arrows-clockwise"></i> Atualizar
+                    <button id="btn-atualizar-metricas" type="button" class="btn btn-primary btn-sm !py-2.5 !px-4">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                            <path d="M21 3v5h-5"></path>
+                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                            <path d="M8 16H3v5"></path>
+                        </svg>
+                        <span>Atualizar</span>
                     </button>
                 </div>
             </div>
 
-            <p id="metricas-feedback" role="alert" class="hidden px-4 py-3 rounded-xl border text-sm font-medium"></p>
+            <div id="metricas-feedback" role="alert" class="hidden"></div>
 
-            <!-- 4 KPIs -->
+            <!-- 4 KPIs Executivos -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="glass rounded-2xl p-5 border border-white/70 shadow-sm space-y-1.5">
+                <div class="surface-card p-5 bg-white/95 space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wide text-carbon/65">Online agora</span>
+                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Online agora</span>
                         <span class="relative flex h-3 w-3">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                             <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
                         </span>
                     </div>
-                    <div id="kpi-online-agora" class="font-poppins font-extrabold text-3xl text-emerald-600">0</div>
-                    <p class="text-xs text-carbon/60">Sessões ativas nos últimos 90s</p>
+                    <div id="kpi-online-agora" class="font-poppins font-extrabold text-3xl text-emerald-600 tabular-nums">0</div>
+                    <p class="text-xs text-carbon/55">Sessões ativas nos últimos 90s</p>
                 </div>
 
-                <div class="glass rounded-2xl p-5 border border-white/70 shadow-sm space-y-1.5">
+                <div class="surface-card p-5 bg-white/95 space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wide text-carbon/65">Sessões hoje</span>
-                        <i class="ph-fill ph-pulse text-primary text-xl"></i>
+                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Sessões hoje</span>
+                        <span class="text-primary">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </span>
                     </div>
-                    <div id="kpi-sessoes-hoje" class="font-poppins font-extrabold text-3xl text-primary">0</div>
-                    <p id="kpi-autenticados-hoje" class="text-xs text-carbon/60">0 usuários autenticados hoje</p>
+                    <div id="kpi-sessoes-hoje" class="font-poppins font-extrabold text-3xl text-primary tabular-nums">0</div>
+                    <p id="kpi-autenticados-hoje" class="text-xs text-carbon/55">0 usuários autenticados hoje</p>
                 </div>
 
-                <div class="glass rounded-2xl p-5 border border-white/70 shadow-sm space-y-1.5">
+                <div class="surface-card p-5 bg-white/95 space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wide text-carbon/65">Duração média</span>
-                        <i class="ph-fill ph-timer text-accent text-xl"></i>
+                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Duração média</span>
+                        <span class="text-accent">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                        </span>
                     </div>
-                    <div id="kpi-duracao-media" class="font-poppins font-extrabold text-3xl text-accent">0s</div>
-                    <p class="text-xs text-carbon/60">Tempo médio no período</p>
+                    <div id="kpi-duracao-media" class="font-poppins font-extrabold text-3xl text-accent tabular-nums">0s</div>
+                    <p class="text-xs text-carbon/55"> Permanência média no período</p>
                 </div>
 
-                <div class="glass rounded-2xl p-5 border border-white/70 shadow-sm space-y-1.5">
+                <div class="surface-card p-5 bg-white/95 space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wide text-carbon/65">Páginas / sessão</span>
-                        <i class="ph-fill ph-browsers text-primary text-xl"></i>
+                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Páginas / sessão</span>
+                        <span class="text-cyan-700">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect width="14" height="10" x="2" y="4" rx="2"></rect>
+                                <path d="M6 18h4"></path>
+                                <path d="M8 14v4"></path>
+                                <rect width="6" height="11" x="16" y="9" rx="1.5"></rect>
+                            </svg>
+                        </span>
                     </div>
-                    <div id="kpi-paginas-sessao" class="font-poppins font-extrabold text-3xl text-carbon">0</div>
-                    <p class="text-xs text-carbon/60">Média de navegação no período</p>
+                    <div id="kpi-paginas-sessao" class="font-poppins font-extrabold text-3xl text-carbon tabular-nums">0</div>
+                    <p class="text-xs text-carbon/55">Profundidade média de navegação</p>
                 </div>
             </div>
 
             <!-- Gráficos Linha 1: Série Diária + Dispositivos -->
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-3">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="lg:col-span-2 surface-card p-5 bg-white space-y-3">
                     <div>
                         <h3 class="font-poppins font-bold text-base text-carbon">Acessos e Visitantes Únicos por Dia</h3>
-                        <p class="text-xs text-carbon/60">Evolução diária de sessões e visitantes únicos (IP hash).</p>
+                        <p class="text-xs text-carbon/55">Evolução diária de sessões totais e visitantes únicos (IP anonimizado).</p>
                     </div>
                     <div class="relative h-64">
                         <canvas id="chart-serie-diaria"></canvas>
-                        <p id="empty-serie-diaria" class="hidden absolute inset-0 flex items-center justify-center text-sm text-carbon/55">Sem dados registrados no período.</p>
+                        <p id="empty-serie-diaria" class="hidden absolute inset-0 flex items-center justify-center text-sm text-carbon/50">Sem dados registrados no período.</p>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-3">
+                <div class="surface-card p-5 bg-white space-y-3">
                     <div>
                         <h3 class="font-poppins font-bold text-base text-carbon">Dispositivos</h3>
-                        <p class="text-xs text-carbon/60">Distribuição por tipo de dispositivo.</p>
+                        <p class="text-xs text-carbon/55">Proporção entre Desktop, Mobile e Tablet.</p>
                     </div>
                     <div class="relative h-64">
                         <canvas id="chart-dispositivos"></canvas>
-                        <p id="empty-dispositivos" class="hidden absolute inset-0 flex items-center justify-center text-sm text-carbon/55">Sem dados de dispositivos.</p>
+                        <p id="empty-dispositivos" class="hidden absolute inset-0 flex items-center justify-center text-sm text-carbon/50">Sem dados de dispositivos.</p>
                     </div>
                 </div>
             </div>
 
             <!-- Gráficos Linha 2: Top Localidades + Páginas Mais Acessadas -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-3">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="surface-card p-5 bg-white space-y-3">
                     <div>
                         <h3 class="font-poppins font-bold text-base text-carbon">Top Localidades</h3>
-                        <p class="text-xs text-carbon/60">Principais origens de acesso (país / região / cidade).</p>
+                        <p class="text-xs text-carbon/55">Principais origens geográficas de acesso.</p>
                     </div>
                     <div class="relative h-64">
                         <canvas id="chart-localidades"></canvas>
-                        <p id="empty-localidades" class="hidden absolute inset-0 flex items-center justify-center text-sm text-carbon/55">Sem dados de localidade.</p>
+                        <p id="empty-localidades" class="hidden absolute inset-0 flex items-center justify-center text-sm text-carbon/50">Sem dados de localidade.</p>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-3">
+                <div class="surface-card p-5 bg-white space-y-3">
                     <div>
                         <h3 class="font-poppins font-bold text-base text-carbon">Páginas Mais Acessadas</h3>
-                        <p class="text-xs text-carbon/60">Ranking de visualizações por rota no período.</p>
+                        <p class="text-xs text-carbon/55">Ranking de visualizações por tela no período.</p>
                     </div>
                     <div class="relative h-64">
                         <canvas id="chart-paginas"></canvas>
-                        <p id="empty-paginas" class="hidden absolute inset-0 flex items-center justify-center text-sm text-carbon/55">Sem visualizações de página no período.</p>
+                        <p id="empty-paginas" class="hidden absolute inset-0 flex items-center justify-center text-sm text-carbon/50">Sem visualizações de página no período.</p>
                     </div>
                 </div>
             </div>
@@ -641,52 +823,70 @@
     </main>
 
     <!-- Modal de Reset de Senha do Aluno -->
-    <div id="reset-senha-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" class="hidden fixed inset-0 z-[100] bg-carbon/75 backdrop-blur-md items-center justify-center p-4 sm:p-6">
-        <div class="relative w-full max-w-lg glass rounded-[2rem] p-6 sm:p-8 shadow-glass border border-white/60 bg-white/90 space-y-5">
-            <button id="reset-modal-close" type="button" aria-label="Fechar modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-cloud text-carbon/70 hover:text-accent hover:bg-white transition-colors flex items-center justify-center">
-                <i class="ph-bold ph-x text-lg"></i>
+    <div id="reset-senha-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" class="hidden fixed inset-0 z-[100] bg-carbon/70 backdrop-blur-md items-center justify-center p-4 sm:p-6 modal-backdrop-anim">
+        <div class="relative w-full max-w-lg glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80 space-y-5 modal-panel-anim">
+            <button id="reset-modal-close" type="button" aria-label="Fechar modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 text-carbon/65 hover:text-carbon hover:bg-slate-200/70 transition-colors flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18"></path>
+                    <path d="m6 6 12 12"></path>
+                </svg>
             </button>
 
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-accent/15 text-accent flex items-center justify-center text-2xl shrink-0">
-                    <i class="ph-fill ph-key"></i>
+            <div class="flex items-center gap-3.5 pr-8">
+                <div class="w-11 h-11 rounded-2xl bg-accent/12 text-accent border border-accent/20 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"></path>
+                        <path d="m21 2-9.6 9.6"></path>
+                        <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                    </svg>
                 </div>
                 <div>
                     <h3 id="reset-modal-title" class="font-poppins font-bold text-xl text-carbon">Resetar Senha do Aluno</h3>
-                    <p class="text-xs text-carbon/70">Defina uma nova senha (mínimo 8 caracteres) e copie para enviar ao aluno.</p>
+                    <p class="text-xs text-carbon/65">Defina uma nova senha (mínimo 8 caracteres) e copie para enviar ao aluno.</p>
                 </div>
             </div>
 
-            <div class="rounded-2xl bg-cloud border border-gray-200/80 p-4 space-y-0.5">
+            <div class="surface-card bg-cloud/80 p-4 space-y-0.5">
                 <p id="reset-aluno-nome" class="font-poppins font-semibold text-sm text-carbon"></p>
-                <p id="reset-aluno-email" class="text-xs text-carbon/70"></p>
+                <p id="reset-aluno-email" class="text-xs text-carbon/65 break-all"></p>
             </div>
 
             <form id="reset-senha-form" class="space-y-4">
                 <input type="hidden" id="reset-aluno-id">
 
                 <div>
-                    <label for="reset-nova-senha" class="block text-sm font-medium text-carbon mb-1.5">Nova Senha</label>
-                    <input id="reset-nova-senha" type="text" required minlength="8" autocomplete="off" placeholder="Mínimo de 8 caracteres" class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 font-mono text-sm text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <label for="reset-nova-senha" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Nova Senha</label>
+                    <input id="reset-nova-senha" type="text" required minlength="8" autocomplete="off" placeholder="Mínimo de 8 caracteres" class="input-field font-mono">
                 </div>
 
                 <div class="flex flex-wrap gap-2">
-                    <button id="btn-gerar-senha" type="button" class="px-4 py-2 rounded-xl glass border border-primary/25 text-xs font-poppins font-semibold text-primary hover:bg-primary/10 transition-colors inline-flex items-center gap-1.5">
-                        <i class="ph-bold ph-sparkle text-sm"></i> Gerar senha forte
+                    <button id="btn-gerar-senha" type="button" class="btn btn-secondary btn-sm !text-primary !border-primary/25">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path>
+                            <path d="M20 3v4"></path>
+                            <path d="M22 5h-4"></path>
+                        </svg>
+                        <span>Gerar senha forte</span>
                     </button>
-                    <button id="btn-copiar-senha" type="button" class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-xs font-poppins font-semibold text-carbon hover:border-primary hover:text-primary transition-colors inline-flex items-center gap-1.5">
-                        <i class="ph-bold ph-copy text-sm"></i> <span id="btn-copiar-label">Copiar senha</span>
+                    <button id="btn-copiar-senha" type="button" class="btn btn-secondary btn-sm">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect>
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+                        </svg>
+                        <span id="btn-copiar-label">Copiar senha</span>
                     </button>
                 </div>
 
-                <p id="reset-modal-feedback" role="alert" class="hidden px-4 py-3 rounded-xl border text-sm font-medium"></p>
+                <div id="reset-modal-feedback" role="alert" class="hidden"></div>
 
-                <div class="flex justify-end gap-3 pt-2">
-                    <button id="reset-modal-cancel" type="button" class="glass px-5 py-2.5 rounded-xl font-poppins font-semibold text-sm text-carbon hover:bg-white transition-all">
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button id="reset-modal-cancel" type="button" class="btn btn-secondary">
                         Fechar
                     </button>
-                    <button id="reset-submit-btn" type="submit" class="bg-accent text-white px-6 py-2.5 rounded-xl font-poppins font-semibold text-sm shadow-lg shadow-accent/30 hover:shadow-glow transition-all inline-flex items-center gap-2">
-                        <i class="ph-bold ph-check-circle text-base"></i>
+                    <button id="reset-submit-btn" type="submit" class="btn btn-accent">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5"></path>
+                        </svg>
                         <span id="reset-submit-label">Confirmar Nova Senha</span>
                     </button>
                 </div>

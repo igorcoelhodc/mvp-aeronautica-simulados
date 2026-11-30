@@ -22,120 +22,151 @@
 </head>
 <body class="font-inter antialiased relative min-h-screen flex flex-col">
 
-    <!-- BACKGROUND DINÂMICO DE NAVEGAÇÃO AÉREA -->
-    <svg class="nav-chart chart-vor" viewBox="0 0 200 200" fill="none" stroke="currentColor">
-        <circle cx="100" cy="100" r="80" stroke-width="1.5" stroke-dasharray="4 8" />
+    <!-- BACKGROUND DINÂMICO DE NAVEGAÇÃO AÉREA (Discreto para foco na leitura) -->
+    <svg class="nav-chart chart-vor" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="100" cy="100" r="80" stroke-width="1.25" stroke-dasharray="4 8" />
         <circle cx="100" cy="100" r="60" stroke-width="0.5" />
-        <path d="M100 5 L100 195 M5 100 L195 100" stroke-width="1" stroke-dasharray="10 5" />
+        <path d="M100 5 L100 195 M5 100 L195 100" stroke-width="0.8" stroke-dasharray="10 5" />
         <polygon points="95,20 105,20 100,5" fill="currentColor" />
         <text x="110" y="100" font-family="monospace" font-size="12" font-weight="bold" fill="currentColor">VCP</text>
         <circle cx="100" cy="100" r="3" fill="currentColor" />
     </svg>
-    <svg class="nav-chart chart-runway" viewBox="0 0 150 150" fill="none" stroke="currentColor">
-        <rect x="60" y="20" width="30" height="110" rx="2" stroke-width="1.5" />
+    <svg class="nav-chart chart-runway" viewBox="0 0 150 150" fill="none" stroke="currentColor" aria-hidden="true">
+        <rect x="60" y="20" width="30" height="110" rx="2" stroke-width="1.25" />
         <path d="M75 25 L75 125" stroke-width="1" stroke-dasharray="6 6" />
         <text x="20" y="45" font-family="monospace" font-size="10" fill="currentColor">ILS 109.30</text>
     </svg>
 
-    <!-- Blobs (Luzes de Fundo) -->
-    <div class="blob bg-primary/40 w-96 h-96 top-[-10%] left-[-10%]"></div>
-    <div class="blob bg-secondary/40 w-80 h-80 top-[30%] right-[-5%]"></div>
+    <div class="blob bg-primary/25 w-96 h-96 top-[-10%] left-[-10%]"></div>
+    <div class="blob bg-secondary/20 w-80 h-80 top-[30%] right-[-5%]"></div>
 
     <!-- Navegação Padronizada -->
     <header id="app-navbar" data-page="simulado" class="relative z-50"></header>
 
-    <!-- Estado de Carregamento -->
-    <div id="simulado-loading" class="relative z-10 flex-1 flex items-center justify-center px-6 pt-28 pb-16">
-        <div class="glass-dark rounded-[2rem] p-8 shadow-glass border border-white/60 bg-white/60 backdrop-blur-xl text-center space-y-3 max-w-md w-full">
-            <i class="ph-bold ph-compass text-4xl text-primary animate-spin"></i>
-            <p class="font-poppins font-semibold text-carbon">Carregando simulado...</p>
+    <!-- Skeleton Loader de Carregamento da Prova -->
+    <div id="simulado-loading" aria-busy="true" aria-label="Carregando simulado" class="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-6">
+        <div class="glass-strong rounded-2xl px-5 py-3.5 flex items-center justify-between gap-4">
+            <div class="skeleton h-7 w-36 rounded-full"></div>
+            <div class="skeleton h-8 w-28 rounded-full"></div>
+        </div>
+        <div class="glass-strong rounded-[2rem] p-6 sm:p-10 space-y-5">
+            <div class="flex justify-between items-center gap-4">
+                <div class="skeleton h-6 w-48 rounded-full"></div>
+                <div class="skeleton h-3 w-40 rounded-full"></div>
+            </div>
+            <div class="space-y-2.5 pt-2">
+                <div class="skeleton h-6 w-full"></div>
+                <div class="skeleton h-6 w-4/5"></div>
+            </div>
+            <div class="space-y-3 pt-3">
+                <div class="skeleton h-16 w-full rounded-2xl"></div>
+                <div class="skeleton h-16 w-full rounded-2xl"></div>
+                <div class="skeleton h-16 w-full rounded-2xl"></div>
+                <div class="skeleton h-16 w-full rounded-2xl"></div>
+            </div>
         </div>
     </div>
 
     <!-- Estado de Erro -->
-    <div id="simulado-erro" class="hidden relative z-10 flex-1 flex items-center justify-center px-6 pt-28 pb-16">
-        <div class="glass-dark rounded-[2rem] p-8 shadow-glass border border-white/60 bg-white/70 backdrop-blur-xl text-center space-y-4 max-w-md w-full">
-            <i class="ph-fill ph-warning-circle text-4xl text-red-500"></i>
+    <div id="simulado-erro" class="hidden relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 pt-24 pb-16">
+        <div class="glass-strong rounded-[2rem] p-8 border border-white/80 text-center space-y-4 max-w-md w-full page-enter">
+            <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 border border-red-100 flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="m15 9-6 6"></path>
+                    <path d="m9 9 6 6"></path>
+                </svg>
+            </div>
             <h1 class="font-poppins font-bold text-xl text-carbon">Não foi possível abrir o simulado</h1>
-            <p id="simulado-erro-msg" class="text-sm text-carbon/75"></p>
-            <a href="./dashboard.html" class="inline-flex items-center gap-2 bg-primary text-white px-6 py-3 rounded-xl font-poppins font-semibold text-sm hover:bg-primary/90 transition-colors">
-                <i class="ph-bold ph-arrow-left"></i> Voltar ao Dashboard
+            <p id="simulado-erro-msg" class="text-sm text-carbon/70 leading-relaxed"></p>
+            <a href="./dashboard.html" class="btn btn-primary">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m12 19-7-7 7-7"></path>
+                    <path d="M19 12H5"></path>
+                </svg>
+                <span>Voltar ao Dashboard</span>
             </a>
         </div>
     </div>
 
     <!-- Conteúdo Principal -->
-    <main id="simulado-main" class="hidden relative z-10 flex-1 max-w-5xl w-full mx-auto px-6 pt-24 pb-16 space-y-6">
+    <main id="simulado-main" class="hidden relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-6 page-enter">
 
-        <!-- Barra de Status da Prova (Cronômetro + Progresso) -->
-        <div id="exam-hud-bar" class="hidden sticky top-[76px] z-30 glass rounded-2xl px-4 sm:px-6 py-3 shadow-sm border border-white/60 flex flex-wrap items-center justify-between gap-3">
-            <span id="progress-badge" class="text-xs sm:text-sm font-semibold text-primary px-3.5 py-1.5 bg-primary/10 rounded-full">
-                Questão 1 de 20
-            </span>
-            <div id="timer-box" class="flex items-center gap-2 px-4 py-1.5 rounded-full glass-dark border border-primary/20 text-carbon font-poppins font-bold text-sm">
-                <i class="ph-fill ph-timer text-accent text-lg"></i>
-                <span id="timer-display">30:00</span>
+        <!-- HUD Superior Limpo (Progresso + Cronômetro) -->
+        <div id="exam-hud-bar" class="hidden sticky top-[68px] sm:top-[72px] z-30 glass-strong rounded-2xl px-4 sm:px-6 py-3 border border-white/85 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span id="progress-badge" class="badge badge-primary !text-xs sm:!text-sm !px-3.5 !py-1">
+                    Questão 1 de 20
+                </span>
+                <span id="simulado-banca" class="hidden sm:inline-block text-xs font-medium text-carbon/65 truncate max-w-[260px]">
+                    Simulado
+                </span>
+            </div>
+
+            <div class="flex items-center gap-3 sm:gap-4 ml-auto">
+                <div class="hidden md:flex items-center gap-2.5 w-36">
+                    <div class="h-2 w-full bg-slate-200/80 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-primary to-secondary w-0 rounded-full transition-all duration-300"></div>
+                    </div>
+                    <span id="progress-percent" class="text-xs font-poppins font-bold text-primary whitespace-nowrap">0%</span>
+                </div>
+
+                <div id="timer-box" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-carbon/12 text-carbon font-poppins font-bold text-sm shadow-xs transition-all duration-300">
+                    <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span id="timer-display" class="tabular-nums tracking-tight">30:00</span>
+                </div>
             </div>
         </div>
 
         <!-- Aviso opcional (ex.: categoria com menos de 20 questões ou tempo esgotado) -->
-        <div id="simulado-aviso" class="hidden px-4 py-3 rounded-2xl border bg-amber-50 border-amber-200 text-amber-800 text-sm font-medium flex items-center gap-2.5"></div>
+        <div id="simulado-aviso" class="hidden"></div>
 
         <!-- MODO EXECUÇÃO (EM_ANDAMENTO) -->
-        <div id="modo-execucao" class="hidden space-y-6">
+        <div id="modo-execucao" class="hidden space-y-5">
 
-            <!-- Card Principal da Questão (espelhando o card do Hero da landing page) -->
-            <section class="relative glass-dark rounded-[2rem] p-6 sm:p-10 shadow-glass border border-white/60 bg-white/55 backdrop-blur-xl">
-                <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
-                    <div class="flex items-center gap-2.5">
-                        <div class="hidden sm:flex gap-1.5 mr-1">
-                            <div class="w-2.5 h-2.5 rounded-full bg-red-400"></div>
-                            <div class="w-2.5 h-2.5 rounded-full bg-yellow-400"></div>
-                            <div class="w-2.5 h-2.5 rounded-full bg-green-400"></div>
-                        </div>
-                        <span id="simulado-banca" class="text-xs font-semibold text-primary px-3.5 py-1 bg-primary/10 rounded-full">
-                            Simulado
-                        </span>
-                    </div>
-
-                    <!-- Barra de Progresso (respondidas) -->
-                    <div class="flex items-center gap-3 w-full sm:w-56">
-                        <div class="h-2 w-full bg-carbon/10 rounded-full overflow-hidden">
-                            <div id="progress-bar" class="h-full bg-accent w-0 rounded-full transition-all duration-300"></div>
-                        </div>
-                        <span id="progress-percent" class="text-xs font-bold text-accent whitespace-nowrap">0%</span>
-                    </div>
-                </div>
-
-                <h1 id="questao-enunciado" class="font-poppins font-semibold text-lg sm:text-2xl text-carbon leading-relaxed mb-4"></h1>
+            <!-- Card Principal da Questão (Foco em Conforto Cognitivo e Leitura) -->
+            <section class="relative surface-card rounded-[2rem] p-6 sm:p-9 bg-white/95 shadow-sm border border-carbon/8">
+                <h1 id="questao-enunciado" class="font-inter font-semibold text-base sm:text-xl text-carbon leading-[1.65] mb-5"></h1>
 
                 <div id="questao-enunciado-imagem" class="hidden mb-6"></div>
 
-                <div id="alternativas-lista" class="space-y-3"></div>
+                <div id="alternativas-lista" role="radiogroup" aria-label="Alternativas da questão" class="space-y-3"></div>
 
                 <!-- Controles de Navegação -->
-                <div class="mt-8 pt-6 border-t border-carbon/10 flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex gap-3">
-                        <button id="btn-anterior" type="button" class="glass px-5 py-3 rounded-xl font-poppins font-semibold text-sm text-carbon hover:bg-white transition-all flex items-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed">
-                            <i class="ph-bold ph-caret-left"></i> Anterior
+                <div class="mt-8 pt-6 border-t border-carbon/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                    <div class="flex items-center gap-2.5">
+                        <button id="btn-anterior" type="button" class="btn btn-secondary flex-1 sm:flex-initial">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m15 18-6-6 6-6"></path>
+                            </svg>
+                            <span>Anterior</span>
                         </button>
-                        <button id="btn-proxima" type="button" class="bg-primary text-white px-6 py-3 rounded-xl font-poppins font-semibold text-sm shadow-md shadow-primary/25 hover:bg-primary/90 transition-all flex items-center gap-2 disabled:opacity-45 disabled:cursor-not-allowed">
-                            Próxima <i class="ph-bold ph-caret-right"></i>
+                        <button id="btn-proxima" type="button" class="btn btn-primary flex-1 sm:flex-initial">
+                            <span>Próxima</span>
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="m9 18 6-6-6-6"></path>
+                            </svg>
                         </button>
                     </div>
 
-                    <button id="btn-finalizar" type="button" class="bg-accent text-white px-7 py-3 rounded-xl font-poppins font-semibold text-sm shadow-lg shadow-accent/30 hover:shadow-glow hover:-translate-y-0.5 transition-all flex items-center gap-2">
-                        <i class="ph-bold ph-check-circle text-lg"></i>
+                    <button id="btn-finalizar" type="button" class="btn btn-accent">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="m9 12 2 2 4-4"></path>
+                        </svg>
                         <span id="btn-finalizar-label">Finalizar e Corrigir</span>
                     </button>
                 </div>
             </section>
 
-            <!-- Navegador Livre entre Questões -->
-            <section class="glass rounded-[2rem] p-6 shadow-glass border border-white/60 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-carbon/70">
-                    <span class="font-poppins font-semibold text-carbon">Navegação Rápida</span>
-                    <span id="respondidas-resumo">0 de 0 respondidas</span>
+            <!-- Mapa de Questões -->
+            <section class="glass rounded-[1.75rem] p-5 sm:p-6 border border-white/75 space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-poppins font-semibold text-carbon uppercase tracking-wide">Mapa da Prova</span>
+                    <span id="respondidas-resumo" class="font-medium text-carbon/65">0 de 0 respondidas</span>
                 </div>
                 <div id="questoes-nav" class="flex flex-wrap gap-2"></div>
             </section>
@@ -143,38 +174,47 @@
         </div>
 
         <!-- MODO RESULTADO E GABARITO COMENTADO (FINALIZADO) -->
-        <section id="modo-resultado" class="hidden space-y-8">
+        <section id="modo-resultado" class="hidden space-y-7">
             <!-- Resumo do Resultado -->
-            <div class="glass-dark rounded-[2rem] p-8 shadow-glass border border-white/60 bg-white/60 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div class="space-y-2">
+            <div class="glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/85 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-2.5">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span id="resultado-categoria" class="px-3.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-poppins font-semibold"></span>
-                        <span id="resultado-status-badge" class="px-3.5 py-1 rounded-full text-xs font-poppins font-bold"></span>
+                        <span id="resultado-categoria" class="badge badge-primary"></span>
+                        <span id="resultado-status-badge" class="badge"></span>
                     </div>
-                    <h1 id="resultado-titulo" class="font-poppins font-extrabold text-3xl text-carbon">Resultado do Simulado</h1>
-                    <p id="resultado-subtitulo" class="text-sm text-carbon/75"></p>
+                    <h1 id="resultado-titulo" class="font-poppins font-extrabold text-2xl sm:text-3xl text-carbon tracking-tight">Resultado do Simulado</h1>
+                    <p id="resultado-subtitulo" class="text-sm text-carbon/70 max-w-xl leading-relaxed"></p>
                 </div>
 
-                <div class="flex items-center gap-6">
-                    <div class="text-center">
-                        <div id="resultado-percentual" class="font-poppins font-extrabold text-4xl text-primary">0%</div>
-                        <div id="resultado-acertos" class="text-xs font-medium text-carbon/70 mt-1">0 de 0 acertos</div>
+                <div class="flex items-center justify-between md:justify-end gap-5 pt-3 md:pt-0 border-t md:border-t-0 border-carbon/10 shrink-0">
+                    <div class="text-left md:text-center px-4 py-2.5 rounded-2xl bg-white/85 border border-carbon/8">
+                        <div id="resultado-percentual" class="font-poppins font-extrabold text-3xl sm:text-4xl text-primary leading-none">0%</div>
+                        <div id="resultado-acertos" class="text-xs font-medium text-carbon/65 mt-1">0 de 0 acertos</div>
                     </div>
-                    <a href="./dashboard.html" class="bg-accent text-white px-6 py-3.5 rounded-2xl font-poppins font-semibold text-sm shadow-lg shadow-accent/30 hover:shadow-glow hover:-translate-y-0.5 transition-all inline-flex items-center gap-2 whitespace-nowrap">
-                        <i class="ph-bold ph-arrow-clockwise text-base"></i> Novo Simulado
+                    <a href="./dashboard.html" class="btn btn-accent !py-3.5 !px-6">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                            <path d="M21 3v5h-5"></path>
+                            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                            <path d="M8 16H3v5"></path>
+                        </svg>
+                        <span>Novo Simulado</span>
                     </a>
                 </div>
             </div>
 
             <!-- Lista Completa de Revisão Comentada -->
-            <div class="bg-white rounded-[2rem] p-6 sm:p-8 shadow-glass border border-gray-100 space-y-6">
-                <div class="flex items-center gap-3 border-b border-gray-100 pb-5">
-                    <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-2xl">
-                        <i class="ph-fill ph-seal-check"></i>
+            <div class="surface-card rounded-[2rem] p-6 sm:p-8 bg-white/95 space-y-6">
+                <div class="flex items-start sm:items-center gap-3.5 border-b border-carbon/8 pb-5">
+                    <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                        </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-2xl text-carbon">Gabarito Comentado</h2>
-                        <p class="text-sm text-carbon/70">Compare sua marcação com o gabarito oficial e revise cada explicação.</p>
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Gabarito Comentado</h2>
+                        <p class="text-xs sm:text-sm text-carbon/65">Compare cada resposta marcada com o gabarito oficial e estude a fundamentação técnica.</p>
                     </div>
                 </div>
 
@@ -185,13 +225,16 @@
     </main>
 
     <!-- Modal de Zoom (Lightbox) para Imagens de Cartas e Instrumentos -->
-    <div id="image-lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da imagem" class="hidden fixed inset-0 z-[100] bg-carbon/80 backdrop-blur-md items-center justify-center p-4 sm:p-8">
-        <div id="lightbox-dialog" class="relative max-w-5xl w-full max-h-[92vh] glass rounded-[2rem] p-4 sm:p-6 shadow-glass border border-white/50 flex flex-col items-center gap-3">
+    <div id="image-lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da imagem" class="hidden fixed inset-0 z-[120] bg-carbon/80 backdrop-blur-md items-center justify-center p-4 sm:p-8 modal-backdrop-anim">
+        <div id="lightbox-dialog" class="relative max-w-5xl w-full max-h-[92vh] glass-strong rounded-[2rem] p-4 sm:p-6 border border-white/80 flex flex-col items-center gap-3 modal-panel-anim">
             <button id="lightbox-close" type="button" aria-label="Fechar visualização ampliada" class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-carbon text-white hover:bg-accent shadow-lg transition-colors flex items-center justify-center">
-                <i class="ph-bold ph-x text-lg"></i>
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18"></path>
+                    <path d="m6 6 12 12"></path>
+                </svg>
             </button>
-            <img id="lightbox-img" alt="Imagem ampliada" class="max-h-[78vh] w-auto max-w-full object-contain rounded-xl bg-white">
-            <p id="lightbox-caption" class="text-xs sm:text-sm font-medium text-carbon/80 text-center"></p>
+            <img id="lightbox-img" alt="Imagem ampliada" class="max-h-[78vh] w-auto max-w-full object-contain rounded-xl bg-white p-1 border border-carbon/10">
+            <p id="lightbox-caption" class="text-xs sm:text-sm font-medium text-carbon/75 text-center"></p>
         </div>
     </div>
 

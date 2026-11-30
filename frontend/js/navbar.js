@@ -1,6 +1,7 @@
-// navbar.js — Navbar padronizada, baseada na sessão e responsiva para todas as páginas
+// navbar.js — Navbar padronizada, fluida, baseada na sessão e responsiva para todas as páginas
 
 import { apiRequest, clearToken, getToken } from './api.js';
+import { createIcon } from './icons.js';
 import { initTelemetry } from './telemetry.js';
 
 let beforeNavigateGuard = null;
@@ -8,7 +9,7 @@ let activeScrollHandler = null;
 
 /**
  * Permite que páginas como simulado.html registrem uma confirmação antes de sair.
- * O callback deve retornar true para permitir a navegação ou false para cancelar.
+ * O callback pode retornar boolean síncrono ou Promise<boolean>.
  */
 export function setBeforeNavigateGuard(fn) {
   beforeNavigateGuard = typeof fn === 'function' ? fn : null;
@@ -26,73 +27,127 @@ function detectActivePage(mountEl) {
   return 'index';
 }
 
-function guardAction(callback) {
-  if (beforeNavigateGuard && !beforeNavigateGuard()) {
-    return false;
+async function guardAction(callback) {
+  if (beforeNavigateGuard) {
+    try {
+      const allowed = await Promise.resolve(beforeNavigateGuard());
+      if (!allowed) return false;
+    } catch {
+      return false;
+    }
   }
   callback();
   return true;
 }
 
+function bindGuardedLink(linkEl, onNavigateCallback = null) {
+  linkEl.addEventListener('click', async (event) => {
+    if (!beforeNavigateGuard) {
+      if (typeof onNavigateCallback === 'function') {
+        onNavigateCallback();
+      }
+      return;
+    }
+
+    // Cancela sincronamente antes do await para suportar modais assíncronos
+    event.preventDefault();
+    const targetHref = linkEl.getAttribute('href') || './index.html';
+
+    try {
+      const allowed = await Promise.resolve(beforeNavigateGuard());
+      if (allowed) {
+        if (typeof onNavigateCallback === 'function') {
+          onNavigateCallback();
+        }
+        window.location.href = targetHref;
+      }
+    } catch {
+      // Navegação cancelada
+    }
+  });
+}
+
+function extractInitials(nome = '') {
+  const parts = String(nome).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'U';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
 function createBrandLink() {
   const link = document.createElement('a');
   link.href = './index.html';
-  link.className = 'flex items-center gap-2 group';
+  link.className = 'flex items-center gap-2.5 group focus:outline-none rounded-xl';
 
   const iconBox = document.createElement('div');
   iconBox.className =
-    'w-10 h-10 bg-primary text-white rounded-xl flex items-center justify-center transform group-hover:rotate-12 transition-transform';
-
-  const icon = document.createElement('i');
-  icon.className = 'ph-bold ph-airplane-tilt text-2xl';
-  iconBox.appendChild(icon);
+    'w-10 h-10 bg-gradient-to-br from-primary to-[#1565C0] text-white rounded-xl shadow-sm shadow-primary/25 flex items-center justify-center transform group-hover:rotate-6 group-hover:scale-105 transition-transform duration-300';
+  iconBox.appendChild(createIcon('airplane', 'w-5 h-5'));
 
   const label = document.createElement('span');
-  label.className = 'font-poppins font-bold text-xl text-carbon tracking-tight';
+  label.className = 'font-poppins font-bold text-lg sm:text-xl text-carbon tracking-tight';
   label.append(document.createTextNode('Aeronáutica'));
 
   const accentWord = document.createElement('span');
-  accentWord.className = 'text-primary';
+  accentWord.className = 'text-primary ml-0.5';
   accentWord.textContent = 'Simulados';
   label.appendChild(accentWord);
 
   link.append(iconBox, label);
-
-  link.addEventListener('click', (event) => {
-    if (beforeNavigateGuard && !beforeNavigateGuard()) {
-      event.preventDefault();
-    }
-  });
+  bindGuardedLink(link);
 
   return link;
 }
 
-function createNavLink(href, labelText, iconClass, isActive, isMobile = false) {
+function createNavLink(href, labelText, iconName, isActive, isMobile = false, onNavigate = null) {
   const link = document.createElement('a');
   link.href = href;
+  if (isActive) {
+    link.setAttribute('aria-current', 'page');
+  }
 
   if (isMobile) {
     link.className = isActive
-      ? 'flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-primary/12 text-primary font-poppins font-semibold text-base'
-      : 'flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-carbon font-medium text-base hover:bg-primary/10 hover:text-primary transition-colors';
+      ? 'flex items-center gap-3 px-4 py-2.5 rounded-xl bg-primary/10 text-primary font-poppins font-semibold text-sm border border-primary/15'
+      : 'flex items-center gap-3 px-4 py-2.5 rounded-xl text-carbon/80 font-medium text-sm hover:bg-primary/5 hover:text-primary transition-colors';
   } else {
     link.className = isActive ? 'nav-link nav-link-active' : 'nav-link';
   }
 
-  if (iconClass) {
-    const icon = document.createElement('i');
-    icon.className = `${iconClass} text-lg`;
-    link.appendChild(icon);
+  if (iconName) {
+    link.appendChild(createIcon(iconName, 'w-4 h-4 shrink-0'));
   }
   link.appendChild(document.createTextNode(labelText));
 
-  link.addEventListener('click', (event) => {
-    if (beforeNavigateGuard && !beforeNavigateGuard()) {
-      event.preventDefault();
-    }
-  });
-
+  bindGuardedLink(link, onNavigate);
   return link;
+}
+
+function createUserChip(usuario, isAdmin) {
+  const chip = document.createElement('div');
+  chip.className =
+    'inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-white/80 border border-carbon/10 shadow-xs max-w-[240px]';
+
+  const avatar = document.createElement('span');
+  avatar.className = isAdmin
+    ? 'w-7 h-7 rounded-full bg-accent/15 text-accent font-poppins font-bold text-xs flex items-center justify-center shrink-0'
+    : 'w-7 h-7 rounded-full bg-primary/12 text-primary font-poppins font-bold text-xs flex items-center justify-center shrink-0';
+  avatar.textContent = extractInitials(usuario.nome);
+
+  const nameSpan = document.createElement('span');
+  nameSpan.className = 'text-xs font-semibold text-carbon truncate max-w-[115px]';
+  const firstName = String(usuario.nome || '').trim().split(/\s+/)[0] || usuario.nome;
+  nameSpan.textContent = firstName;
+  nameSpan.title = usuario.nome;
+
+  const roleBadge = document.createElement('span');
+  roleBadge.className = isAdmin
+    ? 'px-2 py-0.5 rounded-full bg-accent/12 text-accent font-poppins font-bold text-[10px] tracking-wide uppercase shrink-0'
+    : 'px-2 py-0.5 rounded-full bg-primary/10 text-primary font-poppins font-semibold text-[10px] tracking-wide uppercase shrink-0';
+  roleBadge.textContent = isAdmin ? 'Admin' : 'Aluno';
+
+  chip.append(avatar, nameSpan, roleBadge);
+  return chip;
 }
 
 function buildNavbarDOM(mountEl, activePage, usuario) {
@@ -102,26 +157,29 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
   const nav = document.createElement('nav');
   nav.id = 'navbar';
+  nav.setAttribute('aria-label', 'Navegação principal');
   nav.className = isLanding
-    ? 'fixed top-0 left-0 w-full z-50 transition-all duration-300 py-4'
-    : 'fixed top-0 left-0 w-full z-50 transition-all duration-300 py-3 glass shadow-sm';
+    ? 'navbar-shell fixed top-0 left-0 w-full z-50 py-4'
+    : 'navbar-shell fixed top-0 left-0 w-full z-50 py-2.5 navbar-scrolled';
 
   const inner = document.createElement('div');
-  inner.className = 'max-w-7xl mx-auto px-6 flex justify-between items-center gap-4';
+  inner.className = 'max-w-7xl mx-auto px-4 sm:px-6 flex justify-between items-center gap-4';
 
   const brand = createBrandLink();
 
   // Links centrais (Desktop)
   const desktopLinks = document.createElement('div');
-  desktopLinks.className = 'hidden md:flex items-center gap-2';
+  desktopLinks.className =
+    'hidden md:flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/60 border border-carbon/5 backdrop-blur-md';
 
   desktopLinks.appendChild(
-    createNavLink('./index.html', 'Início', 'ph-bold ph-house', activePage === 'index', false)
+    createNavLink('./index.html', 'Início', 'home', activePage === 'index', false)
   );
 
   if (isLanding && !isAuthenticated) {
-    const recLink = createNavLink('#recursos', 'Recursos', '', false, false);
-    desktopLinks.appendChild(recLink);
+    desktopLinks.appendChild(
+      createNavLink('#recursos', 'Recursos', 'sparkles', false, false)
+    );
   }
 
   if (isAuthenticated) {
@@ -129,7 +187,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
       createNavLink(
         './dashboard.html',
         'Dashboard',
-        'ph-bold ph-gauge',
+        'gauge',
         activePage === 'dashboard' || activePage === 'simulado',
         false
       )
@@ -138,13 +196,13 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
   if (isAdmin) {
     desktopLinks.appendChild(
-      createNavLink('./admin.html', 'Painel Admin', 'ph-bold ph-shield-check', activePage === 'admin', false)
+      createNavLink('./admin.html', 'Painel Admin', 'shield', activePage === 'admin', false)
     );
   }
 
   // Ações à direita (Desktop)
   const desktopActions = document.createElement('div');
-  desktopActions.className = 'hidden md:flex items-center gap-3';
+  desktopActions.className = 'hidden md:flex items-center gap-2.5';
 
   const handleLogout = () => {
     guardAction(() => {
@@ -154,28 +212,12 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   };
 
   if (isAuthenticated) {
-    const userChip = document.createElement('span');
-    userChip.className =
-      'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-dark text-xs font-semibold text-carbon max-w-[200px]';
-
-    const userIcon = document.createElement('i');
-    userIcon.className = isAdmin
-      ? 'ph-fill ph-shield-check text-primary text-base shrink-0'
-      : 'ph-fill ph-user-circle text-primary text-base shrink-0';
-
-    const userName = document.createElement('span');
-    userName.className = 'truncate';
-    userName.textContent = usuario.nome;
-
-    userChip.append(userIcon, userName);
+    const userChip = createUserChip(usuario, isAdmin);
 
     const logoutBtn = document.createElement('button');
     logoutBtn.type = 'button';
-    logoutBtn.className =
-      'glass px-4 py-2 rounded-full font-poppins font-semibold text-sm text-carbon hover:text-accent hover:border-accent/40 transition-all inline-flex items-center gap-1.5';
-    const outIcon = document.createElement('i');
-    outIcon.className = 'ph-bold ph-sign-out';
-    logoutBtn.append(outIcon, document.createTextNode('Sair'));
+    logoutBtn.className = 'btn btn-secondary btn-sm !rounded-full hover:!text-red-600 hover:!border-red-200';
+    logoutBtn.append(createIcon('logout', 'w-4 h-4'), document.createTextNode('Sair'));
     logoutBtn.addEventListener('click', handleLogout);
 
     desktopActions.append(userChip, logoutBtn);
@@ -184,11 +226,10 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     authBtn.href = './login.html';
     authBtn.className =
       activePage === 'login'
-        ? 'bg-primary text-white px-5 py-2.5 rounded-full font-poppins font-semibold text-sm shadow-md shadow-primary/30 transition-all inline-flex items-center gap-1.5'
-        : 'bg-accent text-white px-6 py-2.5 rounded-full font-poppins font-semibold text-sm shadow-lg shadow-accent/30 hover:shadow-glow hover:-translate-y-0.5 transition-all inline-flex items-center gap-1.5';
-    const loginIcon = document.createElement('i');
-    loginIcon.className = 'ph-bold ph-sign-in text-base';
-    authBtn.append(loginIcon, document.createTextNode('Entrar / Cadastrar'));
+        ? 'btn btn-primary btn-sm !rounded-full !px-5'
+        : 'btn btn-accent btn-sm !rounded-full !px-5';
+    authBtn.append(createIcon('login', 'w-4 h-4'), document.createTextNode('Entrar / Cadastrar'));
+    bindGuardedLink(authBtn);
     desktopActions.appendChild(authBtn);
   }
 
@@ -198,42 +239,59 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   mobileBtn.type = 'button';
   mobileBtn.setAttribute('aria-label', 'Abrir menu de navegação');
   mobileBtn.setAttribute('aria-expanded', 'false');
-  mobileBtn.className = 'md:hidden text-carbon text-3xl focus:outline-none p-1';
-  const menuIcon = document.createElement('i');
-  menuIcon.className = 'ph ph-list';
-  mobileBtn.appendChild(menuIcon);
+  mobileBtn.setAttribute('aria-controls', 'mobile-menu');
+  mobileBtn.className =
+    'md:hidden w-10 h-10 rounded-xl bg-white/80 border border-carbon/10 text-carbon hover:text-primary flex items-center justify-center transition-colors';
+  mobileBtn.appendChild(createIcon('menu', 'w-5 h-5'));
 
   inner.append(brand, desktopLinks, desktopActions, mobileBtn);
 
-  // Drawer Mobile
+  // Drawer Mobile animado
   const mobileMenu = document.createElement('div');
   mobileMenu.id = 'mobile-menu';
   mobileMenu.className =
-    'hidden absolute top-full left-0 w-full glass flex-col px-6 py-4 gap-2 md:hidden shadow-glass border-t border-white/30';
+    'mobile-nav-drawer md:hidden absolute top-full left-0 w-full glass-strong border-t border-carbon/10 shadow-xl';
 
-  mobileMenu.appendChild(
-    createNavLink('./index.html', 'Início', 'ph-bold ph-house', activePage === 'index', true)
+  const mobileMenuInner = document.createElement('div');
+  mobileMenuInner.className = 'max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col gap-1.5';
+
+  let isMenuOpen = false;
+  const setMobileMenuState = (open) => {
+    isMenuOpen = open;
+    mobileMenu.classList.toggle('is-open', open);
+    mobileBtn.setAttribute('aria-expanded', String(open));
+    mobileBtn.setAttribute('aria-label', open ? 'Fechar menu de navegação' : 'Abrir menu de navegação');
+    mobileBtn.replaceChildren(createIcon(open ? 'x' : 'menu', 'w-5 h-5'));
+  };
+
+  const closeMobileMenu = () => setMobileMenuState(false);
+
+  mobileMenuInner.appendChild(
+    createNavLink('./index.html', 'Início', 'home', activePage === 'index', true, closeMobileMenu)
   );
 
   if (isLanding && !isAuthenticated) {
-    mobileMenu.appendChild(createNavLink('#recursos', 'Recursos', 'ph-bold ph-sparkle', false, true));
+    mobileMenuInner.appendChild(
+      createNavLink('#recursos', 'Recursos', 'sparkles', false, true, closeMobileMenu)
+    );
   }
 
   if (isAuthenticated) {
-    mobileMenu.appendChild(
+    mobileMenuInner.appendChild(
       createNavLink(
         './dashboard.html',
         'Dashboard',
-        'ph-bold ph-gauge',
+        'gauge',
         activePage === 'dashboard' || activePage === 'simulado',
-        true
+        true,
+        closeMobileMenu
       )
     );
   }
 
   if (isAdmin) {
-    mobileMenu.appendChild(
-      createNavLink('./admin.html', 'Painel Admin', 'ph-bold ph-shield-check', activePage === 'admin', true)
+    mobileMenuInner.appendChild(
+      createNavLink('./admin.html', 'Painel Admin', 'shield', activePage === 'admin', true, closeMobileMenu)
     );
   }
 
@@ -242,74 +300,76 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     mobileUserRow.className =
       'mt-2 pt-3 border-t border-carbon/10 flex items-center justify-between gap-3';
 
-    const mobileUserLabel = document.createElement('span');
-    mobileUserLabel.className = 'text-sm font-medium text-carbon/80 truncate flex items-center gap-2';
-    const uIcon = document.createElement('i');
-    uIcon.className = isAdmin
-      ? 'ph-fill ph-shield-check text-primary text-lg shrink-0'
-      : 'ph-fill ph-user-circle text-primary text-lg shrink-0';
-    mobileUserLabel.append(uIcon, document.createTextNode(usuario.nome));
+    const userMeta = document.createElement('div');
+    userMeta.className = 'flex items-center gap-2.5 min-w-0';
+
+    const avatar = document.createElement('span');
+    avatar.className = isAdmin
+      ? 'w-8 h-8 rounded-full bg-accent/15 text-accent font-poppins font-bold text-xs flex items-center justify-center shrink-0'
+      : 'w-8 h-8 rounded-full bg-primary/12 text-primary font-poppins font-bold text-xs flex items-center justify-center shrink-0';
+    avatar.textContent = extractInitials(usuario.nome);
+
+    const textCol = document.createElement('div');
+    textCol.className = 'min-w-0';
+
+    const uName = document.createElement('p');
+    uName.className = 'text-sm font-semibold text-carbon truncate';
+    uName.textContent = usuario.nome;
+
+    const uRole = document.createElement('p');
+    uRole.className = 'text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/55';
+    uRole.textContent = isAdmin ? 'Perfil Administrador' : 'Perfil Aluno';
+
+    textCol.append(uName, uRole);
+    userMeta.append(avatar, textCol);
 
     const mobileLogoutBtn = document.createElement('button');
     mobileLogoutBtn.type = 'button';
-    mobileLogoutBtn.className =
-      'bg-accent text-white px-4 py-2 rounded-xl font-poppins font-semibold text-sm shrink-0';
-    mobileLogoutBtn.textContent = 'Sair';
-    mobileLogoutBtn.addEventListener('click', handleLogout);
+    mobileLogoutBtn.className = 'btn btn-danger btn-sm shrink-0';
+    mobileLogoutBtn.append(createIcon('logout', 'w-4 h-4'), document.createTextNode('Sair'));
+    mobileLogoutBtn.addEventListener('click', () => {
+      closeMobileMenu();
+      handleLogout();
+    });
 
-    mobileUserRow.append(mobileUserLabel, mobileLogoutBtn);
-    mobileMenu.appendChild(mobileUserRow);
+    mobileUserRow.append(userMeta, mobileLogoutBtn);
+    mobileMenuInner.appendChild(mobileUserRow);
   } else {
     const mobileAuthLink = document.createElement('a');
     mobileAuthLink.href = './login.html';
-    mobileAuthLink.className =
-      'bg-accent text-white text-center px-6 py-3 rounded-xl font-poppins font-semibold w-full mt-2';
-    mobileAuthLink.textContent = 'Entrar / Cadastrar';
-    mobileMenu.appendChild(mobileAuthLink);
+    mobileAuthLink.className = 'btn btn-accent w-full mt-2';
+    mobileAuthLink.append(createIcon('login', 'w-4 h-4'), document.createTextNode('Entrar / Cadastrar'));
+    bindGuardedLink(mobileAuthLink, closeMobileMenu);
+    mobileMenuInner.appendChild(mobileAuthLink);
   }
 
-  const closeMobileMenu = () => {
-    mobileMenu.classList.add('hidden');
-    mobileMenu.classList.remove('flex');
-    menuIcon.classList.remove('ph-x');
-    menuIcon.classList.add('ph-list');
-    mobileBtn.setAttribute('aria-expanded', 'false');
-  };
+  mobileMenu.appendChild(mobileMenuInner);
 
   mobileBtn.addEventListener('click', () => {
-    const isHidden = mobileMenu.classList.toggle('hidden');
-    mobileMenu.classList.toggle('flex', !isHidden);
-    menuIcon.classList.toggle('ph-list', isHidden);
-    menuIcon.classList.toggle('ph-x', !isHidden);
-    mobileBtn.setAttribute('aria-expanded', String(!isHidden));
-  });
-
-  mobileMenu.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', closeMobileMenu);
+    setMobileMenuState(!isMenuOpen);
   });
 
   nav.append(inner, mobileMenu);
   mountEl.replaceChildren(nav);
 
-  // Efeito suave de scroll na landing page (sem acumular listeners)
+  // Efeito fluido ao rolar a página (sem acumular listeners)
   if (activeScrollHandler) {
     window.removeEventListener('scroll', activeScrollHandler);
     activeScrollHandler = null;
   }
 
-  if (isLanding) {
-    activeScrollHandler = () => {
-      if (window.scrollY > 20) {
-        nav.classList.add('glass', 'shadow-sm', 'py-2');
-        nav.classList.remove('py-4');
-      } else {
-        nav.classList.remove('glass', 'shadow-sm', 'py-2');
-        nav.classList.add('py-4');
-      }
-    };
-    window.addEventListener('scroll', activeScrollHandler, { passive: true });
-    activeScrollHandler();
-  }
+  activeScrollHandler = () => {
+    const scrolled = window.scrollY > 16;
+    if (isLanding) {
+      nav.classList.toggle('navbar-scrolled', scrolled);
+      nav.classList.toggle('py-2.5', scrolled);
+      nav.classList.toggle('py-4', !scrolled);
+    } else {
+      nav.classList.toggle('shadow-md', scrolled);
+    }
+  };
+  window.addEventListener('scroll', activeScrollHandler, { passive: true });
+  activeScrollHandler();
 }
 
 export async function initNavbar(preloadedUser = undefined) {
@@ -319,7 +379,6 @@ export async function initNavbar(preloadedUser = undefined) {
   mountEl.classList.add('relative', 'z-50');
   const activePage = detectActivePage(mountEl);
 
-  // Se o chamador já validou o usuário (ex.: admin.js ou dashboard.js), renderiza diretamente
   if (preloadedUser !== undefined) {
     buildNavbarDOM(mountEl, activePage, preloadedUser);
     return;
@@ -328,7 +387,6 @@ export async function initNavbar(preloadedUser = undefined) {
   // Renderização imediata como Visitante para evitar layout shift
   buildNavbarDOM(mountEl, activePage, null);
 
-  // Só chama /api/auth/me se houver token salvo
   const token = getToken();
   if (!token) {
     return;
@@ -343,7 +401,6 @@ export async function initNavbar(preloadedUser = undefined) {
       buildNavbarDOM(mountEl, activePage, null);
     }
   } catch {
-    // Em páginas públicas (ou token expirado 401), limpa o token e mantém estado Visitante sem redirecionar
     clearToken();
     buildNavbarDOM(mountEl, activePage, null);
   }

@@ -23,123 +23,164 @@
 <body class="font-inter antialiased relative min-h-screen flex flex-col">
 
     <!-- BACKGROUND DINÂMICO DE NAVEGAÇÃO AÉREA -->
-    <svg class="nav-chart chart-vor" viewBox="0 0 200 200" fill="none" stroke="currentColor">
-        <circle cx="100" cy="100" r="80" stroke-width="1.5" stroke-dasharray="4 8" />
+    <svg class="nav-chart chart-vor" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
+        <circle cx="100" cy="100" r="80" stroke-width="1.25" stroke-dasharray="4 8" />
         <circle cx="100" cy="100" r="60" stroke-width="0.5" />
-        <path d="M100 5 L100 195 M5 100 L195 100" stroke-width="1" stroke-dasharray="10 5" />
+        <path d="M100 5 L100 195 M5 100 L195 100" stroke-width="0.8" stroke-dasharray="10 5" />
         <polygon points="95,20 105,20 100,5" fill="currentColor" />
         <text x="110" y="30" font-family="monospace" font-size="10" fill="currentColor">360°</text>
         <text x="110" y="100" font-family="monospace" font-size="12" font-weight="bold" fill="currentColor">VCP</text>
         <circle cx="100" cy="100" r="3" fill="currentColor" />
     </svg>
-    <svg class="nav-chart chart-airway" viewBox="0 0 400 200" fill="none" stroke="currentColor">
-        <path d="M20 150 L150 80 L280 120 L380 40" stroke-width="2" stroke-dasharray="12 6" />
-        <polygon points="150,75 155,85 145,85" fill="none" stroke-width="2" />
-        <polygon points="280,115 285,125 275,125" fill="none" stroke-width="2" />
+
+    <svg class="nav-chart chart-airway" viewBox="0 0 400 200" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M20 150 L150 80 L280 120 L380 40" stroke-width="1.5" stroke-dasharray="12 6" />
         <text x="50" y="110" font-family="monospace" font-size="10" fill="currentColor" transform="rotate(-28, 50, 110)">UZ45 • FL240</text>
     </svg>
 
-    <!-- Blobs (Luzes de Fundo) -->
-    <div class="blob bg-primary/40 w-96 h-96 top-[-10%] left-[-10%]"></div>
-    <div class="blob bg-secondary/40 w-80 h-80 top-[20%] right-[-5%]"></div>
+    <div class="blob bg-primary/35 w-96 h-96 top-[-10%] left-[-10%]"></div>
+    <div class="blob bg-secondary/30 w-80 h-80 top-[20%] right-[-5%]"></div>
 
     <!-- Navegação Padronizada -->
     <header id="app-navbar" data-page="dashboard" class="relative z-50"></header>
 
-    <!-- Estado de Validação de Sessão -->
-    <div id="dashboard-loading" class="relative z-10 flex-1 flex items-center justify-center px-6 pt-28 pb-16">
-        <div class="glass-dark rounded-[2rem] p-8 shadow-glass border border-white/60 bg-white/60 backdrop-blur-xl text-center space-y-3 max-w-md w-full">
-            <i class="ph-bold ph-airplane-takeoff text-4xl text-primary animate-pulse"></i>
-            <p class="font-poppins font-semibold text-carbon">Carregando seu painel de voo...</p>
+    <!-- Skeleton Loader de Validação de Sessão -->
+    <div id="dashboard-loading" aria-busy="true" aria-label="Carregando painel" class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-8">
+        <div class="glass-strong rounded-[2rem] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-3 flex-1">
+                <div class="skeleton h-6 w-32 rounded-full"></div>
+                <div class="skeleton h-10 w-64 sm:w-80"></div>
+                <div class="skeleton h-4 w-full max-w-md"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 w-full lg:w-80">
+                <div class="skeleton h-20 rounded-2xl"></div>
+                <div class="skeleton h-20 rounded-2xl"></div>
+                <div class="skeleton h-20 rounded-2xl"></div>
+            </div>
+        </div>
+
+        <div class="glass rounded-[2rem] p-6 sm:p-8 space-y-5">
+            <div class="skeleton h-7 w-56"></div>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                <div class="skeleton h-12 md:col-span-4 rounded-xl"></div>
+                <div class="skeleton h-12 md:col-span-5 rounded-xl"></div>
+                <div class="skeleton h-12 md:col-span-3 rounded-xl"></div>
+            </div>
+        </div>
+
+        <div class="surface-card rounded-[2rem] p-6 sm:p-8 space-y-4">
+            <div class="skeleton h-7 w-52"></div>
+            <div class="skeleton h-20 w-full rounded-2xl"></div>
+            <div class="skeleton h-20 w-full rounded-2xl"></div>
         </div>
     </div>
 
     <!-- Conteúdo Principal -->
-    <main id="dashboard-content" class="hidden relative z-10 flex-1 max-w-7xl w-full mx-auto px-6 pt-28 pb-16 space-y-10">
+    <main id="dashboard-content" class="hidden relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-8 page-enter">
 
-        <!-- Cabeçalho + Métricas Gerais -->
-        <section class="glass-dark rounded-[2rem] p-8 shadow-glass border border-white/60 bg-white/55 backdrop-blur-xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-            <div>
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary font-medium text-xs mb-3">
-                    <i class="ph-fill ph-gauge text-base"></i>
-                    Painel do Aluno
-                </div>
-                <h1 class="font-poppins font-extrabold text-3xl md:text-4xl text-carbon">
-                    Olá, <span id="welcome-name" class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">Piloto</span>!
-                </h1>
-                <p class="text-carbon/75 mt-2">Critério oficial ANAC: 20 questões aleatórias por matéria, 30 minutos e aprovação a partir de 70%.</p>
-                <div class="mt-4">
-                    <button id="btn-alterar-senha" type="button" class="hidden glass px-4 py-2 rounded-xl border border-primary/25 text-xs sm:text-sm font-poppins font-semibold text-primary hover:bg-primary/10 transition-all items-center gap-2">
-                        <i class="ph-bold ph-key text-base"></i> Alterar Senha
+        <!-- Cabeçalho de Boas-vindas + Ações Rápidas + KPIs -->
+        <section class="glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-7">
+            <div class="space-y-2.5">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="badge badge-primary">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m12 14 4-4"></path>
+                            <path d="M3.34 19a10 10 0 1 1 17.32 0"></path>
+                        </svg>
+                        Painel de Estudos
+                    </span>
+
+                    <button id="btn-alterar-senha" type="button" class="hidden btn btn-secondary btn-sm !rounded-full !py-1 !px-3.5 !text-xs">
+                        <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"></path>
+                            <path d="m21 2-9.6 9.6"></path>
+                            <circle cx="7.5" cy="15.5" r="5.5"></circle>
+                        </svg>
+                        <span>Alterar Senha</span>
                     </button>
                 </div>
+
+                <h1 class="font-poppins font-extrabold text-2xl sm:text-3xl md:text-4xl text-carbon tracking-tight">
+                    Olá, <span id="welcome-name" class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#00ACC1]">Piloto</span>!
+                </h1>
+                <p class="text-sm sm:text-base text-carbon/70 max-w-xl">
+                    Critério oficial ANAC: 20 questões únicas aleatórias por matéria, 30 minutos de prova e aprovação a partir de 70%.
+                </p>
             </div>
 
-            <div class="grid grid-cols-3 gap-4">
-                <div class="glass rounded-2xl p-4 text-center shadow-sm">
-                    <div id="stat-simulados" class="font-poppins font-extrabold text-2xl text-primary">0</div>
-                    <div class="text-xs font-medium text-carbon/70 mt-1">Simulados</div>
+            <div class="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
+                <div class="surface-card p-4 sm:px-5 text-center bg-white/90 min-w-[96px]">
+                    <div id="stat-simulados" class="font-poppins font-extrabold text-2xl sm:text-3xl text-primary">0</div>
+                    <div class="text-[11px] sm:text-xs font-medium text-carbon/65 mt-1">Simulados</div>
                 </div>
-                <div class="glass rounded-2xl p-4 text-center shadow-sm">
-                    <div id="stat-media" class="font-poppins font-extrabold text-2xl text-accent">0%</div>
-                    <div class="text-xs font-medium text-carbon/70 mt-1">Média Geral</div>
+                <div class="surface-card p-4 sm:px-5 text-center bg-white/90 min-w-[96px]">
+                    <div id="stat-media" class="font-poppins font-extrabold text-2xl sm:text-3xl text-accent">0%</div>
+                    <div class="text-[11px] sm:text-xs font-medium text-carbon/65 mt-1">Média Geral</div>
                 </div>
-                <div class="glass rounded-2xl p-4 text-center shadow-sm">
-                    <div id="stat-aprovacoes" class="font-poppins font-extrabold text-2xl text-emerald-600">0</div>
-                    <div class="text-xs font-medium text-carbon/70 mt-1">Aprovações</div>
+                <div class="surface-card p-4 sm:px-5 text-center bg-white/90 min-w-[96px]">
+                    <div id="stat-aprovacoes" class="font-poppins font-extrabold text-2xl sm:text-3xl text-emerald-600">0</div>
+                    <div class="text-[11px] sm:text-xs font-medium text-carbon/65 mt-1">Aprovações</div>
                 </div>
             </div>
         </section>
 
         <!-- Configurar e Iniciar Novo Simulado -->
-        <section id="novo-simulado" class="glass rounded-[2rem] p-8 shadow-glass border border-white/60 space-y-5">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-2xl">
-                    <i class="ph-fill ph-sliders-horizontal"></i>
+        <section id="novo-simulado" class="glass rounded-[2rem] p-6 sm:p-8 border border-white/75 space-y-5">
+            <div class="flex items-start sm:items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path>
+                    </svg>
                 </div>
                 <div>
-                    <h2 class="font-poppins font-bold text-2xl text-carbon">Iniciar Novo Simulado</h2>
-                    <p class="text-sm text-carbon/70">Escolha a licença e a matéria para gerar uma prova cronometrada de 30 minutos.</p>
+                    <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Configurar Novo Simulado</h2>
+                    <p class="text-xs sm:text-sm text-carbon/65">Selecione a licença/banca e a matéria desejada para iniciar sua prova cronometrada.</p>
                 </div>
             </div>
 
             <form id="novo-simulado-form" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                 <div class="md:col-span-4">
-                    <label for="select-licenca" class="block text-sm font-medium text-carbon mb-1.5">Licença / Banca</label>
-                    <select id="select-licenca" required class="w-full px-4 py-3 rounded-xl bg-white/85 border border-gray-200 text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <label for="select-licenca" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Licença / Banca</label>
+                    <select id="select-licenca" required class="input-field">
                         <option value="">Carregando licenças...</option>
                     </select>
                 </div>
 
                 <div class="md:col-span-5">
-                    <label for="select-categoria" class="block text-sm font-medium text-carbon mb-1.5">Matéria</label>
-                    <select id="select-categoria" name="categoria_id" required class="w-full px-4 py-3 rounded-xl bg-white/85 border border-gray-200 text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <label for="select-categoria" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Matéria</label>
+                    <select id="select-categoria" name="categoria_id" required class="input-field">
                         <option value="">Selecione a matéria</option>
                     </select>
                 </div>
 
                 <div class="md:col-span-3">
-                    <button id="btn-iniciar-simulado" type="submit" class="w-full bg-accent text-white py-3.5 px-6 rounded-2xl font-poppins font-semibold text-sm shadow-lg shadow-accent/30 hover:shadow-glow hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2">
+                    <button id="btn-iniciar-simulado" type="submit" class="btn btn-accent w-full !py-3 !rounded-xl">
                         <span id="btn-iniciar-label">Iniciar Simulado</span>
-                        <i class="ph-bold ph-airplane-takeoff text-lg"></i>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14"></path>
+                            <path d="m12 5 7 7-7 7"></path>
+                        </svg>
                     </button>
                 </div>
             </form>
 
             <!-- Aviso dinâmico sobre quantidade de questões disponíveis -->
-            <div id="categoria-aviso" class="hidden px-4 py-3 rounded-xl border text-sm font-medium flex items-center gap-2.5"></div>
-            <p id="dashboard-feedback" role="alert" class="hidden px-4 py-3 rounded-xl border text-sm font-medium"></p>
+            <div id="categoria-aviso" class="hidden"></div>
+            <div id="dashboard-feedback" role="alert" class="hidden"></div>
         </section>
 
         <!-- Resumo de Média por Categoria -->
-        <section id="secao-desempenho" class="hidden glass-dark rounded-[2rem] p-8 shadow-glass border border-white/60 bg-white/55 backdrop-blur-xl space-y-5">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 rounded-2xl bg-secondary/15 text-primary flex items-center justify-center text-2xl">
-                    <i class="ph-fill ph-chart-bar"></i>
+        <section id="secao-desempenho" class="hidden glass rounded-[2rem] p-6 sm:p-8 border border-white/75 space-y-5">
+            <div class="flex items-start sm:items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-cyan-500/10 text-cyan-700 border border-cyan-500/20 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
+                        <path d="m19 9-5 5-4-4-3 3"></path>
+                    </svg>
                 </div>
                 <div>
-                    <h2 class="font-poppins font-bold text-2xl text-carbon">Desempenho por Matéria</h2>
-                    <p class="text-sm text-carbon/70">Média de acertos nos simulados finalizados (meta: 70%).</p>
+                    <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Desempenho por Matéria</h2>
+                    <p class="text-xs sm:text-sm text-carbon/65">Rendimento médio consolidado nos simulados finalizados (meta mínima: 70%).</p>
                 </div>
             </div>
 
@@ -147,68 +188,77 @@
         </section>
 
         <!-- Histórico de Simulados -->
-        <section id="historico" class="bg-white rounded-[2rem] p-8 shadow-glass border border-gray-100 space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-12 h-12 rounded-2xl bg-secondary/15 text-primary flex items-center justify-center text-2xl">
-                        <i class="ph-fill ph-chart-line-up"></i>
+        <section id="historico" class="surface-card rounded-[2rem] p-6 sm:p-8 bg-white/95 space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-carbon/8">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <polyline points="12 6 12 12 16 14"></polyline>
+                        </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-2xl text-carbon">Histórico de Simulados</h2>
-                        <p class="text-sm text-carbon/70">Retome provas em andamento ou reveja o gabarito comentado das provas concluídas.</p>
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Histórico de Simulados</h2>
+                        <p class="text-xs sm:text-sm text-carbon/65">Retome provas em andamento ou consulte o gabarito comentado das concluídas.</p>
                     </div>
                 </div>
-                <span id="historico-count" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full glass-dark text-xs font-semibold text-primary">
-                    <i class="ph-fill ph-clock-counter-clockwise"></i> 0 registros
-                </span>
+                <span id="historico-count" class="badge badge-primary self-start sm:self-auto">0 registros</span>
             </div>
 
-            <div id="historico-container" class="space-y-4"></div>
+            <div id="historico-container" class="space-y-3.5"></div>
         </section>
 
     </main>
 
     <!-- Modal Alterar Senha (visível exclusivamente para ALUNO) -->
-    <div id="alterar-senha-modal" role="dialog" aria-modal="true" aria-labelledby="alterar-senha-title" class="hidden fixed inset-0 z-[100] bg-carbon/75 backdrop-blur-md items-center justify-center p-4 sm:p-6">
-        <div class="relative w-full max-w-md glass rounded-[2rem] p-6 sm:p-8 shadow-glass border border-white/60 bg-white/90 space-y-5">
-            <button id="alterar-senha-close" type="button" aria-label="Fechar modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-cloud text-carbon/70 hover:text-accent hover:bg-white transition-colors flex items-center justify-center">
-                <i class="ph-bold ph-x text-lg"></i>
+    <div id="alterar-senha-modal" role="dialog" aria-modal="true" aria-labelledby="alterar-senha-title" class="hidden fixed inset-0 z-[100] bg-carbon/70 backdrop-blur-md items-center justify-center p-4 sm:p-6 modal-backdrop-anim">
+        <div class="relative w-full max-w-md glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80 space-y-5 modal-panel-anim">
+            <button id="alterar-senha-close" type="button" aria-label="Fechar modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 text-carbon/65 hover:text-carbon hover:bg-slate-200/70 transition-colors flex items-center justify-center">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 6 6 18"></path>
+                    <path d="m6 6 12 12"></path>
+                </svg>
             </button>
 
-            <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center text-2xl shrink-0">
-                    <i class="ph-fill ph-lock-key"></i>
+            <div class="flex items-center gap-3.5 pr-8">
+                <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
                 </div>
                 <div>
                     <h2 id="alterar-senha-title" class="font-poppins font-bold text-xl text-carbon">Alterar Senha</h2>
-                    <p class="text-xs text-carbon/70">Informe sua senha atual e defina uma nova senha (mínimo 8 caracteres).</p>
+                    <p class="text-xs text-carbon/65">Informe sua senha atual e defina uma nova senha segura (mínimo 8 caracteres).</p>
                 </div>
             </div>
 
             <form id="alterar-senha-form" class="space-y-4">
                 <div>
-                    <label for="alt-senha-atual" class="block text-sm font-medium text-carbon mb-1.5">Senha atual</label>
-                    <input id="alt-senha-atual" type="password" required autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-sm text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <label for="alt-senha-atual" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Senha atual</label>
+                    <input id="alt-senha-atual" type="password" required autocomplete="current-password" placeholder="••••••••" class="input-field">
                 </div>
 
                 <div>
-                    <label for="alt-nova-senha" class="block text-sm font-medium text-carbon mb-1.5">Nova senha</label>
-                    <input id="alt-nova-senha" type="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-sm text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <label for="alt-nova-senha" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Nova senha</label>
+                    <input id="alt-nova-senha" type="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" class="input-field">
                 </div>
 
                 <div>
-                    <label for="alt-confirmar-senha" class="block text-sm font-medium text-carbon mb-1.5">Confirmar nova senha</label>
-                    <input id="alt-confirmar-senha" type="password" required minlength="8" autocomplete="new-password" placeholder="Repita a nova senha" class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-sm text-carbon focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20">
+                    <label for="alt-confirmar-senha" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Confirmar nova senha</label>
+                    <input id="alt-confirmar-senha" type="password" required minlength="8" autocomplete="new-password" placeholder="Repita a nova senha" class="input-field">
                 </div>
 
-                <p id="alterar-senha-feedback" role="alert" class="hidden px-4 py-3 rounded-xl border text-sm font-medium"></p>
+                <div id="alterar-senha-feedback" role="alert" class="hidden"></div>
 
-                <div class="flex justify-end gap-3 pt-2">
-                    <button id="alterar-senha-cancel" type="button" class="glass px-5 py-2.5 rounded-xl font-poppins font-semibold text-sm text-carbon hover:bg-white transition-all">
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button id="alterar-senha-cancel" type="button" class="btn btn-secondary">
                         Cancelar
                     </button>
-                    <button id="alterar-senha-submit" type="submit" class="bg-accent text-white px-6 py-2.5 rounded-xl font-poppins font-semibold text-sm shadow-lg shadow-accent/30 hover:shadow-glow transition-all inline-flex items-center gap-2">
-                        <i class="ph-bold ph-check-circle text-base"></i>
+                    <button id="alterar-senha-submit" type="submit" class="btn btn-accent">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M20 6 9 17l-5-5"></path>
+                        </svg>
                         <span id="alterar-senha-submit-label">Salvar Senha</span>
                     </button>
                 </div>

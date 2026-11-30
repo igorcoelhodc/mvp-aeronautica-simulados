@@ -1,13 +1,19 @@
-// simulado.js — Execução de Simulado com Cronômetro Regressivo (30 min), Imagens + Zoom Lightbox e Gabarito Comentado
+// simulado.js — Execução de Simulado com Cronômetro Regressivo (30 min), Lightbox Fluido e Gabarito Comentado
 
 import { apiRequest, getToken } from './api.js';
-import { setBeforeNavigateGuard } from './navbar.js';
+import {
+  confirmAction,
+  createIcon,
+  renderFeedbackBanner,
+  showToast,
+} from './icons.js';
+import { initNavbar, setBeforeNavigateGuard } from './navbar.js';
 
 function isSafeUploadUrl(url) {
   return typeof url === 'string' && url.startsWith('/uploads/');
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function bootstrapSimulado() {
   const loadingEl = document.getElementById('simulado-loading');
   const erroEl = document.getElementById('simulado-erro');
   const erroMsgEl = document.getElementById('simulado-erro-msg');
@@ -71,9 +77,14 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('beforeunload', handleBeforeUnload);
     setBeforeNavigateGuard(() => {
       if (!isExamActive) return true;
-      return window.confirm(
-        'Seu simulado está em andamento! Suas marcações estão salvas neste navegador e o cronômetro continuará correndo, podendo ser retomado pelo Dashboard. Deseja sair da tela do simulado agora?'
-      );
+      return confirmAction({
+        title: 'Sair do simulado em andamento?',
+        message:
+          'Suas marcações estão salvas neste navegador e o cronômetro continuará correndo, podendo ser retomado pelo Dashboard.',
+        confirmText: 'Sair da Prova',
+        cancelText: 'Continuar Prova',
+        variant: 'warning',
+      });
     });
   }
 
@@ -89,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
     lightboxImg.alt = caption || 'Imagem ampliada da questão';
     if (lightboxCaption) {
       lightboxCaption.textContent = caption
-        ? `${caption} — Clique fora ou pressione Esc para fechar`
+        ? `${caption} • Clique fora ou pressione Esc para fechar`
         : 'Clique fora ou pressione Esc para fechar';
     }
     lightboxEl.classList.remove('hidden');
@@ -127,13 +138,12 @@ document.addEventListener('DOMContentLoaded', () => {
     img.src = url;
     img.alt = altText;
     img.loading = 'lazy';
-    img.className = `${maxHeightClass} w-auto max-w-full rounded-xl border border-white/70 bg-white/90 shadow-sm object-contain cursor-zoom-in transition-transform duration-200 group-hover:scale-[1.01]`;
+    img.className = `${maxHeightClass} w-auto max-w-full rounded-xl border border-carbon/12 bg-white p-1 shadow-xs object-contain cursor-zoom-in transition-transform duration-200 group-hover:scale-[1.01]`;
 
     const zoomBadge = document.createElement('span');
-    zoomBadge.className = 'pointer-events-none absolute bottom-2 right-2 px-2.5 py-1 rounded-full bg-carbon/75 text-white text-[11px] font-poppins font-medium inline-flex items-center gap-1 opacity-90 group-hover:opacity-100';
-    const zoomIcon = document.createElement('i');
-    zoomIcon.className = 'ph-bold ph-magnifying-glass-plus';
-    zoomBadge.append(zoomIcon, document.createTextNode('Ampliar'));
+    zoomBadge.className =
+      'pointer-events-none absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-carbon/80 text-white text-[11px] font-poppins font-medium inline-flex items-center gap-1 opacity-85 group-hover:opacity-100 transition-opacity';
+    zoomBadge.append(createIcon('zoom-in', 'w-3.5 h-3.5'), document.createTextNode('Ampliar'));
 
     img.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -182,18 +192,8 @@ document.addEventListener('DOMContentLoaded', () => {
     erroEl?.classList.remove('hidden');
   }
 
-  function showAviso(message) {
-    if (!avisoEl) return;
-    if (!message) {
-      avisoEl.classList.add('hidden');
-      avisoEl.replaceChildren();
-      return;
-    }
-    avisoEl.replaceChildren();
-    const icon = document.createElement('i');
-    icon.className = 'ph-fill ph-info text-lg shrink-0';
-    avisoEl.append(icon, document.createTextNode(message));
-    avisoEl.classList.remove('hidden');
+  function showAviso(message, type = 'warning') {
+    renderFeedbackBanner(avisoEl, message, type);
   }
 
   function formatMMSS(totalSeconds) {
@@ -218,14 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function updateTimerUI() {
     if (!timerDisplay || !timerBox) return;
     timerDisplay.textContent = formatMMSS(remainingSeconds);
-
-    if (remainingSeconds <= 300) {
-      timerBox.classList.remove('border-primary/20', 'text-carbon');
-      timerBox.classList.add('border-red-300', 'bg-red-50', 'text-red-700');
-    } else {
-      timerBox.classList.remove('border-red-300', 'bg-red-50', 'text-red-700');
-      timerBox.classList.add('border-primary/20', 'text-carbon');
-    }
+    timerBox.classList.toggle('timer-low-warning', remainingSeconds <= 300);
   }
 
   function startCountdown(seconds) {
@@ -262,7 +255,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (progressBarEl) progressBarEl.style.width = `${pct}%`;
     if (progressPercentEl) progressPercentEl.textContent = `${pct}%`;
-    if (respondidasResumoEl) respondidasResumoEl.textContent = `${answered} de ${total} respondidas`;
+    if (respondidasResumoEl) {
+      respondidasResumoEl.textContent = `${answered} de ${total} respondidas (${pct}%)`;
+    }
   }
 
   function renderNavPills() {
@@ -279,11 +274,14 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.setAttribute('aria-label', `Ir para questão ${idx + 1}`);
 
       if (isCurrent) {
-        btn.className = 'w-10 h-10 rounded-xl font-poppins font-bold text-sm bg-primary text-white shadow-md shadow-primary/30 transition-all';
+        btn.className =
+          'w-10 h-10 rounded-xl font-poppins font-bold text-sm bg-primary text-white shadow-sm shadow-primary/30 ring-2 ring-primary/25 transition-all';
       } else if (isAnswered) {
-        btn.className = 'w-10 h-10 rounded-xl font-poppins font-semibold text-sm bg-primary/15 text-primary border border-primary/40 hover:bg-primary/25 transition-all';
+        btn.className =
+          'w-10 h-10 rounded-xl font-poppins font-semibold text-sm bg-primary/12 text-primary border border-primary/30 hover:bg-primary/20 transition-all';
       } else {
-        btn.className = 'w-10 h-10 rounded-xl font-poppins font-medium text-sm bg-white/80 text-carbon/70 border border-gray-200 hover:border-primary hover:text-primary transition-all';
+        btn.className =
+          'w-10 h-10 rounded-xl font-poppins font-medium text-sm bg-white text-carbon/70 border border-carbon/12 hover:border-primary/45 hover:text-primary transition-all';
       }
 
       btn.addEventListener('click', () => {
@@ -337,36 +335,23 @@ document.addEventListener('DOMContentLoaded', () => {
         optionCard.setAttribute('aria-checked', String(isSelected));
         optionCard.tabIndex = 0;
         optionCard.className = isSelected
-          ? 'w-full text-left p-4 rounded-xl border-2 border-primary bg-primary/10 cursor-pointer flex items-start gap-3 relative overflow-hidden shadow-sm transition-all'
-          : 'w-full text-left p-4 rounded-xl border-2 border-white/60 bg-white/70 cursor-pointer hover:border-primary transition-all flex items-start gap-3';
+          ? 'option-card option-card-selected'
+          : 'option-card';
 
-        if (isSelected) {
-          const rightBar = document.createElement('div');
-          rightBar.className = 'absolute right-0 top-0 bottom-0 w-1 bg-primary';
-          optionCard.appendChild(rightBar);
-
-          const checkIcon = document.createElement('i');
-          checkIcon.className = 'ph-fill ph-check-circle text-primary text-xl shrink-0 mt-0.5';
-          optionCard.appendChild(checkIcon);
-        } else {
-          const circle = document.createElement('div');
-          circle.className = 'w-5 h-5 rounded-full border-2 border-carbon/30 bg-white shrink-0 mt-0.5';
-          optionCard.appendChild(circle);
-        }
+        const letterBadge = document.createElement('span');
+        letterBadge.className = isSelected
+          ? 'w-8 h-8 rounded-xl bg-primary text-white font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-xs'
+          : 'w-8 h-8 rounded-xl bg-slate-100 border border-carbon/12 text-carbon/75 font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5';
+        letterBadge.textContent = letra;
 
         const contentWrap = document.createElement('div');
-        contentWrap.className = 'flex-1 min-w-0';
+        contentWrap.className = 'flex-1 min-w-0 pt-1';
 
         const span = document.createElement('span');
         span.className = isSelected
-          ? 'text-sm sm:text-base font-medium text-primary block'
-          : 'text-sm sm:text-base font-medium text-carbon block';
-
-        const letraEl = document.createElement('strong');
-        letraEl.className = 'font-poppins mr-1.5';
-        letraEl.textContent = `${letra})`;
-
-        span.append(letraEl, document.createTextNode(texto));
+          ? 'text-sm sm:text-base font-medium text-carbon leading-relaxed block'
+          : 'text-sm sm:text-base text-carbon/90 leading-relaxed block';
+        span.textContent = texto;
         contentWrap.appendChild(span);
 
         const altImg = createSafeZoomableImage(
@@ -376,7 +361,14 @@ document.addEventListener('DOMContentLoaded', () => {
         );
         if (altImg) contentWrap.appendChild(altImg);
 
-        optionCard.appendChild(contentWrap);
+        optionCard.append(letterBadge, contentWrap);
+
+        if (isSelected) {
+          const checkWrap = document.createElement('span');
+          checkWrap.className = 'text-primary shrink-0 mt-1.5';
+          checkWrap.appendChild(createIcon('check-circle', 'w-5 h-5'));
+          optionCard.appendChild(checkWrap);
+        }
 
         const selectOption = () => {
           respostas[q.id] = letra;
@@ -421,25 +413,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (resultadoStatusBadge) {
-      resultadoStatusBadge.className = aprovado
-        ? 'px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-poppins font-bold'
-        : 'px-3.5 py-1 rounded-full bg-red-100 text-red-700 text-xs font-poppins font-bold';
-      resultadoStatusBadge.textContent = aprovado ? 'Aprovado (>= 70%)' : 'Reprovado (< 70%)';
+      resultadoStatusBadge.className = aprovado ? 'badge badge-success' : 'badge badge-danger';
+      resultadoStatusBadge.replaceChildren(
+        createIcon(aprovado ? 'check-circle' : 'x-circle', 'w-3.5 h-3.5'),
+        document.createTextNode(aprovado ? 'Aprovado (>= 70%)' : 'Reprovado (< 70%)')
+      );
     }
 
     if (resultadoTituloEl) {
-      resultadoTituloEl.textContent = aprovado ? 'Parabéns! Você foi aprovado.' : 'Continue treinando — você chega lá!';
+      resultadoTituloEl.textContent = aprovado
+        ? 'Excelente voo! Você foi aprovado.'
+        : 'Continue treinando — cada revisão conta!';
     }
 
     if (resultadoSubtituloEl) {
       resultadoSubtituloEl.textContent = aprovado
-        ? 'Você atingiu o critério mínimo de 70% de acertos. Revise os comentários abaixo para consolidar o conteúdo.'
-        : 'O critério mínimo de aprovação é 70%. Analise os comentários de cada questão para corrigir os pontos fracos.';
+        ? 'Você superou o critério mínimo de 70% de acertos da ANAC. Revise os comentários técnicos abaixo para consolidar seu domínio.'
+        : 'O critério oficial de aprovação é de 70%. Analise com atenção as questões comentadas abaixo para reforçar os pontos essenciais.';
     }
 
     if (resultadoPercentualEl) {
       resultadoPercentualEl.textContent = formatPercent(simulado.nota_percentual);
-      resultadoPercentualEl.className = `font-poppins font-extrabold text-4xl ${
+      resultadoPercentualEl.className = `font-poppins font-extrabold text-3xl sm:text-4xl leading-none ${
         aprovado ? 'text-emerald-600' : 'text-accent'
       }`;
     }
@@ -452,16 +447,19 @@ document.addEventListener('DOMContentLoaded', () => {
     gabaritoDetalhesEl.replaceChildren();
 
     revisao.forEach((item, idx) => {
+      const emBranco = !item.alternativa_marcada;
       const card = document.createElement('article');
-      card.className = `rounded-2xl p-6 border ${
-        item.correta ? 'bg-cloud border-emerald-200/90' : 'bg-cloud border-red-200/90'
-      }`;
+      card.className = item.correta
+        ? 'rounded-2xl p-5 sm:p-6 border border-emerald-200 bg-emerald-50/25 space-y-4'
+        : emBranco
+          ? 'rounded-2xl p-5 sm:p-6 border border-slate-200 bg-slate-50/50 space-y-4'
+          : 'rounded-2xl p-5 sm:p-6 border border-red-200 bg-red-50/20 space-y-4';
 
       const top = document.createElement('div');
-      top.className = 'flex flex-wrap items-center justify-between gap-2 mb-3';
+      top.className = 'flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-carbon/8';
 
       const numLabel = document.createElement('span');
-      numLabel.className = 'font-poppins font-bold text-sm text-primary';
+      numLabel.className = 'font-poppins font-bold text-sm text-carbon';
       numLabel.textContent = `Questão ${idx + 1}`;
 
       const badges = document.createElement('div');
@@ -469,28 +467,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const statusPill = document.createElement('span');
       if (item.correta) {
-        statusPill.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold';
-        statusPill.textContent = 'Correta';
-      } else if (!item.alternativa_marcada) {
-        statusPill.className = 'px-3 py-1 rounded-full bg-gray-200 text-gray-700 text-xs font-semibold';
-        statusPill.textContent = 'Em branco';
+        statusPill.className = 'badge badge-success';
+        statusPill.append(createIcon('check-circle', 'w-3.5 h-3.5'), document.createTextNode('Acertou'));
+      } else if (emBranco) {
+        statusPill.className = 'badge badge-neutral';
+        statusPill.append(
+          createIcon('alert-triangle', 'w-3.5 h-3.5'),
+          document.createTextNode('Em branco')
+        );
       } else {
-        statusPill.className = 'px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-semibold';
-        statusPill.textContent = `Marcada: ${item.alternativa_marcada}`;
+        statusPill.className = 'badge badge-danger';
+        statusPill.append(
+          createIcon('x-circle', 'w-3.5 h-3.5'),
+          document.createTextNode(`Sua resposta: ${item.alternativa_marcada}`)
+        );
       }
 
       const gabPill = document.createElement('span');
-      gabPill.className = 'px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-poppins font-bold';
+      gabPill.className = 'badge badge-primary';
       gabPill.textContent = `Gabarito: ${item.gabarito}`;
 
       badges.append(statusPill, gabPill);
       top.append(numLabel, badges);
 
       const enunWrap = document.createElement('div');
-      enunWrap.className = 'mb-4';
-
       const enun = document.createElement('h3');
-      enun.className = 'font-poppins font-semibold text-base text-carbon leading-relaxed';
+      enun.className = 'font-inter font-semibold text-base text-carbon leading-relaxed';
       enun.textContent = item.enunciado;
       enunWrap.appendChild(enun);
 
@@ -502,7 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (enunImg) enunWrap.appendChild(enunImg);
 
       const altsWrap = document.createElement('div');
-      altsWrap.className = 'grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-4 text-sm';
+      altsWrap.className = 'grid grid-cols-1 md:grid-cols-2 gap-2.5 text-sm';
 
       const alts = [
         ['A', item.alternativa_a, item.alternativa_a_imagem_url],
@@ -517,21 +519,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const row = document.createElement('div');
         if (isGabarito) {
-          row.className = 'p-3 rounded-xl border-2 border-emerald-400 bg-emerald-50 text-emerald-900 font-medium';
+          row.className =
+            'p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-50/90 text-emerald-950 font-medium';
         } else if (isMarcada && !isGabarito) {
-          row.className = 'p-3 rounded-xl border-2 border-red-300 bg-red-50 text-red-900 font-medium';
+          row.className =
+            'p-3.5 rounded-xl border-2 border-red-300 bg-red-50/90 text-red-950 font-medium';
         } else {
-          row.className = 'p-3 rounded-xl border border-gray-200 bg-white text-carbon/80';
+          row.className = 'p-3.5 rounded-xl border border-carbon/10 bg-white text-carbon/80';
         }
 
         const textLine = document.createElement('div');
-        textLine.className = 'flex items-start gap-2';
+        textLine.className = 'flex items-start gap-2.5';
 
-        const strong = document.createElement('strong');
-        strong.className = 'font-poppins shrink-0';
-        strong.textContent = `${letra})`;
+        const letterChip = document.createElement('span');
+        letterChip.className = isGabarito
+          ? 'w-6 h-6 rounded-lg bg-emerald-600 text-white font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5'
+          : isMarcada
+            ? 'w-6 h-6 rounded-lg bg-red-600 text-white font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5'
+            : 'w-6 h-6 rounded-lg bg-slate-100 text-carbon/70 font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
+        letterChip.textContent = letra;
 
-        textLine.append(strong, document.createTextNode(texto));
+        const textNodeWrap = document.createElement('span');
+        textNodeWrap.className = 'flex-1 leading-relaxed';
+        textNodeWrap.textContent = texto;
+
+        textLine.append(letterChip, textNodeWrap);
         row.appendChild(textLine);
 
         const altImg = createSafeZoomableImage(
@@ -545,14 +557,21 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       const comentarioBox = document.createElement('div');
-      comentarioBox.className = 'p-4 rounded-xl glass-dark text-xs sm:text-sm text-carbon/90 leading-relaxed';
+      comentarioBox.className =
+        'p-4 rounded-xl bg-white/95 border-l-4 border-primary shadow-xs text-xs sm:text-sm text-carbon/90 leading-relaxed space-y-1.5';
 
-      const comText = document.createElement('div');
-      const comTitle = document.createElement('strong');
-      comTitle.className = 'text-primary font-poppins mr-1.5';
-      comTitle.textContent = 'Comentário Técnico:';
-      comText.append(comTitle, document.createTextNode(item.comentario));
-      comentarioBox.appendChild(comText);
+      const comHeader = document.createElement('div');
+      comHeader.className = 'flex items-center gap-1.5 font-poppins font-semibold text-xs uppercase tracking-wide text-primary';
+      comHeader.append(
+        createIcon('book-open', 'w-4 h-4'),
+        document.createTextNode('Comentário Técnico')
+      );
+
+      const comBody = document.createElement('p');
+      comBody.className = 'text-carbon/85 leading-relaxed';
+      comBody.textContent = item.comentario;
+
+      comentarioBox.append(comHeader, comBody);
 
       const comImg = createSafeZoomableImage(
         item.comentario_imagem_url,
@@ -573,16 +592,28 @@ document.addEventListener('DOMContentLoaded', () => {
       const emBranco = questoes.filter((q) => !respostas[q.id]).length;
       const msg =
         emBranco > 0
-          ? `Você ainda tem ${emBranco} ${
+          ? `Você ainda possui ${emBranco} ${
               emBranco === 1 ? 'questão em branco' : 'questões em branco'
-            } (questões em branco contam como incorretas). Deseja finalizar e corrigir agora?`
-          : 'Deseja finalizar o simulado e ver o gabarito comentado agora?';
+            } (questões sem resposta contam como incorretas). Deseja finalizar e corrigir agora?`
+          : 'Todas as questões foram respondidas. Deseja finalizar o simulado e conferir o gabarito comentado?';
 
-      if (!window.confirm(msg)) {
+      const confirmed = await confirmAction({
+        title: emBranco > 0 ? 'Finalizar com questões em branco?' : 'Finalizar e corrigir simulado?',
+        message: msg,
+        confirmText: 'Finalizar e Corrigir',
+        cancelText: 'Revisar Questões',
+        variant: emBranco > 0 ? 'warning' : 'primary',
+      });
+
+      if (!confirmed) {
         return;
       }
     } else {
-      showAviso('Tempo limite de 30 minutos encerrado! Seu simulado foi finalizado automaticamente.');
+      showAviso(
+        'Tempo limite de 30 minutos encerrado! Seu simulado foi enviado para correção automática.',
+        'warning'
+      );
+      showToast('Tempo encerrado. Corrigindo seu simulado...', 'warning');
     }
 
     isFinalizing = true;
@@ -598,12 +629,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
       simuladoAtual = data.simulado;
       renderResultado(data.simulado, data.revisao || []);
+      showToast('Simulado corrigido com sucesso!', 'success');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       isFinalizing = false;
       if (btnFinalizar) btnFinalizar.disabled = false;
       if (btnFinalizarLabel) btnFinalizarLabel.textContent = 'Finalizar e Corrigir';
-      showAviso(err.message || 'Não foi possível finalizar o simulado. Tente novamente.');
+      showAviso(err.message || 'Não foi possível finalizar o simulado. Tente novamente.', 'error');
     }
   }
 
@@ -643,6 +675,8 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      initNavbar(me.usuario);
+
       const data = await apiRequest(`/simulados/${encodeURIComponent(simuladoId)}`, {
         method: 'GET',
       });
@@ -679,7 +713,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (data.aviso) {
-        showAviso(data.aviso);
+        showAviso(data.aviso, 'info');
       }
 
       modoExecucao?.classList.remove('hidden');
@@ -697,4 +731,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   initSimulado();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrapSimulado);
+} else {
+  bootstrapSimulado();
+}
