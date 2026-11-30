@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aeronáutica Simulados | Decole seus estudos</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 
     <!-- Google Fonts: Poppins para Títulos, Inter para Textos -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,48 +23,50 @@
 </head>
 <body class="font-inter antialiased relative min-h-screen flex flex-col">
 
-    <!-- BACKGROUND DINÂMICO DE NAVEGAÇÃO AÉREA (Suavizado) -->
-    <svg class="nav-chart chart-vor" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
-        <circle cx="100" cy="100" r="80" stroke-width="1.25" stroke-dasharray="4 8" />
-        <circle cx="100" cy="100" r="60" stroke-width="0.5" />
-        <path d="M100 5 L100 195 M5 100 L195 100" stroke-width="0.8" stroke-dasharray="10 5" />
-        <polygon points="95,20 105,20 100,5" fill="currentColor" />
-        <text x="110" y="30" font-family="monospace" font-size="10" fill="currentColor">360°</text>
-        <text x="110" y="100" font-family="monospace" font-size="12" font-weight="bold" fill="currentColor">VCP</text>
-        <circle cx="100" cy="100" r="3" fill="currentColor" />
-    </svg>
+    <!-- BACKGROUND DINÂMICO DE NAVEGAÇÃO AÉREA (Encapsulado sem overflow) -->
+    <div aria-hidden="true" class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+        <svg class="nav-chart chart-vor max-w-full" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="100" cy="100" r="80" stroke-width="1.25" stroke-dasharray="4 8" />
+            <circle cx="100" cy="100" r="60" stroke-width="0.5" />
+            <path d="M100 5 L100 195 M5 100 L195 100" stroke-width="0.8" stroke-dasharray="10 5" />
+            <polygon points="95,20 105,20 100,5" fill="currentColor" />
+            <text x="110" y="30" font-family="monospace" font-size="10" fill="currentColor">360°</text>
+            <text x="110" y="100" font-family="monospace" font-size="12" font-weight="bold" fill="currentColor">VCP</text>
+            <circle cx="100" cy="100" r="3" fill="currentColor" />
+        </svg>
 
-    <svg class="nav-chart chart-airway" viewBox="0 0 400 200" fill="none" stroke="currentColor" aria-hidden="true">
-        <path d="M20 150 L150 80 L280 120 L380 40" stroke-width="1.5" stroke-dasharray="12 6" />
-        <path d="M150 80 L200 20" stroke-width="1" stroke-dasharray="4 4" />
-        <polygon points="20,145 25,155 15,155" fill="none" stroke-width="1.5" />
-        <polygon points="150,75 155,85 145,85" fill="none" stroke-width="1.5" />
-        <polygon points="280,115 285,125 275,125" fill="none" stroke-width="1.5" />
-        <polygon points="380,35 385,45 375,45" fill="none" stroke-width="1.5" />
-        <text x="50" y="110" font-family="monospace" font-size="10" fill="currentColor" transform="rotate(-28, 50, 110)">UZ45 • FL240</text>
-        <text x="150" y="65" font-family="monospace" font-size="12" fill="currentColor">MUKIT</text>
-        <text x="280" y="145" font-family="monospace" font-size="12" fill="currentColor">NIBEK</text>
-    </svg>
+        <svg class="nav-chart chart-airway max-w-full" viewBox="0 0 400 200" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M20 150 L150 80 L280 120 L380 40" stroke-width="1.5" stroke-dasharray="12 6" />
+            <path d="M150 80 L200 20" stroke-width="1" stroke-dasharray="4 4" />
+            <polygon points="20,145 25,155 15,155" fill="none" stroke-width="1.5" />
+            <polygon points="150,75 155,85 145,85" fill="none" stroke-width="1.5" />
+            <polygon points="280,115 285,125 275,125" fill="none" stroke-width="1.5" />
+            <polygon points="380,35 385,45 375,45" fill="none" stroke-width="1.5" />
+            <text x="50" y="110" font-family="monospace" font-size="10" fill="currentColor" transform="rotate(-28, 50, 110)">UZ45 • FL240</text>
+            <text x="150" y="65" font-family="monospace" font-size="12" fill="currentColor">MUKIT</text>
+            <text x="280" y="145" font-family="monospace" font-size="12" fill="currentColor">NIBEK</text>
+        </svg>
 
-    <svg class="nav-chart chart-runway" viewBox="0 0 150 150" fill="none" stroke="currentColor" aria-hidden="true">
-        <rect x="60" y="20" width="30" height="110" rx="2" stroke-width="1.25" />
-        <path d="M75 25 L75 125" stroke-width="1" stroke-dasharray="6 6" />
-        <path d="M65 30 L85 30 M65 120 L85 120" stroke-width="1.25" />
-        <text x="20" y="45" font-family="monospace" font-size="10" fill="currentColor">ILS 109.30</text>
-        <text x="63" y="15" font-family="monospace" font-size="8" fill="currentColor">RWY 09</text>
-    </svg>
+        <svg class="nav-chart chart-runway max-w-full" viewBox="0 0 150 150" fill="none" stroke="currentColor" aria-hidden="true">
+            <rect x="60" y="20" width="30" height="110" rx="2" stroke-width="1.25" />
+            <path d="M75 25 L75 125" stroke-width="1" stroke-dasharray="6 6" />
+            <path d="M65 30 L85 30 M65 120 L85 120" stroke-width="1.25" />
+            <text x="20" y="45" font-family="monospace" font-size="10" fill="currentColor">ILS 109.30</text>
+            <text x="63" y="15" font-family="monospace" font-size="8" fill="currentColor">RWY 09</text>
+        </svg>
 
-    <svg class="nav-chart chart-vor-2" viewBox="0 0 150 150" fill="none" stroke="currentColor" aria-hidden="true">
-        <rect x="60" y="60" width="30" height="30" stroke-width="1" />
-        <circle cx="75" cy="75" r="4" fill="currentColor" />
-        <circle cx="75" cy="75" r="40" stroke-width="0.5" stroke-dasharray="2 4" />
-        <path d="M75 15 L75 135 M15 75 L135 75" stroke-width="0.5" />
-        <text x="80" y="70" font-family="monospace" font-size="10" fill="currentColor">BGC</text>
-    </svg>
+        <svg class="nav-chart chart-vor-2 max-w-full" viewBox="0 0 150 150" fill="none" stroke="currentColor" aria-hidden="true">
+            <rect x="60" y="60" width="30" height="30" stroke-width="1" />
+            <circle cx="75" cy="75" r="4" fill="currentColor" />
+            <circle cx="75" cy="75" r="40" stroke-width="0.5" stroke-dasharray="2 4" />
+            <path d="M75 15 L75 135 M15 75 L135 75" stroke-width="0.5" />
+            <text x="80" y="70" font-family="monospace" font-size="10" fill="currentColor">BGC</text>
+        </svg>
 
-    <!-- Blobs (Luzes de Fundo suaves) -->
-    <div class="blob bg-primary/35 w-96 h-96 top-[-8%] left-[-8%]"></div>
-    <div class="blob bg-secondary/30 w-80 h-80 top-[18%] right-[-5%]"></div>
+        <!-- Blobs (Luzes de Fundo suaves) -->
+        <div class="blob bg-primary/35 w-96 h-96 max-w-full top-[-8%] left-[-8%]"></div>
+        <div class="blob bg-secondary/30 w-80 h-80 max-w-full top-[18%] right-[-5%]"></div>
+    </div>
 
     <!-- Navegação Padronizada -->
     <header id="app-navbar" data-page="index" class="relative z-50"></header>

@@ -77,15 +77,15 @@ function extractInitials(nome = '') {
 function createBrandLink() {
   const link = document.createElement('a');
   link.href = './index.html';
-  link.className = 'flex items-center gap-2.5 group focus:outline-none rounded-xl';
+  link.className = 'flex items-center gap-2 sm:gap-2.5 group focus:outline-none rounded-xl min-w-0 max-w-full overflow-hidden';
 
   const iconBox = document.createElement('div');
   iconBox.className =
-    'w-10 h-10 bg-gradient-to-br from-primary to-[#1565C0] text-white rounded-xl shadow-sm shadow-primary/25 flex items-center justify-center transform group-hover:rotate-6 group-hover:scale-105 transition-transform duration-300';
+    'w-9 h-9 sm:w-10 sm:h-10 shrink-0 bg-gradient-to-br from-primary to-[#1565C0] text-white rounded-xl shadow-sm shadow-primary/25 flex items-center justify-center transform group-hover:rotate-6 group-hover:scale-105 transition-transform duration-300';
   iconBox.appendChild(createIcon('airplane', 'w-5 h-5'));
 
   const label = document.createElement('span');
-  label.className = 'font-poppins font-bold text-lg sm:text-xl text-carbon tracking-tight';
+  label.className = 'font-poppins font-bold text-base sm:text-xl text-carbon tracking-tight min-w-0 truncate';
   label.append(document.createTextNode('Aeronáutica'));
 
   const accentWord = document.createElement('span');
@@ -108,8 +108,8 @@ function createNavLink(href, labelText, iconName, isActive, isMobile = false, on
 
   if (isMobile) {
     link.className = isActive
-      ? 'flex items-center gap-3 px-4 py-2.5 rounded-xl bg-primary/10 text-primary font-poppins font-semibold text-sm border border-primary/15'
-      : 'flex items-center gap-3 px-4 py-2.5 rounded-xl text-carbon/80 font-medium text-sm hover:bg-primary/5 hover:text-primary transition-colors';
+      ? 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-primary/10 text-primary font-poppins font-semibold text-sm border border-primary/15 min-w-0 max-w-full box-border'
+      : 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-carbon/80 font-medium text-sm hover:bg-primary/5 hover:text-primary transition-colors min-w-0 max-w-full box-border';
   } else {
     link.className = isActive ? 'nav-link nav-link-active' : 'nav-link';
   }
@@ -117,7 +117,10 @@ function createNavLink(href, labelText, iconName, isActive, isMobile = false, on
   if (iconName) {
     link.appendChild(createIcon(iconName, 'w-4 h-4 shrink-0'));
   }
-  link.appendChild(document.createTextNode(labelText));
+  const textSpan = document.createElement('span');
+  textSpan.className = isMobile ? 'min-w-0 truncate' : '';
+  textSpan.textContent = labelText;
+  link.appendChild(textSpan);
 
   bindGuardedLink(link, onNavigate);
   return link;
@@ -126,7 +129,7 @@ function createNavLink(href, labelText, iconName, isActive, isMobile = false, on
 function createUserChip(usuario, isAdmin) {
   const chip = document.createElement('div');
   chip.className =
-    'inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-white/80 border border-carbon/10 shadow-xs max-w-[240px]';
+    'inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-white/80 border border-carbon/10 shadow-xs max-w-[240px] min-w-0';
 
   const avatar = document.createElement('span');
   avatar.className = isAdmin
@@ -135,7 +138,7 @@ function createUserChip(usuario, isAdmin) {
   avatar.textContent = extractInitials(usuario.nome);
 
   const nameSpan = document.createElement('span');
-  nameSpan.className = 'text-xs font-semibold text-carbon truncate max-w-[115px]';
+  nameSpan.className = 'text-xs font-semibold text-carbon truncate max-w-[115px] min-w-0';
   const firstName = String(usuario.nome || '').trim().split(/\s+/)[0] || usuario.nome;
   nameSpan.textContent = firstName;
   nameSpan.title = usuario.nome;
@@ -159,18 +162,19 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   nav.id = 'navbar';
   nav.setAttribute('aria-label', 'Navegação principal');
   nav.className = isLanding
-    ? 'navbar-shell fixed top-0 left-0 w-full z-50 py-4'
-    : 'navbar-shell fixed top-0 left-0 w-full z-50 py-2.5 navbar-scrolled';
+    ? 'navbar-shell fixed top-0 left-0 right-0 w-full max-w-full box-border z-50 py-3.5 sm:py-4'
+    : 'navbar-shell fixed top-0 left-0 right-0 w-full max-w-full box-border z-50 py-2.5 navbar-scrolled';
 
   const inner = document.createElement('div');
-  inner.className = 'max-w-7xl mx-auto px-4 sm:px-6 flex justify-between items-center gap-4';
+  inner.className =
+    'w-full max-w-7xl mx-auto px-3 sm:px-6 flex justify-between items-center gap-2 sm:gap-4 min-w-0 box-border';
 
   const brand = createBrandLink();
 
-  // Links centrais (Desktop)
+  // Links centrais (Desktop — estritamente ocultos em mobile)
   const desktopLinks = document.createElement('div');
   desktopLinks.className =
-    'hidden md:flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/60 border border-carbon/5 backdrop-blur-md';
+    'hidden md:flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/60 border border-carbon/5 backdrop-blur-md min-w-0';
 
   desktopLinks.appendChild(
     createNavLink('./index.html', 'Início', 'home', activePage === 'index', false)
@@ -200,9 +204,9 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     );
   }
 
-  // Ações à direita (Desktop)
+  // Ações à direita (Desktop — estritamente ocultas em mobile)
   const desktopActions = document.createElement('div');
-  desktopActions.className = 'hidden md:flex items-center gap-2.5';
+  desktopActions.className = 'hidden md:flex items-center gap-2.5 min-w-0';
 
   const handleLogout = () => {
     guardAction(() => {
@@ -233,7 +237,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     desktopActions.appendChild(authBtn);
   }
 
-  // Botão hambúrguer (Mobile)
+  // Botão hambúrguer (Mobile — único item com shrink-0 na barra mobile)
   const mobileBtn = document.createElement('button');
   mobileBtn.id = 'mobile-menu-btn';
   mobileBtn.type = 'button';
@@ -241,19 +245,20 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   mobileBtn.setAttribute('aria-expanded', 'false');
   mobileBtn.setAttribute('aria-controls', 'mobile-menu');
   mobileBtn.className =
-    'md:hidden w-10 h-10 rounded-xl bg-white/80 border border-carbon/10 text-carbon hover:text-primary flex items-center justify-center transition-colors';
+    'md:hidden shrink-0 w-10 h-10 rounded-xl bg-white/80 border border-carbon/10 text-carbon hover:text-primary flex items-center justify-center transition-colors';
   mobileBtn.appendChild(createIcon('menu', 'w-5 h-5'));
 
   inner.append(brand, desktopLinks, desktopActions, mobileBtn);
 
-  // Drawer Mobile animado
+  // Drawer Mobile animado (sem estourar clientWidth)
   const mobileMenu = document.createElement('div');
   mobileMenu.id = 'mobile-menu';
   mobileMenu.className =
-    'mobile-nav-drawer md:hidden absolute top-full left-0 w-full glass-strong border-t border-carbon/10 shadow-xl';
+    'mobile-nav-drawer md:hidden absolute top-full left-0 right-0 w-full max-w-full overflow-x-hidden box-border glass-strong border-t border-carbon/10 shadow-xl';
 
   const mobileMenuInner = document.createElement('div');
-  mobileMenuInner.className = 'max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col gap-1.5';
+  mobileMenuInner.className =
+    'w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col gap-1.5 min-w-0 box-border';
 
   let isMenuOpen = false;
   const setMobileMenuState = (open) => {
@@ -298,10 +303,10 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   if (isAuthenticated) {
     const mobileUserRow = document.createElement('div');
     mobileUserRow.className =
-      'mt-2 pt-3 border-t border-carbon/10 flex items-center justify-between gap-3';
+      'mt-2 pt-3 border-t border-carbon/10 flex items-center justify-between gap-2.5 min-w-0 max-w-full box-border';
 
     const userMeta = document.createElement('div');
-    userMeta.className = 'flex items-center gap-2.5 min-w-0';
+    userMeta.className = 'flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden';
 
     const avatar = document.createElement('span');
     avatar.className = isAdmin
@@ -310,14 +315,14 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     avatar.textContent = extractInitials(usuario.nome);
 
     const textCol = document.createElement('div');
-    textCol.className = 'min-w-0';
+    textCol.className = 'min-w-0 flex-1 overflow-hidden';
 
     const uName = document.createElement('p');
     uName.className = 'text-sm font-semibold text-carbon truncate';
     uName.textContent = usuario.nome;
 
     const uRole = document.createElement('p');
-    uRole.className = 'text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/55';
+    uRole.className = 'text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/55 truncate';
     uRole.textContent = isAdmin ? 'Perfil Administrador' : 'Perfil Aluno';
 
     textCol.append(uName, uRole);
@@ -326,7 +331,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     const mobileLogoutBtn = document.createElement('button');
     mobileLogoutBtn.type = 'button';
     mobileLogoutBtn.className = 'btn btn-danger btn-sm shrink-0';
-    mobileLogoutBtn.append(createIcon('logout', 'w-4 h-4'), document.createTextNode('Sair'));
+    mobileLogoutBtn.append(createIcon('logout', 'w-4 h-4 shrink-0'), document.createTextNode('Sair'));
     mobileLogoutBtn.addEventListener('click', () => {
       closeMobileMenu();
       handleLogout();
@@ -337,8 +342,11 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   } else {
     const mobileAuthLink = document.createElement('a');
     mobileAuthLink.href = './login.html';
-    mobileAuthLink.className = 'btn btn-accent w-full mt-2';
-    mobileAuthLink.append(createIcon('login', 'w-4 h-4'), document.createTextNode('Entrar / Cadastrar'));
+    mobileAuthLink.className = 'btn btn-accent w-full max-w-full min-w-0 box-border mt-2';
+    const authText = document.createElement('span');
+    authText.className = 'min-w-0 truncate';
+    authText.textContent = 'Entrar / Cadastrar';
+    mobileAuthLink.append(createIcon('login', 'w-4 h-4 shrink-0'), authText);
     bindGuardedLink(mobileAuthLink, closeMobileMenu);
     mobileMenuInner.appendChild(mobileAuthLink);
   }
@@ -363,7 +371,8 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     if (isLanding) {
       nav.classList.toggle('navbar-scrolled', scrolled);
       nav.classList.toggle('py-2.5', scrolled);
-      nav.classList.toggle('py-4', !scrolled);
+      nav.classList.toggle('py-3.5', !scrolled);
+      nav.classList.toggle('sm:py-4', !scrolled);
     } else {
       nav.classList.toggle('shadow-md', scrolled);
     }
@@ -376,7 +385,7 @@ export async function initNavbar(preloadedUser = undefined) {
   const mountEl = document.getElementById('app-navbar');
   if (!mountEl) return;
 
-  mountEl.classList.add('relative', 'z-50');
+  mountEl.classList.add('relative', 'z-50', 'w-full', 'max-w-full');
   const activePage = detectActivePage(mountEl);
 
   if (preloadedUser !== undefined) {

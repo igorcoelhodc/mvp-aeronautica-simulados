@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel Administrativo | Aeronáutica Simulados</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 
     <!-- Google Fonts: Poppins para Títulos, Inter para Textos -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,21 +26,23 @@
 </head>
 <body class="font-inter antialiased relative min-h-screen flex flex-col">
 
-    <!-- BACKGROUND DINÂMICO DE NAVEGAÇÃO AÉREA -->
-    <svg class="nav-chart chart-vor" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
-        <circle cx="100" cy="100" r="80" stroke-width="1.25" stroke-dasharray="4 8" />
-        <circle cx="100" cy="100" r="60" stroke-width="0.5" />
-        <path d="M100 5 L100 195 M5 100 L195 100" stroke-width="0.8" stroke-dasharray="10 5" />
-        <text x="110" y="100" font-family="monospace" font-size="12" font-weight="bold" fill="currentColor">VCP</text>
-        <circle cx="100" cy="100" r="3" fill="currentColor" />
-    </svg>
-    <svg class="nav-chart chart-airway" viewBox="0 0 400 200" fill="none" stroke="currentColor" aria-hidden="true">
-        <path d="M20 150 L150 80 L280 120 L380 40" stroke-width="1.5" stroke-dasharray="12 6" />
-        <text x="50" y="110" font-family="monospace" font-size="10" fill="currentColor" transform="rotate(-28, 50, 110)">UZ45 • FL240</text>
-    </svg>
+    <!-- BACKGROUND DINÂMICO DE NAVEGAÇÃO AÉREA (Encapsulado sem overflow) -->
+    <div aria-hidden="true" class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+        <svg class="nav-chart chart-vor max-w-full" viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true">
+            <circle cx="100" cy="100" r="80" stroke-width="1.25" stroke-dasharray="4 8" />
+            <circle cx="100" cy="100" r="60" stroke-width="0.5" />
+            <path d="M100 5 L100 195 M5 100 L195 100" stroke-width="0.8" stroke-dasharray="10 5" />
+            <text x="110" y="100" font-family="monospace" font-size="12" font-weight="bold" fill="currentColor">VCP</text>
+            <circle cx="100" cy="100" r="3" fill="currentColor" />
+        </svg>
+        <svg class="nav-chart chart-airway max-w-full" viewBox="0 0 400 200" fill="none" stroke="currentColor" aria-hidden="true">
+            <path d="M20 150 L150 80 L280 120 L380 40" stroke-width="1.5" stroke-dasharray="12 6" />
+            <text x="50" y="110" font-family="monospace" font-size="10" fill="currentColor" transform="rotate(-28, 50, 110)">UZ45 • FL240</text>
+        </svg>
 
-    <div class="blob bg-primary/30 w-96 h-96 top-[-10%] left-[-10%]"></div>
-    <div class="blob bg-secondary/25 w-80 h-80 top-[25%] right-[-5%]"></div>
+        <div class="blob bg-primary/30 w-96 h-96 max-w-full top-[-10%] left-[-10%]"></div>
+        <div class="blob bg-secondary/25 w-80 h-80 max-w-full top-[25%] right-[-5%]"></div>
+    </div>
 
     <!-- Navegação Padronizada -->
     <header id="app-navbar" data-page="admin" class="relative z-50"></header>

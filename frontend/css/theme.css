@@ -70,6 +70,13 @@
   --duration-slow: 420ms;
 }
 
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
@@ -83,7 +90,6 @@ body {
     linear-gradient(to bottom, #FAFAFA 0%, #F4F8FC 100%);
   background-attachment: fixed;
   color: var(--color-carbon);
-  overflow-x: hidden;
   margin: 0;
   text-rendering: optimizeLegibility;
 }
@@ -151,8 +157,11 @@ body {
 }
 
 /* Botões Globais */
-.btn {
+.btn:not(.hidden) {
   display: inline-flex;
+}
+
+.btn {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
@@ -163,6 +172,8 @@ body {
   padding: 0.6875rem 1.25rem;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
+  box-sizing: border-box;
+  max-width: 100%;
   cursor: pointer;
   text-decoration: none;
   user-select: none;
@@ -362,8 +373,11 @@ body {
 }
 
 /* Badges de Status */
-.badge {
+.badge:not(.hidden) {
   display: inline-flex;
+}
+
+.badge {
   align-items: center;
   gap: 0.35rem;
   padding: 0.25rem 0.7rem;
@@ -413,8 +427,11 @@ body {
 }
 
 /* Banners de Feedback com Ícone */
-.feedback-banner {
+.feedback-banner:not(.hidden) {
   display: flex;
+}
+
+.feedback-banner {
   align-items: flex-start;
   gap: 0.65rem;
   padding: 0.8rem 1rem;
@@ -452,6 +469,9 @@ body {
 
 /* Navbar Padronizada e Fluida */
 .navbar-shell {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   transition:
     padding var(--duration-base) var(--ease-fluid),
     background-color var(--duration-base) var(--ease-fluid),
@@ -498,9 +518,13 @@ body {
 
 /* Gaveta Mobile da Navbar com Transição Suave */
 .mobile-nav-drawer {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   max-height: 0;
   opacity: 0;
   overflow: hidden;
+  overflow-x: hidden;
   transform: translateY(-6px);
   pointer-events: none;
   transition:
@@ -788,7 +812,9 @@ body {
 }
 
 .nav-chart {
-  position: fixed;
+  position: absolute;
+  max-width: 100%;
+  height: auto;
   color: var(--color-primary);
   opacity: 0;
   pointer-events: none;
