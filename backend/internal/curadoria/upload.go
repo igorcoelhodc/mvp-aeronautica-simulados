@@ -10,11 +10,14 @@ import (
 	"path/filepath"
 )
 
-const maxUploadBytes int64 = 5 << 20 // 5 MB
+const (
+	maxUploadBytes          int64 = 5 << 20   // 5 MB por arquivo
+	maxUploadMultipartBytes int64 = maxUploadBytes + (512 << 10) // 5 MB + margem para cabeçalhos multipart
+)
 
 // UploadImagem recebe uma imagem multipart/form-data (campo "file"), valida magic bytes e salva em UPLOADS_DIR.
 func (h *Handler) UploadImagem(w http.ResponseWriter, r *http.Request) {
-	r.Body = http.MaxBytesReader(w, r.Body, maxUploadBytes)
+	r.Body = http.MaxBytesReader(w, r.Body, maxUploadMultipartBytes)
 
 	if err := r.ParseMultipartForm(maxUploadBytes); err != nil {
 		var maxBytesErr *http.MaxBytesError

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+	"strings"
 	"time"
 
 	"aeronautica-simulados/backend/internal/analytics"
@@ -16,6 +17,23 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+const maxJSONBodyBytes int64 = 1 << 20 // 1 MiB
+
+// maxBodyBytesMiddleware limita o corpo das requisições JSON a 1 MiB,
+// ignorando explicitamente a rota de upload de imagens antes de envolver r.Body.
+func maxBodyBytesMiddleware(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/api/admin/uploads") {
+			next.ServeHTTP(w, r)
+			return
+		}
+		if r.Body != nil {
+			r.Body = http.MaxBytesReader(w, r.Body, maxJSONBodyBytes)
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 func NewRouter(pool *pgxpool.Pool, tokens *auth.TokenManager, uploadsDir string, analyticsSalt string) http.Handler {
 	r := chi.NewRouter()
 
@@ -24,6 +42,7 @@ func NewRouter(pool *pgxpool.Pool, tokens *auth.TokenManager, uploadsDir string,
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(30 * time.Second))
+	r.Use(maxBodyBytesMiddleware)
 
 	authHandler := auth.NewHandler(pool, tokens)
 	curadoriaHandler := curadoria.NewHandler(pool, uploadsDir)

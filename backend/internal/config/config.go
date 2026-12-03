@@ -56,8 +56,11 @@ func Load() (*Config, error) {
 	}
 
 	analyticsSalt := strings.TrimSpace(os.Getenv("ANALYTICS_IP_SALT"))
-	if analyticsSalt == "" {
-		analyticsSalt = jwtSecret
+	if len(analyticsSalt) < 32 {
+		return nil, errors.New("variável de ambiente ANALYTICS_IP_SALT é obrigatória e deve ter pelo menos 32 caracteres")
+	}
+	if analyticsSalt == jwtSecret {
+		return nil, errors.New("variável de ambiente ANALYTICS_IP_SALT deve ser diferente de JWT_SECRET")
 	}
 
 	return &Config{
