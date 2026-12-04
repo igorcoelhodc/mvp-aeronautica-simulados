@@ -49,10 +49,13 @@ type UserResponse struct {
 	CriadoEm time.Time `json:"criado_em"`
 }
 
+const currentTermsVersion = "2026-12"
+
 type registerRequest struct {
-	Nome  string `json:"nome"`
-	Email string `json:"email"`
-	Senha string `json:"senha"`
+	Nome          string `json:"nome"`
+	Email         string `json:"email"`
+	Senha         string `json:"senha"`
+	TermosAceitos bool   `json:"termos_aceitos"`
 }
 
 type loginRequest struct {
@@ -93,6 +96,11 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !req.TermosAceitos {
+		writeJSONError(w, http.StatusBadRequest, "Você precisa aceitar os Termos de Uso e a Política de Privacidade para criar sua conta.")
+		return
+	}
+
 	senhaHash, err := HashPasswordCtx(r.Context(), req.Senha)
 	if err != nil {
 		if errors.Is(err, ErrArgonBusy) {
@@ -106,14 +114,15 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 	var user UserResponse
 	err = h.pool.QueryRow(
 		r.Context(),
-		`INSERT INTO usuarios (nome, email, senha_hash, perfil, ativo)
-		 VALUES ($1, $2, $3, $4, $5)
+		`INSERT INTO usuarios (nome, email, senha_hash, perfil, ativo, termos_aceitos_em, termos_versao)
+		 VALUES ($1, $2, $3, $4, $5, NOW(), $6)
 		 RETURNING id::text, nome, email, perfil, ativo, criado_em`,
 		nome,
 		email,
 		senhaHash,
 		"ALUNO",
 		false,
+		currentTermsVersion,
 	).Scan(&user.ID, &user.Nome, &user.Email, &user.Perfil, &user.Ativo, &user.CriadoEm)
 	if err != nil {
 		var pgErr *pgconn.PgError

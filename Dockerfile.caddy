@@ -1,0 +1,50 @@
+# Estágio 1: Compilação local do Tailwind CSS v3.4.17 (glibc) + ativos versionados (Zero Node.js)
+FROM debian:bookworm-slim AS tailwind-builder
+
+ARG TARGETARCH
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends curl ca-certificates && \
+    rm -rf /var/lib/apt/lists/* && \
+    case "${TARGETARCH}" in \
+      amd64|"") TW_ARCH="x64" ;; \
+      arm64) TW_ARCH="arm64" ;; \
+      *) echo "Arquitetura não suportada: ${TARGETARCH}" && exit 1 ;; \
+    esac && \
+    curl -fsSL "https://github.com/tailwindlabs/tailwindcss/releases/download/v3.4.17/tailwindcss-linux-${TW_ARCH}" \
+      -o /usr/local/bin/tailwindcss && \
+    chmod +x /usr/local/bin/tailwindcss
+
+WORKDIR /src
+COPY frontend/ ./
+
+# Baixa versões fixas das fontes (@fontsource) e Chart.js 4.4.7 para empacotamento local (Zero CDN em runtime)
+RUN mkdir -p /src/fonts /src/vendor && \
+    curl -fsSL "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.1/files/inter-latin-400-normal.woff2" -o /src/fonts/inter-latin-400-normal.woff2 && \
+    curl -fsSL "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.1/files/inter-latin-500-normal.woff2" -o /src/fonts/inter-latin-500-normal.woff2 && \
+    curl -fsSL "https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.1/files/inter-latin-600-normal.woff2" -o /src/fonts/inter-latin-600-normal.woff2 && \
+    curl -fsSL "https://cdn.jsdelivr.net/npm/@fontsource/poppins@5.1.1/files/poppins-latin-500-normal.woff2" -o /src/fonts/poppins-latin-500-normal.woff2 && \
+    curl -fsSL "https://cdn.jsdelivr.net/npm/@fontsource/poppins@5.1.1/files/poppins-latin-600-normal.woff2" -o /src/fonts/poppins-latin-600-normal.woff2 && \
+    curl -fsSL "https://cdn.jsdelivr.net/npm/@fontsource/poppins@5.1.1/files/poppins-latin-700-normal.woff2" -o /src/fonts/poppins-latin-700-normal.woff2 && \
+    curl -fsSL "https://cdn.jsdelivr.net/npm/@fontsource/poppins@5.1.1/files/poppins-latin-800-normal.woff2" -o /src/fonts/poppins-latin-800-normal.woff2 && \
+    curl -fsSL "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" -o /src/vendor/chart.umd.min.js && \
+    tailwindcss -c /src/tailwind.config.js -i /src/css/tailwind.input.css -o /src/css/tailwind.css --minify
+
+# Estágio 2: Minificação de HTML, CSS e JS sem comentários (tdewolff/minify), preservando vendor/ e binários
+FROM alpine:3.21 AS assets-minifier
+
+RUN apk add --no-cache minify
+
+COPY --from=tailwind-builder /src /src
+
+RUN mkdir -p /out && \
+    cp -a /src/. /out/ && \
+    rm -f /out/tailwind.config.js /out/js/tailwind-config.js /out/css/tailwind.input.css && \
+    for f in /out/*.html; do minify -o "$f" "$f"; done && \
+    for f in /out/css/*.css; do minify -o "$f" "$f"; done && \
+    for f in /out/js/*.js; do minify -o "$f" "$f"; done
+
+# Estágio 3: Imagem final Caddy minimalista servindo /srv/frontend já compilado e minificado
+FROM caddy:2-alpine
+
+COPY --from=assets-minifier /out /srv/frontend

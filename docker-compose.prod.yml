@@ -15,6 +15,7 @@ services:
       - ./database/migrations/004_analytics_acessos.sql:/docker-entrypoint-initdb.d/004_analytics_acessos.sql:ro
       - ./database/migrations/005_usuarios_ativo.sql:/docker-entrypoint-initdb.d/005_usuarios_ativo.sql:ro
       - ./database/migrations/006_auth_session_and_exam_integrity.sql:/docker-entrypoint-initdb.d/006_auth_session_and_exam_integrity.sql:ro
+      - ./database/migrations/007_lgpd_terms_acceptance.sql:/docker-entrypoint-initdb.d/007_lgpd_terms_acceptance.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
@@ -49,7 +50,9 @@ services:
       - "8080"
 
   caddy:
-    image: caddy:2-alpine
+    build:
+      context: .
+      dockerfile: Dockerfile.caddy
     container_name: aeronautica_caddy_prod
     restart: unless-stopped
     mem_limit: 128m
@@ -60,7 +63,6 @@ services:
       - "443:443"
     volumes:
       - ./Caddyfile.prod:/etc/caddy/Caddyfile:ro
-      - ./frontend:/srv/frontend:ro
       - uploads_data:/srv/uploads:ro
       - caddy_data:/data
       - caddy_config:/config

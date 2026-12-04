@@ -121,7 +121,7 @@ export function initFooter() {
   legal.className = 'flex items-center gap-5';
 
   const termos = document.createElement('a');
-  termos.href = '#';
+  termos.href = './termos.html';
   termos.className = 'hover:text-white/85 transition-colors';
   termos.textContent = 'Termos de Uso';
 
@@ -130,7 +130,7 @@ export function initFooter() {
   dot.textContent = '•';
 
   const privacidade = document.createElement('a');
-  privacidade.href = '#';
+  privacidade.href = './privacidade.html';
   privacidade.className = 'hover:text-white/85 transition-colors';
   privacidade.textContent = 'Política de Privacidade';
 

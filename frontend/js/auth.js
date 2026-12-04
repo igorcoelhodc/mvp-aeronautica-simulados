@@ -14,6 +14,8 @@ function bootstrapAuth() {
   const emailInput = document.getElementById('email');
   const senhaInput = document.getElementById('senha');
   const senhaHint = document.getElementById('senha-hint');
+  const termosField = document.getElementById('termos-field');
+  const aceiteTermosInput = document.getElementById('aceite-termos');
   const submitBtn = document.getElementById('auth-submit-btn');
   const submitLabel = document.getElementById('auth-submit-label');
   const submitIcon = document.getElementById('auth-submit-icon');
@@ -74,9 +76,13 @@ function bootstrapAuth() {
     const isRegister = currentMode === 'register';
     nomeField?.classList.toggle('hidden', !isRegister);
     senhaHint?.classList.toggle('hidden', !isRegister);
+    termosField?.classList.toggle('hidden', !isRegister);
 
     if (nomeInput) {
       nomeInput.required = isRegister;
+    }
+    if (aceiteTermosInput) {
+      aceiteTermosInput.required = isRegister;
     }
     if (senhaInput) {
       senhaInput.minLength = isRegister ? 8 : 1;
@@ -165,6 +171,11 @@ function bootstrapAuth() {
           senhaInput?.focus();
           return;
         }
+        if (!aceiteTermosInput?.checked) {
+          setFeedback('Você precisa aceitar os Termos de Uso e a Política de Privacidade.', 'error');
+          aceiteTermosInput?.focus();
+          return;
+        }
       }
 
       setLoading(true);
@@ -172,7 +183,12 @@ function bootstrapAuth() {
         const endpoint = currentMode === 'register' ? '/auth/register' : '/auth/login';
         const payload =
           currentMode === 'register'
-            ? { nome: nomeInput?.value.trim() || '', email, senha }
+            ? {
+                nome: nomeInput?.value.trim() || '',
+                email,
+                senha,
+                termos_aceitos: Boolean(aceiteTermosInput?.checked),
+              }
             : { email, senha };
 
         const data = await apiRequest(endpoint, {

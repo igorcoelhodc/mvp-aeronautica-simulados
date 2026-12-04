@@ -6,19 +6,9 @@
     <title>Entrar | Aeronáutica Simulados</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 
-    <!-- Google Fonts: Poppins para Títulos, Inter para Textos -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Phosphor Icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-
-    <!-- Tailwind CSS + Configuração Compartilhada -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="./js/tailwind-config.js"></script>
-
-    <!-- Tema Compartilhado -->
+    <!-- Fontes, Tailwind CSS e Tema Locais (Zero CDN) -->
+    <link rel="stylesheet" href="./css/fonts.css">
+    <link rel="stylesheet" href="./css/tailwind.css">
     <link rel="stylesheet" href="./css/theme.css">
 </head>
 <body class="font-inter antialiased relative min-h-screen flex flex-col">
@@ -149,6 +139,19 @@
                             <p id="senha-hint" class="hidden text-xs text-carbon/60 mt-1.5">
                                 Use pelo menos 8 caracteres. Novos cadastros aguardam liberação do instrutor.
                             </p>
+                        </div>
+
+                        <div id="termos-field" class="hidden admin-panel-enter">
+                            <label for="aceite-termos" class="flex items-start gap-2.5 text-xs text-carbon/75 leading-relaxed cursor-pointer select-none">
+                                <input id="aceite-termos" name="termos_aceitos" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-carbon/25 text-primary focus:ring-primary/30 shrink-0">
+                                <span>
+                                    Li e concordo com os
+                                    <a href="./termos.html" target="_blank" rel="noopener" class="text-primary font-semibold hover:underline">Termos de Uso</a>
+                                    e a
+                                    <a href="./privacidade.html" target="_blank" rel="noopener" class="text-primary font-semibold hover:underline">Política de Privacidade</a>
+                                    (LGPD).
+                                </span>
+                            </label>
                         </div>
 
                         <button id="auth-submit-btn" type="submit" class="btn btn-accent w-full !py-3.5 !rounded-xl !text-base mt-2">
