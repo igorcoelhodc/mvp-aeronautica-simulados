@@ -1,6 +1,7 @@
 package simulado
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -869,15 +870,10 @@ func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := map[string]any{
+	writeJSON(w, http.StatusOK, map[string]any{
 		"simulado": sim,
 		"revisao":  revisao,
-	}
-	if expired {
-		resp["aviso"] = "O prazo do simulado expirou no servidor. A correção considerou apenas as respostas registradas dentro do tempo limite."
-	}
-
-	writeJSON(w, http.StatusOK, resp)
+	})
 }
 
 func normalizeAlternativa(raw string) *string {
