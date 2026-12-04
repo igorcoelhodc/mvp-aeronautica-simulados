@@ -1,6 +1,6 @@
 // admin.js — Painel Administrativo por Cards Expansíveis (Categorias, Questões, Alunos e Métricas Chart.js)
 
-import { apiRequest, apiUpload, getToken } from './api.js';
+import { apiRequest, apiUpload } from './api.js';
 import {
   confirmAction,
   createIcon,
@@ -1567,11 +1567,6 @@ function bootstrapAdminPage() {
   });
 
   async function initAdminPage() {
-    if (!getToken()) {
-      window.location.href = './login.html';
-      return;
-    }
-
     try {
       const me = await apiRequest('/auth/me', { method: 'GET' });
       const usuario = me?.usuario;

@@ -1,6 +1,6 @@
 // auth.js — Lógica das abas de Login/Cadastro, toggle de senha e validação de sessão (/api/auth/me)
 
-import { apiRequest, clearToken, consumeAuthNotice, getToken, setToken } from './api.js';
+import { apiRequest, consumeAuthNotice, logoutSession } from './api.js';
 import { attachPasswordToggle, renderFeedbackBanner, showToast } from './icons.js';
 import { initNavbar } from './navbar.js';
 
@@ -114,23 +114,14 @@ function bootstrapAuth() {
   }
 
   async function verifyExistingSession() {
-    if (!getToken()) {
-      showAuthForm();
-      const notice = consumeAuthNotice();
-      if (notice) setFeedback(notice, 'warning');
-      return;
-    }
-
     try {
       const data = await apiRequest('/auth/me', { method: 'GET' });
       if (data?.usuario) {
         showSession(data.usuario);
         return;
       }
-      clearToken();
       showAuthForm();
     } catch (err) {
-      clearToken();
       showAuthForm();
       initNavbar(null);
       const notice = consumeAuthNotice() || (err?.status === 403 ? err.message : '');
@@ -143,8 +134,8 @@ function bootstrapAuth() {
   });
 
   if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
-      clearToken();
+    logoutBtn.addEventListener('click', async () => {
+      await logoutSession();
       form?.reset();
       setMode('login');
       showAuthForm();
@@ -190,7 +181,7 @@ function bootstrapAuth() {
         });
 
         // Novos cadastros entram com ativo = FALSE aguardando liberação manual do admin
-        if (currentMode === 'register' && (data?.aguardando_aprovacao || !data?.token)) {
+        if (currentMode === 'register' && (data?.aguardando_aprovacao || !data?.usuario)) {
           form.reset();
           setMode('login');
           const pendingMsg =
@@ -200,8 +191,6 @@ function bootstrapAuth() {
           showToast('Cadastro enviado para aprovação do instrutor!', 'success');
           return;
         }
-
-        setToken(data.token);
 
         const meData = await apiRequest('/auth/me', { method: 'GET' });
         const usuario = meData?.usuario || data.usuario;

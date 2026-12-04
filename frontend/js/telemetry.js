@@ -1,7 +1,5 @@
 // telemetry.js — Coletor leve e silencioso de telemetria de acesso (schema analytics)
 
-import { getToken } from './api.js';
-
 const TELEMETRY_ENDPOINT = '/api/telemetry/events';
 const SESSION_KEY = 'aero_telemetry_session_id';
 const HEARTBEAT_INTERVAL_MS = 30000;
@@ -60,15 +58,12 @@ function buildPayload(sessionId, eventType) {
 
 function sendViaFetch(payload) {
   try {
-    const token = getToken();
-    const headers = {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    };
-
     fetch(TELEMETRY_ENDPOINT, {
       method: 'POST',
-      headers,
+      credentials: 'same-origin',
+      headers: {
+        'Content-Type': 'application/json',
+      },
       body: JSON.stringify(payload),
       keepalive: true,
     }).catch(() => {});

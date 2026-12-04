@@ -9,7 +9,9 @@ import (
 
 	"aeronautica-simulados/backend/internal/analytics"
 	"aeronautica-simulados/backend/internal/auth"
+	"aeronautica-simulados/backend/internal/config"
 	"aeronautica-simulados/backend/internal/curadoria"
+	"aeronautica-simulados/backend/internal/ratelimit"
 	"aeronautica-simulados/backend/internal/simulado"
 
 	"github.com/go-chi/chi/v5"
@@ -34,7 +36,7 @@ func maxBodyBytesMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-func NewRouter(pool *pgxpool.Pool, tokens *auth.TokenManager, uploadsDir string, analyticsSalt string) http.Handler {
+func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManager, cfg *config.Config) http.Handler {
 	r := chi.NewRouter()
 
 	r.Use(middleware.RequestID)
@@ -43,11 +45,30 @@ func NewRouter(pool *pgxpool.Pool, tokens *auth.TokenManager, uploadsDir string,
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(30 * time.Second))
 	r.Use(maxBodyBytesMiddleware)
+	r.Use(CSRFMiddleware)
 
-	authHandler := auth.NewHandler(pool, tokens)
-	curadoriaHandler := curadoria.NewHandler(pool, uploadsDir)
+	// Limitadores em memória com limpeza periódica
+	loginIPLimiter := ratelimit.NewLimiter(ctx, 10, 5)
+	loginPairLimiter := ratelimit.NewLimiter(ctx, 5, 5)
+	registerLimiter := ratelimit.NewLimiter(ctx, 5, 3)
+	changePassLimiter := ratelimit.NewLimiter(ctx, 5, 3)
+	telemetryLimiter := ratelimit.NewLimiter(ctx, 60, 20)
+	simuladoCreateLimiter := ratelimit.NewLimiterWithRate(ctx, 10.0/3600.0, 5)
+
+	ipKeyFn := func(req *http.Request) string {
+		return ratelimit.ResolveClientIP(req, cfg.TrustCloudflareHeaders)
+	}
+	userOrIPKeyFn := func(req *http.Request) string {
+		if claims, ok := auth.ClaimsFromContext(req.Context()); ok {
+			return "user:" + claims.Subject
+		}
+		return "ip:" + ipKeyFn(req)
+	}
+
+	authHandler := auth.NewHandler(pool, tokens, cfg.CookieSecure, cfg.TrustCloudflareHeaders, loginPairLimiter)
+	curadoriaHandler := curadoria.NewHandler(pool, cfg.UploadsDir)
 	simuladoHandler := simulado.NewHandler(pool)
-	analyticsHandler := analytics.NewHandler(pool, tokens, analyticsSalt)
+	analyticsHandler := analytics.NewHandler(pool, tokens, cfg.AnalyticsIPSalt, cfg.TrustCloudflareHeaders)
 
 	r.Route("/api", func(r chi.Router) {
 		r.Get("/health", func(w http.ResponseWriter, req *http.Request) {
@@ -71,28 +92,33 @@ func NewRouter(pool *pgxpool.Pool, tokens *auth.TokenManager, uploadsDir string,
 			})
 		})
 
-		r.Post("/telemetry/events", analyticsHandler.RecordEvent)
+		r.With(ratelimit.Middleware(telemetryLimiter, ipKeyFn)).Post("/telemetry/events", analyticsHandler.RecordEvent)
 
 		r.Route("/auth", func(r chi.Router) {
-			r.Post("/register", authHandler.Register)
-			r.Post("/login", authHandler.Login)
-			r.With(auth.RequireAuth(tokens, pool)).Get("/me", authHandler.Me)
-			r.With(auth.RequireAuth(tokens, pool)).Post("/alterar-senha", authHandler.AlterarSenha)
+			r.With(ratelimit.Middleware(registerLimiter, ipKeyFn)).Post("/register", authHandler.Register)
+			r.With(ratelimit.Middleware(loginIPLimiter, ipKeyFn)).Post("/login", authHandler.Login)
+			r.Post("/logout", authHandler.Logout)
+
+			r.With(auth.RequireAuth(tokens, pool, cfg.CookieSecure)).Get("/me", authHandler.Me)
+			r.With(
+				auth.RequireAuth(tokens, pool, cfg.CookieSecure),
+				ratelimit.Middleware(changePassLimiter, userOrIPKeyFn),
+			).Post("/alterar-senha", authHandler.AlterarSenha)
 		})
 
-		r.With(auth.RequireAuth(tokens, pool)).Get("/categorias", curadoriaHandler.ListCategorias)
+		r.With(auth.RequireAuth(tokens, pool, cfg.CookieSecure)).Get("/categorias", curadoriaHandler.ListCategorias)
 
 		r.Route("/simulados", func(r chi.Router) {
-			r.Use(auth.RequireAuth(tokens, pool))
+			r.Use(auth.RequireAuth(tokens, pool, cfg.CookieSecure))
 
-			r.Post("/", simuladoHandler.Create)
+			r.With(ratelimit.Middleware(simuladoCreateLimiter, userOrIPKeyFn)).Post("/", simuladoHandler.Create)
 			r.Get("/", simuladoHandler.List)
 			r.Get("/{id}", simuladoHandler.GetByID)
 			r.Post("/{id}/finalizar", simuladoHandler.Finalize)
 		})
 
 		r.Route("/admin", func(r chi.Router) {
-			r.Use(auth.RequireAuth(tokens, pool))
+			r.Use(auth.RequireAuth(tokens, pool, cfg.CookieSecure))
 			r.Use(auth.RequireAdmin)
 
 			r.Post("/uploads", curadoriaHandler.UploadImagem)

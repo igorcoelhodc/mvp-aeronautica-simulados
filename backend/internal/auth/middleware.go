@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
-	"strings"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -22,37 +21,35 @@ func ClaimsFromContext(ctx context.Context) (*Claims, bool) {
 	return claims, ok && claims != nil
 }
 
-// RequireAuth valida o JWT Bearer e consulta o campo `ativo` por PK no PostgreSQL,
-// garantindo revogação imediata de acesso caso o usuário tenha sido desabilitado.
-func RequireAuth(tokens *TokenManager, pool *pgxpool.Pool) func(http.Handler) http.Handler {
+// RequireAuth extrai o JWT exclusivamente do cookie HttpOnly, valida assinatura e consulta
+// ativo, perfil e token_version no PostgreSQL para revogação imediata e autoridade do banco.
+func RequireAuth(tokens *TokenManager, pool *pgxpool.Pool, cookieSecure bool) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			authHeader := strings.TrimSpace(r.Header.Get("Authorization"))
-			if authHeader == "" {
-				writeJSONError(w, http.StatusUnauthorized, "Token de autenticação não informado.")
+			rawToken := ExtractTokenFromCookie(r)
+			if rawToken == "" {
+				writeJSONError(w, http.StatusUnauthorized, "Sessão não autenticada.")
 				return
 			}
 
-			parts := strings.SplitN(authHeader, " ", 2)
-			if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") || strings.TrimSpace(parts[1]) == "" {
-				writeJSONError(w, http.StatusUnauthorized, "Cabeçalho Authorization inválido.")
-				return
-			}
-
-			claims, err := tokens.Parse(strings.TrimSpace(parts[1]))
+			claims, err := tokens.Parse(rawToken)
 			if err != nil {
+				ClearSessionCookie(w, cookieSecure)
 				writeJSONError(w, http.StatusUnauthorized, "Sessão inválida ou expirada.")
 				return
 			}
 
 			var ativo bool
+			var dbPerfil string
+			var dbTokenVersion int
 			err = pool.QueryRow(
 				r.Context(),
-				`SELECT ativo FROM usuarios WHERE id = $1::uuid`,
+				`SELECT ativo, perfil, token_version FROM usuarios WHERE id = $1::uuid`,
 				claims.Subject,
-			).Scan(&ativo)
+			).Scan(&ativo, &dbPerfil, &dbTokenVersion)
 			if err != nil {
 				if errors.Is(err, pgx.ErrNoRows) {
+					ClearSessionCookie(w, cookieSecure)
 					writeJSONError(w, http.StatusUnauthorized, "Sessão inválida ou usuário não encontrado.")
 					return
 				}
@@ -61,9 +58,19 @@ func RequireAuth(tokens *TokenManager, pool *pgxpool.Pool) func(http.Handler) ht
 			}
 
 			if !ativo {
-				writeJSONErrorWithCode(w, http.StatusForbidden, AccountDisabledMessage, "ACCOUNT_DISABLED")
+				ClearSessionCookie(w, cookieSecure)
+				writeJSONErrorWithCode(w, http.StatusUnauthorized, AccountDisabledMessage, "ACCOUNT_DISABLED")
 				return
 			}
+
+			if dbTokenVersion != claims.TokenVersion {
+				ClearSessionCookie(w, cookieSecure)
+				writeJSONError(w, http.StatusUnauthorized, "Sessão revogada. Faça login novamente.")
+				return
+			}
+
+			// Autoridade do perfil vem sempre do banco de dados
+			claims.Perfil = dbPerfil
 
 			ctx := context.WithValue(r.Context(), claimsContextKey, claims)
 			next.ServeHTTP(w, r.WithContext(ctx))

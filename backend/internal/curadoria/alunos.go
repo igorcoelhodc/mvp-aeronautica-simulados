@@ -147,16 +147,30 @@ func (h *Handler) UpdateStatusAluno(w http.ResponseWriter, r *http.Request) {
 
 	var updatedID string
 	var updatedAtivo bool
-	err = h.pool.QueryRow(
-		r.Context(),
-		`UPDATE usuarios
-		 SET ativo = $1
-		 WHERE id = $2::uuid AND perfil = $3
-		 RETURNING id::text, ativo`,
-		*req.Ativo,
-		id,
-		"ALUNO",
-	).Scan(&updatedID, &updatedAtivo)
+	if *req.Ativo {
+		err = h.pool.QueryRow(
+			r.Context(),
+			`UPDATE usuarios
+			 SET ativo = $1
+			 WHERE id = $2::uuid AND perfil = $3
+			 RETURNING id::text, ativo`,
+			true,
+			id,
+			"ALUNO",
+		).Scan(&updatedID, &updatedAtivo)
+	} else {
+		err = h.pool.QueryRow(
+			r.Context(),
+			`UPDATE usuarios
+			 SET ativo = $1,
+			     token_version = token_version + 1
+			 WHERE id = $2::uuid AND perfil = $3
+			 RETURNING id::text, ativo`,
+			false,
+			id,
+			"ALUNO",
+		).Scan(&updatedID, &updatedAtivo)
+	}
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			writeJSONError(w, http.StatusNotFound, "Aluno não encontrado.")
@@ -215,8 +229,12 @@ func (h *Handler) ResetSenhaAluno(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	novoHash, err := auth.HashPassword(req.NovaSenha)
+	novoHash, err := auth.HashPasswordCtx(r.Context(), req.NovaSenha)
 	if err != nil {
+		if errors.Is(err, auth.ErrArgonBusy) {
+			writeJSONError(w, http.StatusServiceUnavailable, "Servidor temporariamente sobrecarregado. Tente novamente em alguns segundos.")
+			return
+		}
 		writeJSONError(w, http.StatusInternalServerError, "Erro ao processar nova senha.")
 		return
 	}
@@ -224,7 +242,8 @@ func (h *Handler) ResetSenhaAluno(w http.ResponseWriter, r *http.Request) {
 	tag, err := h.pool.Exec(
 		r.Context(),
 		`UPDATE usuarios
-		 SET senha_hash = $1
+		 SET senha_hash = $1,
+		     token_version = token_version + 1
 		 WHERE id = $2::uuid AND perfil = $3`,
 		novoHash,
 		id,

@@ -1,6 +1,6 @@
 // navbar.js — Navbar padronizada, fluida, baseada na sessão e responsiva para todas as páginas
 
-import { apiRequest, clearToken, getToken } from './api.js';
+import { apiRequest, logoutSession } from './api.js';
 import { createIcon } from './icons.js';
 import { initTelemetry } from './telemetry.js';
 
@@ -209,8 +209,8 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   desktopActions.className = 'hidden md:flex items-center gap-2.5 min-w-0';
 
   const handleLogout = () => {
-    guardAction(() => {
-      clearToken();
+    guardAction(async () => {
+      await logoutSession();
       window.location.href = './login.html';
     });
   };
@@ -396,21 +396,14 @@ export async function initNavbar(preloadedUser = undefined) {
   // Renderização imediata como Visitante para evitar layout shift
   buildNavbarDOM(mountEl, activePage, null);
 
-  const token = getToken();
-  if (!token) {
-    return;
-  }
-
   try {
     const data = await apiRequest('/auth/me', { method: 'GET' });
     if (data?.usuario) {
       buildNavbarDOM(mountEl, activePage, data.usuario);
     } else {
-      clearToken();
       buildNavbarDOM(mountEl, activePage, null);
     }
   } catch {
-    clearToken();
     buildNavbarDOM(mountEl, activePage, null);
   }
 }

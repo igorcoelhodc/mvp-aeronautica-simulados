@@ -6,13 +6,13 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"net"
 	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
 
 	"aeronautica-simulados/backend/internal/auth"
+	"aeronautica-simulados/backend/internal/ratelimit"
 
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -23,16 +23,18 @@ const maxTelemetryBodyBytes int64 = 8 << 10 // 8 KB
 var uuidRegex = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 
 type Handler struct {
-	pool       *pgxpool.Pool
-	tokens     *auth.TokenManager
-	ipHashSalt string
+	pool                   *pgxpool.Pool
+	tokens                 *auth.TokenManager
+	ipHashSalt             string
+	trustCloudflareHeaders bool
 }
 
-func NewHandler(pool *pgxpool.Pool, tokens *auth.TokenManager, ipHashSalt string) *Handler {
+func NewHandler(pool *pgxpool.Pool, tokens *auth.TokenManager, ipHashSalt string, trustCloudflareHeaders bool) *Handler {
 	return &Handler{
-		pool:       pool,
-		tokens:     tokens,
-		ipHashSalt: ipHashSalt,
+		pool:                   pool,
+		tokens:                 tokens,
+		ipHashSalt:             ipHashSalt,
+		trustCloudflareHeaders: trustCloudflareHeaders,
 	}
 }
 
@@ -86,9 +88,12 @@ func (h *Handler) RecordEvent(w http.ResponseWriter, r *http.Request) {
 	usuarioID := h.extractOptionalUserID(r)
 	ipHash := h.extractIPHash(r)
 
-	pais := sanitizeHeaderValue(r.Header.Get("CF-IPCountry"), 16)
-	regiao := sanitizeHeaderValue(r.Header.Get("CF-Region"), 120)
-	cidade := sanitizeHeaderValue(r.Header.Get("CF-IPCity"), 120)
+	var pais, regiao, cidade *string
+	if h.trustCloudflareHeaders {
+		pais = sanitizeHeaderValue(r.Header.Get("CF-IPCountry"), 16)
+		regiao = sanitizeHeaderValue(r.Header.Get("CF-Region"), 120)
+		cidade = sanitizeHeaderValue(r.Header.Get("CF-IPCity"), 120)
+	}
 	fusoHorario := sanitizeOptionalText(req.FusoHorario, 80)
 
 	rawUA := strings.TrimSpace(r.UserAgent())
@@ -246,15 +251,7 @@ func (h *Handler) extractOptionalUserID(r *http.Request) *string {
 	if h.tokens == nil {
 		return nil
 	}
-	authHeader := strings.TrimSpace(r.Header.Get("Authorization"))
-	if authHeader == "" {
-		return nil
-	}
-	parts := strings.SplitN(authHeader, " ", 2)
-	if len(parts) != 2 || !strings.EqualFold(parts[0], "Bearer") {
-		return nil
-	}
-	tokenStr := strings.TrimSpace(parts[1])
+	tokenStr := auth.ExtractTokenFromCookie(r)
 	if tokenStr == "" {
 		return nil
 	}
@@ -267,20 +264,7 @@ func (h *Handler) extractOptionalUserID(r *http.Request) *string {
 }
 
 func (h *Handler) extractIPHash(r *http.Request) *string {
-	rawIP := strings.TrimSpace(r.Header.Get("CF-Connecting-IP"))
-	if rawIP == "" {
-		if xff := strings.TrimSpace(r.Header.Get("X-Forwarded-For")); xff != "" {
-			rawIP = strings.TrimSpace(strings.Split(xff, ",")[0])
-		}
-	}
-	if rawIP == "" {
-		host, _, err := net.SplitHostPort(strings.TrimSpace(r.RemoteAddr))
-		if err == nil {
-			rawIP = host
-		} else {
-			rawIP = strings.TrimSpace(r.RemoteAddr)
-		}
-	}
+	rawIP := ratelimit.ResolveClientIP(r, h.trustCloudflareHeaders)
 	if rawIP == "" {
 		return nil
 	}

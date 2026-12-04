@@ -1,7 +1,7 @@
-// api.js — Cliente HTTP (fetch) com gestão de Bearer Token e revogação imediata de conta desabilitada
+// api.js — Cliente HTTP (fetch) com cookie HttpOnly (SameSite=Lax), proteção CSRF e revogação imediata
 
 const API_BASE_URL = '/api';
-const TOKEN_KEY = 'aero_simulados_token';
+const LEGACY_TOKEN_KEY = 'aero_simulados_token';
 const AUTH_NOTICE_KEY = 'aero_auth_notice';
 
 export class ApiError extends Error {
@@ -13,17 +13,16 @@ export class ApiError extends Error {
   }
 }
 
-export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+export function clearLegacyToken() {
+  try {
+    localStorage.removeItem(LEGACY_TOKEN_KEY);
+  } catch {
+    // Ignora erro de storage
+  }
 }
 
-export function setToken(token) {
-  localStorage.setItem(TOKEN_KEY, token);
-}
-
-export function clearToken() {
-  localStorage.removeItem(TOKEN_KEY);
-}
+// Limpa ativamente qualquer chave legada de token do localStorage
+clearLegacyToken();
 
 export function setAuthNotice(message) {
   try {
@@ -49,39 +48,40 @@ function isPublicPagePath() {
 }
 
 function handleAuthFailure(endpoint, status, data, message) {
-  const isLoginOrRegister = endpoint.startsWith('/auth/login') || endpoint.startsWith('/auth/register');
+  const isLoginOrRegister =
+    endpoint.startsWith('/auth/login') || endpoint.startsWith('/auth/register');
   if (isLoginOrRegister) return;
 
-  if (status === 401) {
-    clearToken();
-    return;
-  }
-
   const isDisabledAccount =
-    status === 403 &&
+    (status === 401 || status === 403) &&
     (data?.code === 'ACCOUNT_DISABLED' ||
       (typeof message === 'string' && message.toLowerCase().includes('conta desabilitada')));
 
   if (isDisabledAccount) {
-    clearToken();
+    clearLegacyToken();
     setAuthNotice(message);
     if (!isPublicPagePath()) {
       window.location.href = './login.html';
     }
+    return;
+  }
+
+  if (status === 401) {
+    clearLegacyToken();
   }
 }
 
 export async function apiRequest(endpoint, options = {}) {
   const { headers: customHeaders = {}, ...fetchOptions } = options;
-  const token = getToken();
 
   const headers = {
     'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    'X-Requested-With': 'XMLHttpRequest',
     ...customHeaders,
   };
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    credentials: 'same-origin',
     ...fetchOptions,
     headers,
   });
@@ -98,12 +98,12 @@ export async function apiRequest(endpoint, options = {}) {
 }
 
 export async function apiUpload(endpoint, formData) {
-  const token = getToken();
-  const headers = token ? { Authorization: `Bearer ${token}` } : {};
-
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     method: 'POST',
-    headers,
+    credentials: 'same-origin',
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest',
+    },
     body: formData,
   });
 
@@ -116,4 +116,13 @@ export async function apiUpload(endpoint, formData) {
   }
 
   return data;
+}
+
+export async function logoutSession() {
+  clearLegacyToken();
+  try {
+    await apiRequest('/auth/logout', { method: 'POST' });
+  } catch {
+    // Ignora falha de rede ao encerrar sessão localmente
+  }
 }

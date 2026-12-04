@@ -9,20 +9,34 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"aeronautica-simulados/backend/internal/ratelimit"
+
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Handler struct {
-	pool   *pgxpool.Pool
-	tokens *TokenManager
+	pool                   *pgxpool.Pool
+	tokens                 *TokenManager
+	cookieSecure           bool
+	trustCloudflareHeaders bool
+	loginPairLimiter       *ratelimit.Limiter
 }
 
-func NewHandler(pool *pgxpool.Pool, tokens *TokenManager) *Handler {
+func NewHandler(
+	pool *pgxpool.Pool,
+	tokens *TokenManager,
+	cookieSecure bool,
+	trustCloudflareHeaders bool,
+	loginPairLimiter *ratelimit.Limiter,
+) *Handler {
 	return &Handler{
-		pool:   pool,
-		tokens: tokens,
+		pool:                   pool,
+		tokens:                 tokens,
+		cookieSecure:           cookieSecure,
+		trustCloudflareHeaders: trustCloudflareHeaders,
+		loginPairLimiter:       loginPairLimiter,
 	}
 }
 
@@ -33,11 +47,6 @@ type UserResponse struct {
 	Perfil   string    `json:"perfil"`
 	Ativo    bool      `json:"ativo"`
 	CriadoEm time.Time `json:"criado_em"`
-}
-
-type authResponse struct {
-	Token   string       `json:"token"`
-	Usuario UserResponse `json:"usuario"`
 }
 
 type registerRequest struct {
@@ -84,8 +93,12 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	senhaHash, err := HashPassword(req.Senha)
+	senhaHash, err := HashPasswordCtx(r.Context(), req.Senha)
 	if err != nil {
+		if errors.Is(err, ErrArgonBusy) {
+			writeJSONError(w, http.StatusServiceUnavailable, "Servidor temporariamente sobrecarregado. Tente novamente em alguns segundos.")
+			return
+		}
 		writeJSONError(w, http.StatusInternalServerError, "Erro ao processar credenciais.")
 		return
 	}
@@ -134,17 +147,32 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Proteção adicional por par IP + e-mail contra força bruta direcionada
+	if h.loginPairLimiter != nil {
+		clientIP := ratelimit.ResolveClientIP(r, h.trustCloudflareHeaders)
+		if allowed, retryAfter := h.loginPairLimiter.Allow(clientIP + "|" + email); !allowed {
+			ratelimit.WriteTooManyRequests(w, retryAfter)
+			return
+		}
+	}
+
 	var user UserResponse
 	var senhaHash string
+	var tokenVersion int
 	err := h.pool.QueryRow(
 		r.Context(),
-		`SELECT id::text, nome, email, senha_hash, perfil, ativo, criado_em
+		`SELECT id::text, nome, email, senha_hash, perfil, ativo, token_version, criado_em
 		 FROM usuarios
 		 WHERE email = $1`,
 		email,
-	).Scan(&user.ID, &user.Nome, &user.Email, &senhaHash, &user.Perfil, &user.Ativo, &user.CriadoEm)
+	).Scan(&user.ID, &user.Nome, &user.Email, &senhaHash, &user.Perfil, &user.Ativo, &tokenVersion, &user.CriadoEm)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
+			// Tempo constante: executa verificação Argon2id contra hash dummy pelo mesmo semáforo
+			if _, verErr := VerifyPasswordCtx(r.Context(), req.Senha, DummyPasswordHash()); errors.Is(verErr, ErrArgonBusy) {
+				writeJSONError(w, http.StatusServiceUnavailable, "Servidor temporariamente sobrecarregado. Tente novamente em alguns segundos.")
+				return
+			}
 			writeJSONError(w, http.StatusUnauthorized, "E-mail ou senha inválidos.")
 			return
 		}
@@ -152,8 +180,16 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	valid, err := VerifyPassword(req.Senha, senhaHash)
-	if err != nil || !valid {
+	valid, err := VerifyPasswordCtx(r.Context(), req.Senha, senhaHash)
+	if err != nil {
+		if errors.Is(err, ErrArgonBusy) {
+			writeJSONError(w, http.StatusServiceUnavailable, "Servidor temporariamente sobrecarregado. Tente novamente em alguns segundos.")
+			return
+		}
+		writeJSONError(w, http.StatusUnauthorized, "E-mail ou senha inválidos.")
+		return
+	}
+	if !valid {
 		writeJSONError(w, http.StatusUnauthorized, "E-mail ou senha inválidos.")
 		return
 	}
@@ -163,15 +199,23 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := h.tokens.Generate(user.ID, user.Email, user.Perfil)
+	token, err := h.tokens.Generate(user.ID, user.Email, user.Perfil, tokenVersion)
 	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, "Erro ao gerar token de acesso.")
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao gerar sessão de acesso.")
 		return
 	}
 
-	writeJSON(w, http.StatusOK, authResponse{
-		Token:   token,
-		Usuario: user,
+	SetSessionCookie(w, token, int(h.tokens.ExpiresIn().Seconds()), h.cookieSecure)
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"usuario": user,
+	})
+}
+
+func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
+	ClearSessionCookie(w, h.cookieSecure)
+	writeJSON(w, http.StatusOK, map[string]string{
+		"message": "Sessão encerrada com sucesso.",
 	})
 }
 
@@ -204,8 +248,8 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// AlterarSenha permite ao próprio ALUNO autenticado alterar sua senha validando a senha atual.
-// Para perfil ADMIN retorna 403 Forbidden (estrutura pronta para liberação futura).
+// AlterarSenha permite ao próprio ALUNO autenticado alterar sua senha validando a senha atual,
+// incrementa token_version para revogar sessões antigas e reemite o cookie da sessão atual.
 func (h *Handler) AlterarSenha(w http.ResponseWriter, r *http.Request) {
 	claims, ok := ClaimsFromContext(r.Context())
 	if !ok {
@@ -241,14 +285,14 @@ func (h *Handler) AlterarSenha(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var senhaHash, perfil string
+	var senhaHash, perfil, email string
 	err := h.pool.QueryRow(
 		r.Context(),
-		`SELECT senha_hash, perfil
+		`SELECT senha_hash, perfil, email
 		 FROM usuarios
 		 WHERE id = $1::uuid`,
 		claims.Subject,
-	).Scan(&senhaHash, &perfil)
+	).Scan(&senhaHash, &perfil, &email)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			writeJSONError(w, http.StatusUnauthorized, "Usuário não encontrado.")
@@ -263,28 +307,48 @@ func (h *Handler) AlterarSenha(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	valid, err := VerifyPassword(req.SenhaAtual, senhaHash)
-	if err != nil || !valid {
+	valid, err := VerifyPasswordCtx(r.Context(), req.SenhaAtual, senhaHash)
+	if err != nil {
+		if errors.Is(err, ErrArgonBusy) {
+			writeJSONError(w, http.StatusServiceUnavailable, "Servidor temporariamente sobrecarregado. Tente novamente em alguns segundos.")
+			return
+		}
+		writeJSONError(w, http.StatusUnauthorized, "Senha atual incorreta.")
+		return
+	}
+	if !valid {
 		writeJSONError(w, http.StatusUnauthorized, "Senha atual incorreta.")
 		return
 	}
 
-	novoHash, err := HashPassword(req.NovaSenha)
+	novoHash, err := HashPasswordCtx(r.Context(), req.NovaSenha)
 	if err != nil {
+		if errors.Is(err, ErrArgonBusy) {
+			writeJSONError(w, http.StatusServiceUnavailable, "Servidor temporariamente sobrecarregado. Tente novamente em alguns segundos.")
+			return
+		}
 		writeJSONError(w, http.StatusInternalServerError, "Erro ao processar nova senha.")
 		return
 	}
 
-	if _, err := h.pool.Exec(
+	var novaVersao int
+	if err := h.pool.QueryRow(
 		r.Context(),
 		`UPDATE usuarios
-		 SET senha_hash = $1
-		 WHERE id = $2::uuid`,
+		 SET senha_hash = $1,
+		     token_version = token_version + 1
+		 WHERE id = $2::uuid
+		 RETURNING token_version`,
 		novoHash,
 		claims.Subject,
-	); err != nil {
+	).Scan(&novaVersao); err != nil {
 		writeJSONError(w, http.StatusInternalServerError, "Erro ao atualizar senha.")
 		return
+	}
+
+	// Reemite o cookie HttpOnly para manter a sessão atual ativa após revogar sessões antigas
+	if newToken, err := h.tokens.Generate(claims.Subject, email, perfil, novaVersao); err == nil {
+		SetSessionCookie(w, newToken, int(h.tokens.ExpiresIn().Seconds()), h.cookieSecure)
 	}
 
 	writeJSON(w, http.StatusOK, map[string]string{

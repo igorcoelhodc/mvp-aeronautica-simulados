@@ -13,6 +13,8 @@ type Config struct {
 	DatabaseURL            string
 	JWTSecret              string
 	JWTExpiresIn           time.Duration
+	CookieSecure           bool
+	TrustCloudflareHeaders bool
 	UploadsDir             string
 	AnalyticsIPSalt        string
 	AdminBootstrapName     string
@@ -63,11 +65,31 @@ func Load() (*Config, error) {
 		return nil, errors.New("variável de ambiente ANALYTICS_IP_SALT deve ser diferente de JWT_SECRET")
 	}
 
+	cookieSecure := false
+	if raw := strings.TrimSpace(os.Getenv("COOKIE_SECURE")); raw != "" {
+		parsed, err := strconv.ParseBool(raw)
+		if err != nil {
+			return nil, errors.New("COOKIE_SECURE deve ser true ou false")
+		}
+		cookieSecure = parsed
+	}
+
+	trustCF := false
+	if raw := strings.TrimSpace(os.Getenv("TRUST_CLOUDFLARE_HEADERS")); raw != "" {
+		parsed, err := strconv.ParseBool(raw)
+		if err != nil {
+			return nil, errors.New("TRUST_CLOUDFLARE_HEADERS deve ser true ou false")
+		}
+		trustCF = parsed
+	}
+
 	return &Config{
 		Port:                   port,
 		DatabaseURL:            dbURL,
 		JWTSecret:              jwtSecret,
 		JWTExpiresIn:           time.Duration(expiresHours) * time.Hour,
+		CookieSecure:           cookieSecure,
+		TrustCloudflareHeaders: trustCF,
 		UploadsDir:             uploadsDir,
 		AnalyticsIPSalt:        analyticsSalt,
 		AdminBootstrapName:     adminName,

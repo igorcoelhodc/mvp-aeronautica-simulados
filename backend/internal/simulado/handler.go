@@ -14,12 +14,14 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 const (
 	defaultMaxQuestoes        = 20
 	defaultTempoLimiteMinutos = 30
+	examNetworkGrace          = 30 * time.Second
 	notaMinimaAprovacao       = 70.0
 )
 
@@ -140,6 +142,42 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 	defer tx.Rollback(ctx)
 
+	// Garante no máximo 1 simulado EM_ANDAMENTO por aluno:
+	// se o anterior já expirou, finaliza automaticamente antes de liberar o novo;
+	// se ainda está no prazo, retorna 409 Conflict com o simulado_id ativo.
+	var activeID string
+	var activeIniciado time.Time
+	var activeLimiteMin int
+	var activeExpiraEm *time.Time
+	err = tx.QueryRow(
+		ctx,
+		`SELECT id::text, iniciado_em, tempo_limite_minutos, expira_em
+		 FROM simulados
+		 WHERE usuario_id = $1::uuid AND status = 'EM_ANDAMENTO'
+		 ORDER BY iniciado_em DESC
+		 LIMIT 1
+		 FOR UPDATE`,
+		claims.Subject,
+	).Scan(&activeID, &activeIniciado, &activeLimiteMin, &activeExpiraEm)
+	if err == nil {
+		if isExamExpired(activeExpiraEm, activeIniciado, activeLimiteMin, time.Now()) {
+			if err := autoFinalizeExpiredTx(ctx, tx, activeID); err != nil {
+				writeJSONError(w, http.StatusInternalServerError, "Erro ao encerrar simulado anterior expirado.")
+				return
+			}
+		} else {
+			writeJSON(w, http.StatusConflict, map[string]any{
+				"error":       "Você já possui um simulado em andamento. Retome a prova atual antes de iniciar outra.",
+				"code":        "EXAM_IN_PROGRESS",
+				"simulado_id": activeID,
+			})
+			return
+		}
+	} else if !errors.Is(err, pgx.ErrNoRows) {
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao verificar simulado em andamento.")
+		return
+	}
+
 	var licenca, materia string
 	err = tx.QueryRow(
 		ctx,
@@ -219,8 +257,8 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 
 	err = tx.QueryRow(
 		ctx,
-		`INSERT INTO simulados (usuario_id, categoria_id, tempo_limite_minutos, total_questoes, status)
-		 VALUES ($1::uuid, $2::uuid, $3, $4, $5)
+		`INSERT INTO simulados (usuario_id, categoria_id, tempo_limite_minutos, expira_em, total_questoes, status)
+		 VALUES ($1::uuid, $2::uuid, $3, NOW() + make_interval(mins => $3) + INTERVAL '30 seconds', $4, $5)
 		 RETURNING id::text, iniciado_em, tempo_limite_minutos, total_questoes, status`,
 		claims.Subject,
 		categoriaID,
@@ -229,6 +267,14 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 		"EM_ANDAMENTO",
 	).Scan(&sim.ID, &sim.IniciadoEm, &sim.TempoLimiteMinutos, &sim.TotalQuestoes, &sim.Status)
 	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			writeJSON(w, http.StatusConflict, map[string]any{
+				"error": "Você já possui um simulado em andamento.",
+				"code":  "EXAM_IN_PROGRESS",
+			})
+			return
+		}
 		writeJSONError(w, http.StatusInternalServerError, "Erro ao criar simulado.")
 		return
 	}
@@ -305,10 +351,11 @@ func (h *Handler) Finalize(w http.ResponseWriter, r *http.Request) {
 
 	var sim SimuladoSummary
 	var ownerID string
+	var expiraEm *time.Time
 	err = tx.QueryRow(
 		ctx,
 		`SELECT s.id::text, s.usuario_id::text, s.categoria_id::text, c.licenca, c.materia,
-		        s.iniciado_em, s.tempo_limite_minutos, s.total_questoes, s.status
+		        s.iniciado_em, s.tempo_limite_minutos, s.expira_em, s.total_questoes, s.status
 		 FROM simulados s
 		 JOIN categorias c ON c.id = s.categoria_id
 		 WHERE s.id = $1::uuid
@@ -322,6 +369,7 @@ func (h *Handler) Finalize(w http.ResponseWriter, r *http.Request) {
 		&sim.CategoriaMateria,
 		&sim.IniciadoEm,
 		&sim.TempoLimiteMinutos,
+		&expiraEm,
 		&sim.TotalQuestoes,
 		&sim.Status,
 	)
@@ -343,6 +391,8 @@ func (h *Handler) Finalize(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	expired := isExamExpired(expiraEm, sim.IniciadoEm, sim.TempoLimiteMinutos, time.Now())
+
 	type respostaItem struct {
 		RespostaID            string
 		QuestaoID             string
@@ -356,6 +406,7 @@ func (h *Handler) Finalize(w http.ResponseWriter, r *http.Request) {
 		AlternativaCImagemURL *string
 		AlternativaD          string
 		AlternativaDImagemURL *string
+		SavedMarcada          *string
 		Gabarito              string
 		Comentario            string
 		ComentarioImagemURL   *string
@@ -368,6 +419,7 @@ func (h *Handler) Finalize(w http.ResponseWriter, r *http.Request) {
 		        q.alternativa_b, q.alternativa_b_imagem_url,
 		        q.alternativa_c, q.alternativa_c_imagem_url,
 		        q.alternativa_d, q.alternativa_d_imagem_url,
+		        TRIM(sr.alternativa_marcada),
 		        TRIM(q.gabarito), q.comentario, q.comentario_imagem_url
 		 FROM simulado_respostas sr
 		 JOIN questoes q ON q.id = sr.questao_id
@@ -396,6 +448,7 @@ func (h *Handler) Finalize(w http.ResponseWriter, r *http.Request) {
 			&it.AlternativaCImagemURL,
 			&it.AlternativaD,
 			&it.AlternativaDImagemURL,
+			&it.SavedMarcada,
 			&it.Gabarito,
 			&it.Comentario,
 			&it.ComentarioImagemURL,
@@ -417,7 +470,13 @@ func (h *Handler) Finalize(w http.ResponseWriter, r *http.Request) {
 	revisao := make([]QuestaoRevisao, 0, len(items))
 
 	for _, it := range items {
-		marcada := normalizeAlternativa(req.Respostas[it.QuestaoID])
+		var marcada *string
+		if expired {
+			// Após expira_em, rejeita novas respostas e corrige apenas o que foi salvo no prazo
+			marcada = it.SavedMarcada
+		} else {
+			marcada = normalizeAlternativa(req.Respostas[it.QuestaoID])
+		}
 		correta := marcada != nil && *marcada == it.Gabarito
 		if correta {
 			acertos++
@@ -497,10 +556,15 @@ func (h *Handler) Finalize(w http.ResponseWriter, r *http.Request) {
 	sim.Aprovado = &aprovado
 	sim.Status = "FINALIZADO"
 
-	writeJSON(w, http.StatusOK, map[string]any{
+	resp := map[string]any{
 		"simulado": sim,
 		"revisao":  revisao,
-	})
+	}
+	if expired {
+		resp["aviso"] = "O prazo do simulado expirou no servidor. A correção considerou apenas as respostas registradas dentro do tempo limite."
+	}
+
+	writeJSON(w, http.StatusOK, resp)
 }
 
 // List retorna o histórico de simulados do usuário logado e resumo de média por categoria.
@@ -805,10 +869,15 @@ func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusOK, map[string]any{
+	resp := map[string]any{
 		"simulado": sim,
 		"revisao":  revisao,
-	})
+	}
+	if expired {
+		resp["aviso"] = "O prazo do simulado expirou no servidor. A correção considerou apenas as respostas registradas dentro do tempo limite."
+	}
+
+	writeJSON(w, http.StatusOK, resp)
 }
 
 func normalizeAlternativa(raw string) *string {
@@ -819,6 +888,89 @@ func normalizeAlternativa(raw string) *string {
 	default:
 		return nil
 	}
+}
+
+func calcExpiraEm(iniciadoEm time.Time, limiteMinutos int) time.Time {
+	return iniciadoEm.Add(time.Duration(limiteMinutos)*time.Minute + examNetworkGrace)
+}
+
+func isExamExpired(expiraEm *time.Time, iniciadoEm time.Time, limiteMinutos int, now time.Time) bool {
+	if expiraEm != nil {
+		return now.After(*expiraEm)
+	}
+	return now.After(calcExpiraEm(iniciadoEm, limiteMinutos))
+}
+
+func autoFinalizeExpiredTx(ctx context.Context, tx pgx.Tx, simuladoID string) error {
+	rows, err := tx.Query(
+		ctx,
+		`SELECT sr.id::text, TRIM(sr.alternativa_marcada), TRIM(q.gabarito)
+		 FROM simulado_respostas sr
+		 JOIN questoes q ON q.id = sr.questao_id
+		 WHERE sr.simulado_id = $1::uuid`,
+		simuladoID,
+	)
+	if err != nil {
+		return err
+	}
+
+	type savedRow struct {
+		id       string
+		marcada  *string
+		gabarito string
+	}
+	var list []savedRow
+	for rows.Next() {
+		var r savedRow
+		if err := rows.Scan(&r.id, &r.marcada, &r.gabarito); err != nil {
+			rows.Close()
+			return err
+		}
+		list = append(list, r)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
+	rows.Close()
+
+	acertos := 0
+	for _, r := range list {
+		correta := r.marcada != nil && *r.marcada == r.gabarito
+		if correta {
+			acertos++
+		}
+		if _, err := tx.Exec(
+			ctx,
+			`UPDATE simulado_respostas SET correta = $1 WHERE id = $2::uuid`,
+			correta,
+			r.id,
+		); err != nil {
+			return err
+		}
+	}
+
+	var notaPercentual float64
+	if len(list) > 0 {
+		notaPercentual = math.Round((float64(acertos)/float64(len(list)))*10000) / 100
+	}
+	aprovado := notaPercentual >= notaMinimaAprovacao
+
+	_, err = tx.Exec(
+		ctx,
+		`UPDATE simulados
+		 SET finalizado_em = COALESCE(expira_em, NOW()),
+		     acertos = $1,
+		     nota_percentual = $2,
+		     aprovado = $3,
+		     status = 'FINALIZADO'
+		 WHERE id = $4::uuid`,
+		acertos,
+		notaPercentual,
+		aprovado,
+		simuladoID,
+	)
+	return err
 }
 
 func calcTempoRestanteSegundos(iniciadoEm time.Time, limiteMinutos int) int {

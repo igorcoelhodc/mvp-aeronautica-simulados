@@ -17,6 +17,8 @@ func setBaseConfigEnv(t *testing.T) {
 func TestLoadConfig_AnalyticsIPSaltValidation(t *testing.T) {
 	t.Run("valido com segredos distintos", func(t *testing.T) {
 		setBaseConfigEnv(t)
+		t.Setenv("COOKIE_SECURE", "true")
+		t.Setenv("TRUST_CLOUDFLARE_HEADERS", "true")
 
 		cfg, err := Load()
 		if err != nil {
@@ -24,6 +26,9 @@ func TestLoadConfig_AnalyticsIPSaltValidation(t *testing.T) {
 		}
 		if cfg.AnalyticsIPSalt == cfg.JWTSecret {
 			t.Fatalf("AnalyticsIPSalt não deve ser igual a JWTSecret")
+		}
+		if !cfg.CookieSecure || !cfg.TrustCloudflareHeaders {
+			t.Fatalf("esperava CookieSecure=true e TrustCloudflareHeaders=true")
 		}
 	})
 

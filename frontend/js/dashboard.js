@@ -1,6 +1,6 @@
 // dashboard.js — Painel do Aluno (Seleção de Banca/Matéria, Resumo de Desempenho, Histórico e Alterar Senha)
 
-import { apiRequest, getToken } from './api.js';
+import { apiRequest } from './api.js';
 import {
   attachPasswordToggle,
   createIcon,
@@ -408,6 +408,11 @@ function bootstrapDashboard() {
 
       window.location.href = `./simulado.html?id=${encodeURIComponent(simuladoId)}`;
     } catch (err) {
+      if (err?.status === 409 && err?.data?.simulado_id) {
+        showToast('Você já tem um simulado em andamento. Retomando prova...', 'info');
+        window.location.href = `./simulado.html?id=${encodeURIComponent(err.data.simulado_id)}`;
+        return;
+      }
       showFeedback(err.message || 'Erro ao iniciar simulado.');
       if (btnIniciar) btnIniciar.disabled = false;
       if (btnIniciarLabel) btnIniciarLabel.textContent = 'Iniciar Simulado';
@@ -501,11 +506,6 @@ function bootstrapDashboard() {
   });
 
   async function initDashboard() {
-    if (!getToken()) {
-      window.location.href = './login.html';
-      return;
-    }
-
     try {
       const me = await apiRequest('/auth/me', { method: 'GET' });
       const usuario = me?.usuario;

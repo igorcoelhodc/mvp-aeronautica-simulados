@@ -1,6 +1,6 @@
 // simulado.js — Execução de Simulado com Cronômetro Regressivo (30 min), Lightbox Fluido e Gabarito Comentado
 
-import { apiRequest, getToken } from './api.js';
+import { apiRequest } from './api.js';
 import {
   confirmAction,
   createIcon,
@@ -656,11 +656,6 @@ function bootstrapSimulado() {
   btnFinalizar?.addEventListener('click', () => finalizarSimulado(false));
 
   async function initSimulado() {
-    if (!getToken()) {
-      window.location.href = './login.html';
-      return;
-    }
-
     const params = new URLSearchParams(window.location.search);
     simuladoId = params.get('id')?.trim() || '';
     if (!simuladoId) {
