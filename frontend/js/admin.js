@@ -134,6 +134,15 @@ function bootstrapAdminPage() {
   const questoesCountBadge = document.getElementById('questoes-count-badge');
   const bancoFeedback = document.getElementById('banco-feedback');
   const listaQuestoesEl = document.getElementById('lista-questoes');
+  const questoesPaginationEl = document.getElementById('questoes-pagination');
+  const questoesPageInfoEl = document.getElementById('questoes-page-info');
+  const questoesPageSizeSelect = document.getElementById('questoes-page-size');
+  const questoesPrevBtn = document.getElementById('questoes-prev-btn');
+  const questoesNextBtn = document.getElementById('questoes-next-btn');
+
+  let questoesPage = 1;
+  let questoesPageSize = 20;
+  let questoesTotalPages = 0;
 
   // Gestão de Alunos
   const alunosFiltroForm = document.getElementById('alunos-filtro-form');
@@ -190,6 +199,7 @@ function bootstrapAdminPage() {
   const imageWidgets = new Map();
   let activeUploadsCount = 0;
   let activePanelKey = null;
+  let currentUserPerfil = '';
 
   let metricasPollTimer = null;
   let chartSerieDiaria = null;
@@ -230,6 +240,13 @@ function bootstrapAdminPage() {
   }
 
   function setActivePanel(panelKey, { allowToggleClose = false, scrollToPanel = false } = {}) {
+    if (
+      currentUserPerfil === 'INSTRUTOR' &&
+      ['categorias', 'alunos', 'metricas'].includes(panelKey)
+    ) {
+      panelKey = 'banco-questoes';
+    }
+
     if (allowToggleClose && activePanelKey === panelKey) {
       activePanelKey = null;
     } else {
@@ -259,7 +276,7 @@ function bootstrapAdminPage() {
 
     emptyHintEl?.classList.toggle('hidden', Boolean(activePanelKey));
 
-    if (activePanelKey === 'metricas') {
+    if (activePanelKey === 'metricas' && currentUserPerfil === 'ADMIN') {
       loadMetricas({ silent: false });
       startMetricasPolling();
       requestAnimationFrame(resizeMetricasCharts);
@@ -556,12 +573,30 @@ function bootstrapAdminPage() {
   }
 
   // Renderização de Questões
-  function renderQuestoes(questoes) {
-    if (cardCountQuestoes) cardCountQuestoes.textContent = String(questoes.length);
+  function renderQuestoes(questoes, pagination = null) {
+    const total = Number(pagination?.total ?? questoes.length);
+    const currentPage = Number(pagination?.page ?? questoesPage);
+    const totalPages = Number(pagination?.total_pages ?? (total > 0 ? 1 : 0));
+    questoesTotalPages = totalPages;
+
+    if (cardCountQuestoes) cardCountQuestoes.textContent = String(total);
     if (questoesCountBadge) {
-      questoesCountBadge.textContent = `${questoes.length} ${
-        questoes.length === 1 ? 'questão' : 'questões'
-      }`;
+      questoesCountBadge.textContent = `${total} ${total === 1 ? 'questão' : 'questões'}`;
+    }
+
+    if (questoesPaginationEl) {
+      if (total > 0) {
+        questoesPaginationEl.classList.remove('hidden');
+        if (questoesPageInfoEl) {
+          questoesPageInfoEl.textContent = `Página ${currentPage} de ${Math.max(1, totalPages)} • ${total} ${
+            total === 1 ? 'questão' : 'questões'
+          }`;
+        }
+        if (questoesPrevBtn) questoesPrevBtn.disabled = currentPage <= 1;
+        if (questoesNextBtn) questoesNextBtn.disabled = currentPage >= totalPages;
+      } else {
+        questoesPaginationEl.classList.add('hidden');
+      }
     }
 
     if (!listaQuestoesEl) return;
@@ -964,10 +999,17 @@ function bootstrapAdminPage() {
     if (filtroCategoria?.value) params.set('categoria_id', filtroCategoria.value);
     if (filtroAtiva?.value) params.set('ativa', filtroAtiva.value);
     if (filtroBusca?.value.trim()) params.set('busca', filtroBusca.value.trim());
+    params.set('page', String(questoesPage));
+    params.set('page_size', String(questoesPageSize));
 
     const qs = params.toString();
     const data = await apiRequest(`/admin/questoes${qs ? `?${qs}` : ''}`, { method: 'GET' });
-    renderQuestoes(data?.questoes || []);
+    const pagination = data?.pagination || null;
+    if (pagination && pagination.total_pages > 0 && questoesPage > pagination.total_pages) {
+      questoesPage = pagination.total_pages;
+      return loadQuestoes({ showSkeleton });
+    }
+    renderQuestoes(data?.questoes || [], pagination);
   }
 
   async function loadAlunos({ showSkeleton = false } = {}) {
@@ -1601,6 +1643,7 @@ function bootstrapAdminPage() {
 
   filtroForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    questoesPage = 1;
     showFeedback(bancoFeedback, '');
     try {
       await loadQuestoes({ showSkeleton: true });
@@ -1609,18 +1652,48 @@ function bootstrapAdminPage() {
     }
   });
 
-  filtroCategoria?.addEventListener('change', () =>
-    loadQuestoes({ showSkeleton: true }).catch(() => {})
-  );
-  filtroAtiva?.addEventListener('change', () =>
-    loadQuestoes({ showSkeleton: true }).catch(() => {})
-  );
+  filtroCategoria?.addEventListener('change', () => {
+    questoesPage = 1;
+    loadQuestoes({ showSkeleton: true }).catch(() => {});
+  });
+  filtroAtiva?.addEventListener('change', () => {
+    questoesPage = 1;
+    loadQuestoes({ showSkeleton: true }).catch(() => {});
+  });
 
   filtroLimparBtn?.addEventListener('click', () => {
     if (filtroCategoria) filtroCategoria.value = '';
     if (filtroAtiva) filtroAtiva.value = 'true';
     if (filtroBusca) filtroBusca.value = '';
+    questoesPage = 1;
     showFeedback(bancoFeedback, '');
+    loadQuestoes({ showSkeleton: true }).catch(() => {});
+  });
+
+  questoesPageSizeSelect?.addEventListener('change', () => {
+    questoesPageSize = Number(questoesPageSizeSelect.value) || 20;
+    questoesPage = 1;
+    loadQuestoes({ showSkeleton: true }).catch(() => {});
+  });
+
+  function scrollToBancoQuestoesTop() {
+    document.getElementById('painel-banco-questoes')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
+  }
+
+  questoesPrevBtn?.addEventListener('click', () => {
+    if (questoesPage <= 1) return;
+    questoesPage -= 1;
+    scrollToBancoQuestoesTop();
+    loadQuestoes({ showSkeleton: true }).catch(() => {});
+  });
+
+  questoesNextBtn?.addEventListener('click', () => {
+    if (questoesPage >= questoesTotalPages) return;
+    questoesPage += 1;
+    scrollToBancoQuestoesTop();
     loadQuestoes({ showSkeleton: true }).catch(() => {});
   });
 
@@ -1650,36 +1723,45 @@ function bootstrapAdminPage() {
   });
 
   async function initAdminPage() {
+    let usuario = null;
     try {
       const me = await apiRequest('/auth/me', { method: 'GET' });
-      const usuario = me?.usuario;
-      const isAdmin = usuario?.perfil === 'ADMIN';
-      const isInstrutor = usuario?.perfil === 'INSTRUTOR';
-      if (!usuario || (!isAdmin && !isInstrutor)) {
-        window.location.href = './login.html';
-        return;
-      }
+      usuario = me?.usuario || null;
+    } catch {
+      window.location.href = './login.html';
+      return;
+    }
 
-      if (isInstrutor) {
-        document.querySelectorAll('[data-admin-only="true"]').forEach((el) => {
-          el.classList.add('hidden');
-        });
-        ['categorias', 'alunos', 'metricas'].forEach((key) => {
-          const panel = document.querySelector(`[data-admin-panel="${key}"]`);
-          panel?.classList.add('hidden');
-        });
-      }
+    const isAdmin = usuario?.perfil === 'ADMIN';
+    const isInstrutor = usuario?.perfil === 'INSTRUTOR';
+    if (!usuario || (!isAdmin && !isInstrutor)) {
+      window.location.href = './login.html';
+      return;
+    }
 
-      initNavbar(usuario);
-      initImageWidgets();
-      renderListSkeletons(listaQuestoesEl, 3);
-      if (isAdmin) {
-        renderListSkeletons(listaAlunosEl, 3);
-      }
+    currentUserPerfil = usuario.perfil;
 
-      loadingEl?.classList.add('hidden');
-      contentEl?.classList.remove('hidden');
+    if (isInstrutor) {
+      document.querySelectorAll('[data-admin-only="true"]').forEach((el) => {
+        el.classList.add('hidden');
+      });
+      ['categorias', 'alunos', 'metricas'].forEach((key) => {
+        const panel = document.querySelector(`[data-admin-panel="${key}"]`);
+        panel?.classList.add('hidden');
+      });
+    }
 
+    initNavbar(usuario);
+    initImageWidgets();
+    renderListSkeletons(listaQuestoesEl, 3);
+    if (isAdmin) {
+      renderListSkeletons(listaAlunosEl, 3);
+    }
+
+    loadingEl?.classList.add('hidden');
+    contentEl?.classList.remove('hidden');
+
+    try {
       if (isAdmin) {
         await Promise.all([
           loadCategorias(),
@@ -1689,10 +1771,12 @@ function bootstrapAdminPage() {
         ]);
       } else {
         await Promise.all([loadCategorias(), loadQuestoes()]);
-        expandAdminCard('banco-questoes');
+        setActivePanel('banco-questoes');
       }
-    } catch {
-      window.location.href = './login.html';
+    } catch (err) {
+      const msg = err?.message || 'Erro ao carregar dados da curadoria.';
+      showFeedback(bancoFeedback, msg);
+      showToast(msg, 'error');
     }
   }
 

@@ -48,7 +48,14 @@ function bootstrapSimulado() {
   const resultadoSubtituloEl = document.getElementById('resultado-subtitulo');
   const resultadoPercentualEl = document.getElementById('resultado-percentual');
   const resultadoAcertosEl = document.getElementById('resultado-acertos');
+  const gabaritoSecaoEl = document.getElementById('gabarito-secao');
   const gabaritoDetalhesEl = document.getElementById('gabarito-detalhes');
+  const gabaritoFiltroStatus = document.getElementById('gabarito-filtro-status');
+  const gabaritoPageSizeSelect = document.getElementById('gabarito-page-size');
+  const gabaritoPaginationEl = document.getElementById('gabarito-pagination');
+  const gabaritoPageInfoEl = document.getElementById('gabarito-page-info');
+  const gabaritoPrevBtn = document.getElementById('gabarito-prev-btn');
+  const gabaritoNextBtn = document.getElementById('gabarito-next-btn');
 
   // Lightbox Modal
   const lightboxEl = document.getElementById('image-lightbox');
@@ -63,6 +70,10 @@ function bootstrapSimulado() {
   let currentIndex = 0;
   let remainingSeconds = 0;
   let timerInterval = null;
+  let revisaoCompleta = [];
+  let gabaritoPage = 1;
+  let gabaritoPageSize = 5;
+  let gabaritoStatusFilter = 'all';
   let isFinalizing = false;
   let isExamActive = false;
 
@@ -443,24 +454,81 @@ function bootstrapSimulado() {
       resultadoAcertosEl.textContent = `${acertos} de ${total} acertos`;
     }
 
+    revisaoCompleta = (revisao || []).map((item, idx) => ({
+      ...item,
+      originalNumber: idx + 1,
+    }));
+    gabaritoPage = 1;
+    gabaritoStatusFilter = 'all';
+    if (gabaritoFiltroStatus) gabaritoFiltroStatus.value = 'all';
+    renderGabaritoPage();
+  }
+
+  function renderGabaritoPage() {
     if (!gabaritoDetalhesEl) return;
     gabaritoDetalhesEl.replaceChildren();
 
-    revisao.forEach((item, idx) => {
+    const filtradas = revisaoCompleta.filter((item) => {
+      if (gabaritoStatusFilter === 'wrong') return !item.correta;
+      if (gabaritoStatusFilter === 'correct') return Boolean(item.correta);
+      return true;
+    });
+
+    const totalFiltradas = filtradas.length;
+    if (totalFiltradas === 0) {
+      gabaritoPaginationEl?.classList.add('hidden');
+      const emptyBox = document.createElement('div');
+      emptyBox.className =
+        'rounded-2xl bg-cloud/80 border border-dashed border-carbon/15 p-8 text-center space-y-2';
+
+      const emptyTitle = document.createElement('p');
+      emptyTitle.className = 'font-poppins font-semibold text-sm sm:text-base text-carbon';
+      emptyTitle.textContent = 'Nenhuma questão encontrada neste filtro';
+
+      const emptySub = document.createElement('p');
+      emptySub.className = 'text-xs sm:text-sm text-carbon/60';
+      emptySub.textContent = 'Selecione outro filtro acima para visualizar as questões do simulado.';
+
+      emptyBox.append(emptyTitle, emptySub);
+      gabaritoDetalhesEl.appendChild(emptyBox);
+      return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(totalFiltradas / gabaritoPageSize));
+    if (gabaritoPage > totalPages) gabaritoPage = totalPages;
+    if (gabaritoPage < 1) gabaritoPage = 1;
+
+    const startIdx = (gabaritoPage - 1) * gabaritoPageSize;
+    const endIdx = Math.min(startIdx + gabaritoPageSize, totalFiltradas);
+    const pageItems = filtradas.slice(startIdx, endIdx);
+
+    if (gabaritoPaginationEl) {
+      gabaritoPaginationEl.classList.remove('hidden');
+      if (gabaritoPageInfoEl) {
+        gabaritoPageInfoEl.textContent = `Página ${gabaritoPage} de ${totalPages} • Exibindo ${
+          startIdx + 1
+        }–${endIdx} de ${totalFiltradas}`;
+      }
+      if (gabaritoPrevBtn) gabaritoPrevBtn.disabled = gabaritoPage <= 1;
+      if (gabaritoNextBtn) gabaritoNextBtn.disabled = gabaritoPage >= totalPages;
+    }
+
+    pageItems.forEach((item) => {
+      const qNum = item.originalNumber;
       const emBranco = !item.alternativa_marcada;
       const card = document.createElement('article');
       card.className = item.correta
-        ? 'rounded-2xl p-5 sm:p-6 border border-emerald-200 bg-emerald-50/25 space-y-4'
+        ? 'rounded-2xl p-4 sm:p-6 border border-emerald-200 bg-emerald-50/25 space-y-4 min-w-0'
         : emBranco
-          ? 'rounded-2xl p-5 sm:p-6 border border-slate-200 bg-slate-50/50 space-y-4'
-          : 'rounded-2xl p-5 sm:p-6 border border-red-200 bg-red-50/20 space-y-4';
+          ? 'rounded-2xl p-4 sm:p-6 border border-slate-200 bg-slate-50/50 space-y-4 min-w-0'
+          : 'rounded-2xl p-4 sm:p-6 border border-red-200 bg-red-50/20 space-y-4 min-w-0';
 
       const top = document.createElement('div');
       top.className = 'flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-carbon/8';
 
       const numLabel = document.createElement('span');
       numLabel.className = 'font-poppins font-bold text-sm text-carbon';
-      numLabel.textContent = `Questão ${idx + 1}`;
+      numLabel.textContent = `Questão ${qNum}`;
 
       const badges = document.createElement('div');
       badges.className = 'flex flex-wrap items-center gap-2';
@@ -498,7 +566,7 @@ function bootstrapSimulado() {
 
       const enunImg = createSafeZoomableImage(
         item.enunciado_imagem_url,
-        `Imagem da questão ${idx + 1}`,
+        `Imagem da questão ${qNum}`,
         'max-h-72'
       );
       if (enunImg) enunWrap.appendChild(enunImg);
@@ -548,7 +616,7 @@ function bootstrapSimulado() {
 
         const altImg = createSafeZoomableImage(
           imgUrl,
-          `Imagem da alternativa ${letra} (Questão ${idx + 1})`,
+          `Imagem da alternativa ${letra} (Questão ${qNum})`,
           'max-h-40'
         );
         if (altImg) row.appendChild(altImg);
@@ -558,24 +626,25 @@ function bootstrapSimulado() {
 
       const comentarioBox = document.createElement('div');
       comentarioBox.className =
-        'p-4 rounded-xl bg-white/95 border-l-4 border-primary shadow-xs text-xs sm:text-sm text-carbon/90 leading-relaxed space-y-1.5';
+        'p-4 rounded-2xl bg-sky-50/90 border border-sky-200/90 text-xs sm:text-sm text-slate-800 leading-relaxed space-y-2 min-w-0 break-words';
 
       const comHeader = document.createElement('div');
-      comHeader.className = 'flex items-center gap-1.5 font-poppins font-semibold text-xs uppercase tracking-wide text-primary';
+      comHeader.className =
+        'inline-flex items-center gap-1.5 font-poppins font-bold text-xs uppercase tracking-wide text-sky-900';
       comHeader.append(
         createIcon('book-open', 'w-4 h-4'),
         document.createTextNode('Comentário Técnico')
       );
 
       const comBody = document.createElement('p');
-      comBody.className = 'text-carbon/85 leading-relaxed';
+      comBody.className = 'text-slate-800 leading-relaxed break-words';
       comBody.textContent = item.comentario;
 
       comentarioBox.append(comHeader, comBody);
 
       const comImg = createSafeZoomableImage(
         item.comentario_imagem_url,
-        `Imagem do comentário técnico (Questão ${idx + 1})`,
+        `Imagem do comentário técnico (Questão ${qNum})`,
         'max-h-72'
       );
       if (comImg) comentarioBox.appendChild(comImg);
@@ -651,6 +720,35 @@ function bootstrapSimulado() {
       currentIndex += 1;
       renderCurrentQuestion();
     }
+  });
+
+  function scrollToGabaritoTop() {
+    gabaritoSecaoEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  gabaritoFiltroStatus?.addEventListener('change', () => {
+    gabaritoStatusFilter = gabaritoFiltroStatus.value || 'all';
+    gabaritoPage = 1;
+    renderGabaritoPage();
+  });
+
+  gabaritoPageSizeSelect?.addEventListener('change', () => {
+    gabaritoPageSize = Number(gabaritoPageSizeSelect.value) || 5;
+    gabaritoPage = 1;
+    renderGabaritoPage();
+  });
+
+  gabaritoPrevBtn?.addEventListener('click', () => {
+    if (gabaritoPage <= 1) return;
+    gabaritoPage -= 1;
+    renderGabaritoPage();
+    scrollToGabaritoTop();
+  });
+
+  gabaritoNextBtn?.addEventListener('click', () => {
+    gabaritoPage += 1;
+    renderGabaritoPage();
+    scrollToGabaritoTop();
   });
 
   btnFinalizar?.addEventListener('click', () => finalizarSimulado(false));

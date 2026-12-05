@@ -180,9 +180,52 @@ func (h *Handler) CreateCategoria(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// ListQuestoes lista questões com filtros opcionais por categoria_id, ativa e busca no enunciado (somente ADMIN).
+type PaginationMeta struct {
+	Page       int `json:"page"`
+	PageSize   int `json:"page_size"`
+	Total      int `json:"total"`
+	TotalPages int `json:"total_pages"`
+}
+
+func parsePagination(pageRaw, pageSizeRaw string) (page, pageSize, offset int, errMsg string) {
+	page = 1
+	if raw := strings.TrimSpace(pageRaw); raw != "" {
+		parsed, err := strconv.Atoi(raw)
+		if err != nil || parsed < 1 {
+			return 0, 0, 0, "Parâmetro page deve ser um inteiro maior ou igual a 1."
+		}
+		page = parsed
+	}
+
+	pageSize = 20
+	if raw := strings.TrimSpace(pageSizeRaw); raw != "" {
+		parsed, err := strconv.Atoi(raw)
+		if err != nil || parsed < 1 || parsed > 100 {
+			return 0, 0, 0, "Parâmetro page_size deve ser um inteiro entre 1 e 100."
+		}
+		pageSize = parsed
+	}
+
+	offset = (page - 1) * pageSize
+	return page, pageSize, offset, ""
+}
+
+func calcTotalPages(total, pageSize int) int {
+	if total <= 0 || pageSize <= 0 {
+		return 0
+	}
+	return (total + pageSize - 1) / pageSize
+}
+
+// ListQuestoes lista questões paginadas com filtros opcionais por categoria_id, ativa, busca, page e page_size.
 func (h *Handler) ListQuestoes(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
+	page, pageSize, offset, errMsg := parsePagination(query.Get("page"), query.Get("page_size"))
+	if errMsg != "" {
+		writeJSONError(w, http.StatusBadRequest, errMsg)
+		return
+	}
+
 	categoriaID := strings.TrimSpace(query.Get("categoria_id"))
 	ativaRaw := strings.TrimSpace(query.Get("ativa"))
 	busca := strings.TrimSpace(query.Get("busca"))
@@ -217,6 +260,19 @@ func (h *Handler) ListQuestoes(w http.ResponseWriter, r *http.Request) {
 		conditions = append(conditions, fmt.Sprintf("q.enunciado ILIKE $%d", len(args)))
 	}
 
+	whereClause := ""
+	if len(conditions) > 0 {
+		whereClause = " WHERE " + strings.Join(conditions, " AND ")
+	}
+
+	var total int
+	countQuery := "SELECT COUNT(*)::int FROM questoes q" + whereClause
+	if err := h.pool.QueryRow(r.Context(), countQuery, args...).Scan(&total); err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao contar questões.")
+		return
+	}
+
+	args = append(args, pageSize, offset)
 	sqlQuery := `
 		SELECT q.id::text, q.categoria_id::text, c.licenca, c.materia,
 		       q.enunciado, q.enunciado_imagem_url,
@@ -229,12 +285,8 @@ func (h *Handler) ListQuestoes(w http.ResponseWriter, r *http.Request) {
 		       q.criado_em, q.atualizado_em
 		FROM questoes q
 		JOIN categorias c ON c.id = q.categoria_id
-		LEFT JOIN usuarios u ON u.id = q.updated_by`
-
-	if len(conditions) > 0 {
-		sqlQuery += " WHERE " + strings.Join(conditions, " AND ")
-	}
-	sqlQuery += " ORDER BY q.criado_em DESC"
+		LEFT JOIN usuarios u ON u.id = q.updated_by` + whereClause +
+		fmt.Sprintf(" ORDER BY q.criado_em DESC, q.id DESC LIMIT $%d OFFSET $%d", len(args)-1, len(args))
 
 	rows, err := h.pool.Query(r.Context(), sqlQuery, args...)
 	if err != nil {
@@ -284,6 +336,12 @@ func (h *Handler) ListQuestoes(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, map[string]any{
 		"questoes": questoes,
+		"pagination": PaginationMeta{
+			Page:       page,
+			PageSize:   pageSize,
+			Total:      total,
+			TotalPages: calcTotalPages(total, pageSize),
+		},
 	})
 }
 
