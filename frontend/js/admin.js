@@ -138,11 +138,19 @@ function bootstrapAdminPage() {
   // Gestão de Alunos
   const alunosFiltroForm = document.getElementById('alunos-filtro-form');
   const alunosBuscaInput = document.getElementById('alunos-busca');
+  const alunosFiltroPerfil = document.getElementById('alunos-filtro-perfil');
   const alunosFiltroAtivo = document.getElementById('alunos-filtro-ativo');
   const alunosLimparBtn = document.getElementById('alunos-limpar-btn');
   const alunosCountBadge = document.getElementById('alunos-count-badge');
   const alunosFeedback = document.getElementById('alunos-feedback');
   const listaAlunosEl = document.getElementById('lista-alunos');
+
+  const novoInstrutorForm = document.getElementById('novo-instrutor-form');
+  const instrutorNomeInput = document.getElementById('instrutor-nome');
+  const instrutorEmailInput = document.getElementById('instrutor-email');
+  const instrutorSenhaInput = document.getElementById('instrutor-senha');
+  const btnCriarInstrutor = document.getElementById('btn-criar-instrutor');
+  const instrutorFeedback = document.getElementById('instrutor-feedback');
 
   // Métricas (Chart.js + Polling 10s)
   const metricasDiasSelect = document.getElementById('metricas-dias');
@@ -707,7 +715,12 @@ function bootstrapAdminPage() {
       const comThumb = createAdminThumb(q.comentario_imagem_url, 'Imagem do comentário', 'max-h-36');
       if (comThumb) comentarioBox.appendChild(comThumb);
 
-      card.append(header, enunciadoWrap, altsGrid, comentarioBox);
+      const auditFooter = document.createElement('p');
+      auditFooter.className = 'text-xs text-carbon/55 flex flex-wrap items-center gap-1.5 pt-1';
+      const autorNome = q.updated_by_name ? q.updated_by_name : 'Importação CLI';
+      auditFooter.textContent = `Última modificação: ${formatDate(q.updated_at || q.atualizado_em)} • ${autorNome}`;
+
+      card.append(header, enunciadoWrap, altsGrid, comentarioBox, auditFooter);
       listaQuestoesEl.appendChild(card);
     });
   }
@@ -716,7 +729,7 @@ function bootstrapAdminPage() {
   function renderAlunos(alunos) {
     if (cardCountAlunos) cardCountAlunos.textContent = String(alunos.length);
     if (alunosCountBadge) {
-      alunosCountBadge.textContent = `${alunos.length} ${alunos.length === 1 ? 'aluno' : 'alunos'}`;
+      alunosCountBadge.textContent = `${alunos.length} ${alunos.length === 1 ? 'usuário' : 'usuários'}`;
     }
 
     if (!listaAlunosEl) return;
@@ -784,12 +797,17 @@ function bootstrapAdminPage() {
         );
       }
 
+      const roleBadge = document.createElement('span');
+      const isInstrutor = aluno.perfil === 'INSTRUTOR';
+      roleBadge.className = isInstrutor ? 'badge badge-accent' : 'badge badge-primary';
+      roleBadge.textContent = isInstrutor ? 'Instrutor' : 'Aluno';
+
       const simsBadge = document.createElement('span');
-      simsBadge.className = 'badge badge-primary';
+      simsBadge.className = 'badge badge-neutral';
       const totalSims = Number(aluno.total_simulados ?? 0);
       simsBadge.textContent = `${totalSims} ${totalSims === 1 ? 'simulado' : 'simulados'}`;
 
-      nameLine.append(nameEl, statusBadge, simsBadge);
+      nameLine.append(nameEl, roleBadge, statusBadge, simsBadge);
 
       const emailEl = document.createElement('p');
       emailEl.className = 'text-sm text-carbon/75 break-all';
@@ -828,7 +846,13 @@ function bootstrapAdminPage() {
       resetBtn.append(createIcon('key', 'w-4 h-4'), document.createTextNode('Resetar Senha'));
       resetBtn.addEventListener('click', () => openResetSenhaModal(aluno));
 
-      actions.append(toggleBtn, resetBtn);
+      const roleBtn = document.createElement('button');
+      roleBtn.type = 'button';
+      roleBtn.className = 'btn btn-secondary btn-sm !py-2 !px-3.5';
+      roleBtn.textContent = aluno.perfil === 'INSTRUTOR' ? 'Tornar Aluno' : 'Tornar Instrutor';
+      roleBtn.addEventListener('click', () => handleTogglePerfilUsuario(aluno, roleBtn));
+
+      actions.append(roleBtn, toggleBtn, resetBtn);
       row.append(left, actions);
       listaAlunosEl.appendChild(row);
     });
@@ -950,14 +974,72 @@ function bootstrapAdminPage() {
     if (showSkeleton) renderListSkeletons(listaAlunosEl, 3);
     const params = new URLSearchParams();
     const busca = alunosBuscaInput?.value.trim() || '';
+    const perfilFilter = alunosFiltroPerfil?.value || '';
     const ativoFilter = alunosFiltroAtivo?.value || '';
     if (busca) params.set('q', busca);
+    if (perfilFilter) params.set('perfil', perfilFilter);
     if (ativoFilter) params.set('ativo', ativoFilter);
 
     const qs = params.toString();
     const data = await apiRequest(`/admin/alunos${qs ? `?${qs}` : ''}`, { method: 'GET' });
     renderAlunos(data?.alunos || []);
   }
+
+  async function handleTogglePerfilUsuario(usuario, buttonEl) {
+    const nextPerfil = usuario.perfil === 'INSTRUTOR' ? 'ALUNO' : 'INSTRUTOR';
+    const confirmed = await confirmAction({
+      title: `Alterar perfil para ${nextPerfil}?`,
+      message: `${usuario.nome} passará a ter permissões de ${nextPerfil} e precisará entrar novamente.`,
+      confirmText: 'Confirmar Alteração',
+      cancelText: 'Cancelar',
+      variant: 'primary',
+    });
+    if (!confirmed) return;
+
+    showFeedback(alunosFeedback, '');
+    if (buttonEl) buttonEl.disabled = true;
+
+    try {
+      await apiRequest(`/admin/usuarios/${encodeURIComponent(usuario.id)}/perfil`, {
+        method: 'PATCH',
+        body: JSON.stringify({ perfil: nextPerfil }),
+      });
+      showToast(`Perfil de ${usuario.nome} alterado para ${nextPerfil}.`, 'success');
+      await loadAlunos();
+    } catch (err) {
+      showFeedback(alunosFeedback, err.message || 'Erro ao alterar perfil do usuário.');
+    } finally {
+      if (buttonEl) buttonEl.disabled = false;
+    }
+  }
+
+  novoInstrutorForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    showFeedback(instrutorFeedback, '');
+
+    const nome = instrutorNomeInput?.value.trim() || '';
+    const email = instrutorEmailInput?.value.trim() || '';
+    const senha = instrutorSenhaInput?.value || '';
+
+    if (btnCriarInstrutor) btnCriarInstrutor.disabled = true;
+    try {
+      await apiRequest('/admin/instrutores', {
+        method: 'POST',
+        body: JSON.stringify({ nome, email, senha }),
+      });
+      novoInstrutorForm.reset();
+      showToast('Instrutor cadastrado com sucesso!', 'success');
+      await loadAlunos();
+    } catch (err) {
+      showFeedback(instrutorFeedback, err.message || 'Erro ao cadastrar instrutor.');
+    } finally {
+      if (btnCriarInstrutor) btnCriarInstrutor.disabled = false;
+    }
+  });
+
+  alunosFiltroPerfil?.addEventListener('change', () => {
+    loadAlunos({ showSkeleton: true }).catch(() => {});
+  });
 
   async function handleToggleStatusAluno(aluno, buttonEl) {
     const novoStatus = !aluno.ativo;
@@ -1561,6 +1643,7 @@ function bootstrapAdminPage() {
 
   alunosLimparBtn?.addEventListener('click', () => {
     if (alunosBuscaInput) alunosBuscaInput.value = '';
+    if (alunosFiltroPerfil) alunosFiltroPerfil.value = '';
     if (alunosFiltroAtivo) alunosFiltroAtivo.value = '';
     showFeedback(alunosFeedback, '');
     loadAlunos({ showSkeleton: true }).catch(() => {});
@@ -1570,25 +1653,44 @@ function bootstrapAdminPage() {
     try {
       const me = await apiRequest('/auth/me', { method: 'GET' });
       const usuario = me?.usuario;
-      if (!usuario || usuario.perfil !== 'ADMIN') {
+      const isAdmin = usuario?.perfil === 'ADMIN';
+      const isInstrutor = usuario?.perfil === 'INSTRUTOR';
+      if (!usuario || (!isAdmin && !isInstrutor)) {
         window.location.href = './login.html';
         return;
+      }
+
+      if (isInstrutor) {
+        document.querySelectorAll('[data-admin-only="true"]').forEach((el) => {
+          el.classList.add('hidden');
+        });
+        ['categorias', 'alunos', 'metricas'].forEach((key) => {
+          const panel = document.querySelector(`[data-admin-panel="${key}"]`);
+          panel?.classList.add('hidden');
+        });
       }
 
       initNavbar(usuario);
       initImageWidgets();
       renderListSkeletons(listaQuestoesEl, 3);
-      renderListSkeletons(listaAlunosEl, 3);
+      if (isAdmin) {
+        renderListSkeletons(listaAlunosEl, 3);
+      }
 
       loadingEl?.classList.add('hidden');
       contentEl?.classList.remove('hidden');
 
-      await Promise.all([
-        loadCategorias(),
-        loadQuestoes(),
-        loadAlunos(),
-        loadMetricas({ silent: true }),
-      ]);
+      if (isAdmin) {
+        await Promise.all([
+          loadCategorias(),
+          loadQuestoes(),
+          loadAlunos(),
+          loadMetricas({ silent: true }),
+        ]);
+      } else {
+        await Promise.all([loadCategorias(), loadQuestoes()]);
+        expandAdminCard('banco-questoes');
+      }
     } catch {
       window.location.href = './login.html';
     }

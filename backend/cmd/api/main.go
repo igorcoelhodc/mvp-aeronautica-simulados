@@ -16,6 +16,7 @@ import (
 	"aeronautica-simulados/backend/internal/config"
 	"aeronautica-simulados/backend/internal/db"
 	httpapi "aeronautica-simulados/backend/internal/http"
+	"aeronautica-simulados/backend/internal/importer"
 )
 
 func runHealthcheck() int {
@@ -38,6 +39,10 @@ func runHealthcheck() int {
 }
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "import-questions" {
+		os.Exit(importer.RunCLI(context.Background(), os.Args[2:], os.Stdout, os.Stderr))
+	}
+
 	healthcheck := flag.Bool("healthcheck", false, "executa verificação de saúde da API local")
 	flag.Parse()
 

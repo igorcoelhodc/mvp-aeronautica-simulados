@@ -98,15 +98,15 @@ function bootstrapAuth() {
     if (sessionNome) sessionNome.textContent = usuario.nome;
     if (sessionEmail) sessionEmail.textContent = usuario.email;
     if (sessionPerfil) {
-      const isAdmin = usuario.perfil === 'ADMIN';
+      const isCurador = usuario.perfil === 'ADMIN' || usuario.perfil === 'INSTRUTOR';
       sessionPerfil.textContent = usuario.perfil;
-      sessionPerfil.className = isAdmin ? 'badge badge-accent' : 'badge badge-primary';
+      sessionPerfil.className = isCurador ? 'badge badge-accent' : 'badge badge-primary';
     }
 
     if (adminPanelLink) {
-      const isAdmin = usuario.perfil === 'ADMIN';
-      adminPanelLink.classList.toggle('hidden', !isAdmin);
-      adminPanelLink.classList.toggle('inline-flex', isAdmin);
+      const isCurador = usuario.perfil === 'ADMIN' || usuario.perfil === 'INSTRUTOR';
+      adminPanelLink.classList.toggle('hidden', !isCurador);
+      adminPanelLink.classList.toggle('inline-flex', isCurador);
     }
 
     authCard.classList.add('hidden');
@@ -211,7 +211,7 @@ function bootstrapAuth() {
         const meData = await apiRequest('/auth/me', { method: 'GET' });
         const usuario = meData?.usuario || data.usuario;
 
-        if (usuario?.perfil === 'ADMIN') {
+        if (usuario?.perfil === 'ADMIN' || usuario?.perfil === 'INSTRUTOR') {
           showSession(usuario);
           initNavbar(usuario);
           showToast(`Bem-vindo, ${usuario.nome.split(' ')[0]}!`, 'success');

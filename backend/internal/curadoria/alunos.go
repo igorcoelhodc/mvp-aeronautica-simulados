@@ -14,6 +14,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 type AlunoResponse struct {
@@ -35,14 +36,36 @@ type updateStatusAlunoRequest struct {
 	Ativo *bool `json:"ativo"`
 }
 
-// ListAlunos lista usuários com perfil ALUNO com busca opcional (q) em nome/e-mail e filtro opcional por ativo (somente ADMIN).
+type createInstrutorRequest struct {
+	Nome  string `json:"nome"`
+	Email string `json:"email"`
+	Senha string `json:"senha"`
+}
+
+type updatePerfilRequest struct {
+	Perfil string `json:"perfil"`
+}
+
+// ListAlunos lista usuários com perfil ALUNO e INSTRUTOR (filtro opcional ?perfil=ALUNO|INSTRUTOR), busca (q) e ativo (somente ADMIN).
 func (h *Handler) ListAlunos(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 	busca := strings.TrimSpace(query.Get("q"))
 	ativoRaw := strings.TrimSpace(query.Get("ativo"))
+	perfilRaw := strings.ToUpper(strings.TrimSpace(query.Get("perfil")))
 
-	args := []any{"ALUNO"}
-	conditions := []string{"u.perfil = $1"}
+	var args []any
+	var conditions []string
+
+	switch perfilRaw {
+	case "":
+		conditions = append(conditions, "u.perfil IN ('ALUNO', 'INSTRUTOR')")
+	case "ALUNO", "INSTRUTOR":
+		args = append(args, perfilRaw)
+		conditions = append(conditions, fmt.Sprintf("u.perfil = $%d", len(args)))
+	default:
+		writeJSONError(w, http.StatusBadRequest, "Parâmetro perfil deve ser ALUNO ou INSTRUTOR.")
+		return
+	}
 
 	if ativoRaw != "" {
 		ativoVal, err := strconv.ParseBool(ativoRaw)
@@ -140,7 +163,7 @@ func (h *Handler) UpdateStatusAluno(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if perfil != "ALUNO" {
+	if perfil == "ADMIN" {
 		writeJSONError(w, http.StatusForbidden, "Não é permitido alterar o status de um administrador por esta rota.")
 		return
 	}
@@ -152,11 +175,10 @@ func (h *Handler) UpdateStatusAluno(w http.ResponseWriter, r *http.Request) {
 			r.Context(),
 			`UPDATE usuarios
 			 SET ativo = $1
-			 WHERE id = $2::uuid AND perfil = $3
+			 WHERE id = $2::uuid AND perfil <> 'ADMIN'
 			 RETURNING id::text, ativo`,
 			true,
 			id,
-			"ALUNO",
 		).Scan(&updatedID, &updatedAtivo)
 	} else {
 		err = h.pool.QueryRow(
@@ -164,11 +186,10 @@ func (h *Handler) UpdateStatusAluno(w http.ResponseWriter, r *http.Request) {
 			`UPDATE usuarios
 			 SET ativo = $1,
 			     token_version = token_version + 1
-			 WHERE id = $2::uuid AND perfil = $3
+			 WHERE id = $2::uuid AND perfil <> 'ADMIN'
 			 RETURNING id::text, ativo`,
 			false,
 			id,
-			"ALUNO",
 		).Scan(&updatedID, &updatedAtivo)
 	}
 	if err != nil {
@@ -224,7 +245,7 @@ func (h *Handler) ResetSenhaAluno(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if perfil != "ALUNO" {
+	if perfil == "ADMIN" {
 		writeJSONError(w, http.StatusForbidden, "Não é permitido redefinir a senha de um administrador por esta rota.")
 		return
 	}
@@ -244,21 +265,171 @@ func (h *Handler) ResetSenhaAluno(w http.ResponseWriter, r *http.Request) {
 		`UPDATE usuarios
 		 SET senha_hash = $1,
 		     token_version = token_version + 1
-		 WHERE id = $2::uuid AND perfil = $3`,
+		 WHERE id = $2::uuid AND perfil <> 'ADMIN'`,
 		novoHash,
 		id,
-		"ALUNO",
 	)
 	if err != nil {
-		writeJSONError(w, http.StatusInternalServerError, "Erro ao atualizar senha do aluno.")
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao atualizar senha do usuário.")
 		return
 	}
 	if tag.RowsAffected() == 0 {
-		writeJSONError(w, http.StatusNotFound, "Aluno não encontrado.")
+		writeJSONError(w, http.StatusNotFound, "Usuário não encontrado.")
 		return
 	}
 
 	writeJSON(w, http.StatusOK, map[string]string{
-		"message": "Senha do aluno atualizada com sucesso.",
+		"message": "Senha do usuário atualizada com sucesso.",
+	})
+}
+
+func validateCreateInstrutorRequest(req createInstrutorRequest) (nome, email, errMsg string) {
+	nome = strings.TrimSpace(req.Nome)
+	email = strings.ToLower(strings.TrimSpace(req.Email))
+
+	if utf8.RuneCountInString(nome) < 3 {
+		return "", "", "O nome do instrutor deve ter pelo menos 3 caracteres."
+	}
+	if email == "" || !strings.Contains(email, "@") || len(email) > 160 {
+		return "", "", "Informe um e-mail válido."
+	}
+	if utf8.RuneCountInString(req.Senha) < 8 {
+		return "", "", "A senha deve ter pelo menos 8 caracteres."
+	}
+	return nome, email, ""
+}
+
+// CreateInstrutor cria um usuário com perfil INSTRUTOR já ativo (somente ADMIN).
+func (h *Handler) CreateInstrutor(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+
+	var req createInstrutorRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "Corpo JSON inválido.")
+		return
+	}
+
+	nome, email, errMsg := validateCreateInstrutorRequest(req)
+	if errMsg != "" {
+		writeJSONError(w, http.StatusBadRequest, errMsg)
+		return
+	}
+
+	senhaHash, err := auth.HashPasswordCtx(r.Context(), req.Senha)
+	if err != nil {
+		if errors.Is(err, auth.ErrArgonBusy) {
+			writeJSONError(w, http.StatusServiceUnavailable, "Servidor temporariamente sobrecarregado. Tente novamente em alguns segundos.")
+			return
+		}
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao processar credenciais.")
+		return
+	}
+
+	var u AlunoResponse
+	err = h.pool.QueryRow(
+		r.Context(),
+		`INSERT INTO usuarios (nome, email, senha_hash, perfil, ativo, termos_aceitos_em, termos_versao)
+		 VALUES ($1, $2, $3, 'INSTRUTOR', TRUE, NOW(), 'admin-provisioned')
+		 RETURNING id::text, nome, email, perfil, ativo, criado_em`,
+		nome,
+		email,
+		senhaHash,
+	).Scan(&u.ID, &u.Nome, &u.Email, &u.Perfil, &u.Ativo, &u.CriadoEm)
+	if err != nil {
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			writeJSONError(w, http.StatusConflict, "Já existe um usuário cadastrado com este e-mail.")
+			return
+		}
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao criar instrutor.")
+		return
+	}
+
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"usuario": u,
+	})
+}
+
+func validatePerfilChange(actorID, targetID, currentPerfil, nextPerfil string) (status int, errMsg string) {
+	if actorID == targetID {
+		return http.StatusForbidden, "Não é permitido alterar o perfil da própria sessão."
+	}
+	if currentPerfil == "ADMIN" {
+		return http.StatusForbidden, "Não é permitido alterar o perfil de uma conta ADMIN."
+	}
+	if nextPerfil != "ALUNO" && nextPerfil != "INSTRUTOR" {
+		return http.StatusBadRequest, "Perfil deve ser ALUNO ou INSTRUTOR."
+	}
+	return 0, ""
+}
+
+// UpdatePerfilUsuario alterna o perfil de um usuário entre ALUNO e INSTRUTOR (somente ADMIN; bloqueia ADMIN e a própria sessão).
+func (h *Handler) UpdatePerfilUsuario(w http.ResponseWriter, r *http.Request) {
+	claims, ok := auth.ClaimsFromContext(r.Context())
+	if !ok {
+		writeJSONError(w, http.StatusUnauthorized, "Usuário não autenticado.")
+		return
+	}
+
+	id := strings.TrimSpace(chi.URLParam(r, "id"))
+	if !isValidUUID(id) {
+		writeJSONError(w, http.StatusBadRequest, "ID do usuário inválido.")
+		return
+	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+
+	var req updatePerfilRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "Corpo JSON inválido.")
+		return
+	}
+
+	nextPerfil := strings.ToUpper(strings.TrimSpace(req.Perfil))
+	if nextPerfil != "ALUNO" && nextPerfil != "INSTRUTOR" {
+		writeJSONError(w, http.StatusBadRequest, "Perfil deve ser ALUNO ou INSTRUTOR.")
+		return
+	}
+
+	if claims.Subject == id {
+		writeJSONError(w, http.StatusForbidden, "Não é permitido alterar o perfil da própria sessão.")
+		return
+	}
+
+	var currentPerfil string
+	err := h.pool.QueryRow(r.Context(), `SELECT perfil FROM usuarios WHERE id = $1::uuid`, id).Scan(&currentPerfil)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			writeJSONError(w, http.StatusNotFound, "Usuário não encontrado.")
+			return
+		}
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao consultar usuário.")
+		return
+	}
+
+	if status, errMsg := validatePerfilChange(claims.Subject, id, currentPerfil, nextPerfil); errMsg != "" {
+		writeJSONError(w, status, errMsg)
+		return
+	}
+
+	var updatedID, updatedPerfil string
+	err = h.pool.QueryRow(
+		r.Context(),
+		`UPDATE usuarios
+		 SET perfil = $1,
+		     token_version = token_version + 1
+		 WHERE id = $2::uuid AND perfil <> 'ADMIN'
+		 RETURNING id::text, perfil`,
+		nextPerfil,
+		id,
+	).Scan(&updatedID, &updatedPerfil)
+	if err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao atualizar perfil do usuário.")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{
+		"id":     updatedID,
+		"perfil": updatedPerfil,
 	})
 }

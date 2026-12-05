@@ -94,7 +94,7 @@
         <!-- Menu por Cards de Ação Expansíveis (Acordeão em mobile < md, Grade 5 colunas em lg+) -->
         <section aria-label="Menu do painel administrativo" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
             <!-- Card 1: Categorias -->
-            <div class="flex flex-col">
+            <div data-admin-only="true" class="flex flex-col">
                 <button type="button" data-admin-card="categorias" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
                         <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
@@ -172,7 +172,7 @@
             </div>
 
             <!-- Card 4: Alunos -->
-            <div class="flex flex-col">
+            <div data-admin-only="true" class="flex flex-col">
                 <button type="button" data-admin-card="alunos" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
                         <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
@@ -199,7 +199,7 @@
             </div>
 
             <!-- Card 5: Métricas -->
-            <div class="flex flex-col">
+            <div data-admin-only="true" class="flex flex-col">
                 <button type="button" data-admin-card="metricas" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
                         <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
@@ -614,9 +614,9 @@
                 <span id="alunos-count-badge" class="badge badge-success">0 alunos</span>
             </div>
 
-            <!-- Busca e Filtro de Alunos -->
+            <!-- Busca e Filtro de Alunos/Instrutores -->
             <form id="alunos-filtro-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-cloud/80 border border-carbon/8 items-end">
-                <div class="md:col-span-6">
+                <div class="md:col-span-4">
                     <label for="alunos-busca" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Buscar por nome ou e-mail</label>
                     <div class="relative">
                         <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-carbon/40">
@@ -625,13 +625,21 @@
                                 <path d="m21 21-4.3-4.3"></path>
                             </svg>
                         </span>
-                        <input id="alunos-busca" name="q" type="text" placeholder="Buscar aluno por nome ou e-mail..." class="input-field !pl-10 !py-2.5">
+                        <input id="alunos-busca" name="q" type="text" placeholder="Buscar por nome ou e-mail..." class="input-field !pl-10 !py-2.5">
                     </div>
+                </div>
+                <div class="md:col-span-2">
+                    <label for="alunos-filtro-perfil" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Perfil</label>
+                    <select id="alunos-filtro-perfil" name="perfil" class="input-field !py-2.5">
+                        <option value="">Todos</option>
+                        <option value="ALUNO">Alunos</option>
+                        <option value="INSTRUTOR">Instrutores</option>
+                    </select>
                 </div>
                 <div class="md:col-span-3">
                     <label for="alunos-filtro-ativo" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Status de acesso</label>
                     <select id="alunos-filtro-ativo" name="ativo" class="input-field !py-2.5">
-                        <option value="">Todos os alunos</option>
+                        <option value="">Todos os status</option>
                         <option value="true">Somente habilitados</option>
                         <option value="false">Somente desabilitados</option>
                     </select>
@@ -653,6 +661,30 @@
                         </svg>
                     </button>
                 </div>
+            </form>
+
+            <!-- Novo Instrutor (somente ADMIN) -->
+            <form id="novo-instrutor-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-primary/5 border border-primary/15 items-end">
+                <div class="md:col-span-12">
+                    <h3 class="font-poppins font-semibold text-sm text-carbon">Cadastrar Novo Instrutor</h3>
+                    <p class="text-xs text-carbon/60">Instrutores têm acesso restrito à curadoria de questões (sem métricas ou gestão de usuários).</p>
+                </div>
+                <div class="md:col-span-4">
+                    <label for="instrutor-nome" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Nome completo</label>
+                    <input id="instrutor-nome" type="text" required minlength="3" placeholder="Ex.: Cmte. Ana Paula" class="input-field !py-2.5">
+                </div>
+                <div class="md:col-span-4">
+                    <label for="instrutor-email" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">E-mail</label>
+                    <input id="instrutor-email" type="email" required placeholder="instrutor@aeronauticasimulados.com.br" class="input-field !py-2.5">
+                </div>
+                <div class="md:col-span-2">
+                    <label for="instrutor-senha" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Senha inicial</label>
+                    <input id="instrutor-senha" type="password" required minlength="8" placeholder="Mín. 8 chars" class="input-field !py-2.5">
+                </div>
+                <div class="md:col-span-2">
+                    <button id="btn-criar-instrutor" type="submit" class="btn btn-accent w-full !py-2.5">Criar Instrutor</button>
+                </div>
+                <div id="instrutor-feedback" role="alert" class="hidden md:col-span-12"></div>
             </form>
 
             <div id="alunos-feedback" role="alert" class="hidden"></div>

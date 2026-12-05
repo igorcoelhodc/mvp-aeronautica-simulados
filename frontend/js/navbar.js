@@ -126,13 +126,15 @@ function createNavLink(href, labelText, iconName, isActive, isMobile = false, on
   return link;
 }
 
-function createUserChip(usuario, isAdmin) {
+function createUserChip(usuario, isCurador) {
+  const isAdmin = usuario?.perfil === 'ADMIN';
+  const isInstrutor = usuario?.perfil === 'INSTRUTOR';
   const chip = document.createElement('div');
   chip.className =
     'inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-white/80 border border-carbon/10 shadow-xs max-w-[240px] min-w-0';
 
   const avatar = document.createElement('span');
-  avatar.className = isAdmin
+  avatar.className = isCurador
     ? 'w-7 h-7 rounded-full bg-accent/15 text-accent font-poppins font-bold text-xs flex items-center justify-center shrink-0'
     : 'w-7 h-7 rounded-full bg-primary/12 text-primary font-poppins font-bold text-xs flex items-center justify-center shrink-0';
   avatar.textContent = extractInitials(usuario.nome);
@@ -144,10 +146,10 @@ function createUserChip(usuario, isAdmin) {
   nameSpan.title = usuario.nome;
 
   const roleBadge = document.createElement('span');
-  roleBadge.className = isAdmin
+  roleBadge.className = isCurador
     ? 'px-2 py-0.5 rounded-full bg-accent/12 text-accent font-poppins font-bold text-[10px] tracking-wide uppercase shrink-0'
     : 'px-2 py-0.5 rounded-full bg-primary/10 text-primary font-poppins font-semibold text-[10px] tracking-wide uppercase shrink-0';
-  roleBadge.textContent = isAdmin ? 'Admin' : 'Aluno';
+  roleBadge.textContent = isAdmin ? 'Admin' : isInstrutor ? 'Instrutor' : 'Aluno';
 
   chip.append(avatar, nameSpan, roleBadge);
   return chip;
@@ -156,6 +158,8 @@ function createUserChip(usuario, isAdmin) {
 function buildNavbarDOM(mountEl, activePage, usuario) {
   const isAuthenticated = Boolean(usuario);
   const isAdmin = usuario?.perfil === 'ADMIN';
+  const isInstrutor = usuario?.perfil === 'INSTRUTOR';
+  const isCurador = isAdmin || isInstrutor;
   const isLanding = activePage === 'index';
 
   const nav = document.createElement('nav');
@@ -198,9 +202,9 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     );
   }
 
-  if (isAdmin) {
+  if (isCurador) {
     desktopLinks.appendChild(
-      createNavLink('./admin.html', 'Painel Admin', 'shield', activePage === 'admin', false)
+      createNavLink('./admin.html', isAdmin ? 'Painel Admin' : 'Curadoria', 'shield', activePage === 'admin', false)
     );
   }
 
@@ -216,7 +220,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   };
 
   if (isAuthenticated) {
-    const userChip = createUserChip(usuario, isAdmin);
+    const userChip = createUserChip(usuario, isCurador);
 
     const logoutBtn = document.createElement('button');
     logoutBtn.type = 'button';
@@ -294,9 +298,9 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     );
   }
 
-  if (isAdmin) {
+  if (isCurador) {
     mobileMenuInner.appendChild(
-      createNavLink('./admin.html', 'Painel Admin', 'shield', activePage === 'admin', true, closeMobileMenu)
+      createNavLink('./admin.html', isAdmin ? 'Painel Admin' : 'Curadoria', 'shield', activePage === 'admin', true, closeMobileMenu)
     );
   }
 
@@ -309,7 +313,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     userMeta.className = 'flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden';
 
     const avatar = document.createElement('span');
-    avatar.className = isAdmin
+    avatar.className = isCurador
       ? 'w-8 h-8 rounded-full bg-accent/15 text-accent font-poppins font-bold text-xs flex items-center justify-center shrink-0'
       : 'w-8 h-8 rounded-full bg-primary/12 text-primary font-poppins font-bold text-xs flex items-center justify-center shrink-0';
     avatar.textContent = extractInitials(usuario.nome);
@@ -323,7 +327,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     const uRole = document.createElement('p');
     uRole.className = 'text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/55 truncate';
-    uRole.textContent = isAdmin ? 'Perfil Administrador' : 'Perfil Aluno';
+    uRole.textContent = isAdmin ? 'Perfil Administrador' : isInstrutor ? 'Perfil Instrutor' : 'Perfil Aluno';
 
     textCol.append(uName, uRole);
     userMeta.append(avatar, textCol);

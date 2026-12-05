@@ -124,18 +124,28 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 
 		r.Route("/admin", func(r chi.Router) {
 			r.Use(auth.RequireAuth(tokens, pool, cfg.CookieSecure))
-			r.Use(auth.RequireAdmin)
 
-			r.Post("/uploads", curadoriaHandler.UploadImagem)
-			r.Post("/categorias", curadoriaHandler.CreateCategoria)
-			r.Get("/questoes", curadoriaHandler.ListQuestoes)
-			r.Post("/questoes", curadoriaHandler.CreateQuestao)
-			r.Put("/questoes/{id}", curadoriaHandler.UpdateQuestao)
-			r.Delete("/questoes/{id}", curadoriaHandler.DeleteQuestao)
-			r.Get("/alunos", curadoriaHandler.ListAlunos)
-			r.Patch("/alunos/{id}/status", curadoriaHandler.UpdateStatusAluno)
-			r.Post("/alunos/{id}/reset-senha", curadoriaHandler.ResetSenhaAluno)
-			r.Get("/analytics/resumo", analyticsHandler.GetResumo)
+			// Curadoria de questões (ADMIN e INSTRUTOR)
+			r.Group(func(r chi.Router) {
+				r.Use(auth.RequireCurador)
+				r.Post("/uploads", curadoriaHandler.UploadImagem)
+				r.Get("/questoes", curadoriaHandler.ListQuestoes)
+				r.Post("/questoes", curadoriaHandler.CreateQuestao)
+				r.Put("/questoes/{id}", curadoriaHandler.UpdateQuestao)
+				r.Delete("/questoes/{id}", curadoriaHandler.DeleteQuestao)
+			})
+
+			// Administração completa (somente ADMIN)
+			r.Group(func(r chi.Router) {
+				r.Use(auth.RequireAdmin)
+				r.Post("/categorias", curadoriaHandler.CreateCategoria)
+				r.Get("/alunos", curadoriaHandler.ListAlunos)
+				r.Patch("/alunos/{id}/status", curadoriaHandler.UpdateStatusAluno)
+				r.Post("/alunos/{id}/reset-senha", curadoriaHandler.ResetSenhaAluno)
+				r.Post("/instrutores", curadoriaHandler.CreateInstrutor)
+				r.Patch("/usuarios/{id}/perfil", curadoriaHandler.UpdatePerfilUsuario)
+				r.Get("/analytics/resumo", analyticsHandler.GetResumo)
+			})
 		})
 	})
 

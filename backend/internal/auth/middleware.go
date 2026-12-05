@@ -93,6 +93,22 @@ func RequireAdmin(next http.Handler) http.Handler {
 	})
 }
 
+// RequireCurador permite acesso a ADMIN e INSTRUTOR (exclusivo para curadoria de questões).
+func RequireCurador(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		claims, ok := ClaimsFromContext(r.Context())
+		if !ok {
+			writeJSONError(w, http.StatusUnauthorized, "Usuário não autenticado.")
+			return
+		}
+		if claims.Perfil != "ADMIN" && claims.Perfil != "INSTRUTOR" {
+			writeJSONError(w, http.StatusForbidden, "Acesso restrito a administradores e instrutores.")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 func writeJSONError(w http.ResponseWriter, status int, message string) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)

@@ -11,6 +11,8 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"aeronautica-simulados/backend/internal/auth"
+
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
@@ -66,9 +68,13 @@ type QuestaoResponse struct {
 	Gabarito              string    `json:"gabarito"`
 	Comentario            string    `json:"comentario"`
 	ComentarioImagemURL   *string   `json:"comentario_imagem_url"`
-	Ativa                 bool      `json:"ativa"`
-	CriadoEm              time.Time `json:"criado_em"`
-	AtualizadoEm          time.Time `json:"atualizado_em"`
+	Ativa                 bool       `json:"ativa"`
+	CreatedBy             *string    `json:"created_by"`
+	UpdatedBy             *string    `json:"updated_by"`
+	UpdatedByName         *string    `json:"updated_by_name"`
+	UpdatedAt             *time.Time `json:"updated_at"`
+	CriadoEm              time.Time  `json:"criado_em"`
+	AtualizadoEm          time.Time  `json:"atualizado_em"`
 }
 
 type questaoRequest struct {
@@ -219,9 +225,11 @@ func (h *Handler) ListQuestoes(w http.ResponseWriter, r *http.Request) {
 		       q.alternativa_c, q.alternativa_c_imagem_url,
 		       q.alternativa_d, q.alternativa_d_imagem_url,
 		       q.gabarito, q.comentario, q.comentario_imagem_url,
-		       q.ativa, q.criado_em, q.atualizado_em
+		       q.ativa, q.created_by::text, q.updated_by::text, u.nome, q.updated_at,
+		       q.criado_em, q.atualizado_em
 		FROM questoes q
-		JOIN categorias c ON c.id = q.categoria_id`
+		JOIN categorias c ON c.id = q.categoria_id
+		LEFT JOIN usuarios u ON u.id = q.updated_by`
 
 	if len(conditions) > 0 {
 		sqlQuery += " WHERE " + strings.Join(conditions, " AND ")
@@ -257,6 +265,10 @@ func (h *Handler) ListQuestoes(w http.ResponseWriter, r *http.Request) {
 			&q.Comentario,
 			&q.ComentarioImagemURL,
 			&q.Ativa,
+			&q.CreatedBy,
+			&q.UpdatedBy,
+			&q.UpdatedByName,
+			&q.UpdatedAt,
 			&q.CriadoEm,
 			&q.AtualizadoEm,
 		); err != nil {
@@ -291,6 +303,11 @@ func (h *Handler) CreateQuestao(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var actorID *string
+	if claims, ok := auth.ClaimsFromContext(r.Context()); ok && isValidUUID(claims.Subject) {
+		actorID = &claims.Subject
+	}
+
 	var q QuestaoResponse
 	err := h.pool.QueryRow(
 		r.Context(),
@@ -301,15 +318,17 @@ func (h *Handler) CreateQuestao(w http.ResponseWriter, r *http.Request) {
 				alternativa_b, alternativa_b_imagem_url,
 				alternativa_c, alternativa_c_imagem_url,
 				alternativa_d, alternativa_d_imagem_url,
-				gabarito, comentario, comentario_imagem_url, ativa
+				gabarito, comentario, comentario_imagem_url, ativa,
+				created_by, updated_by, updated_at
 			)
-			VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+			VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16::uuid, $16::uuid, NOW())
 			RETURNING id, categoria_id, enunciado, enunciado_imagem_url,
 			          alternativa_a, alternativa_a_imagem_url,
 			          alternativa_b, alternativa_b_imagem_url,
 			          alternativa_c, alternativa_c_imagem_url,
 			          alternativa_d, alternativa_d_imagem_url,
-			          gabarito, comentario, comentario_imagem_url, ativa, criado_em, atualizado_em
+			          gabarito, comentario, comentario_imagem_url, ativa,
+			          created_by, updated_by, updated_at, criado_em, atualizado_em
 		)
 		SELECT i.id::text, i.categoria_id::text, c.licenca, c.materia,
 		       i.enunciado, i.enunciado_imagem_url,
@@ -318,9 +337,11 @@ func (h *Handler) CreateQuestao(w http.ResponseWriter, r *http.Request) {
 		       i.alternativa_c, i.alternativa_c_imagem_url,
 		       i.alternativa_d, i.alternativa_d_imagem_url,
 		       i.gabarito, i.comentario, i.comentario_imagem_url,
-		       i.ativa, i.criado_em, i.atualizado_em
+		       i.ativa, i.created_by::text, i.updated_by::text, u.nome, i.updated_at,
+		       i.criado_em, i.atualizado_em
 		FROM inserted i
-		JOIN categorias c ON c.id = i.categoria_id`,
+		JOIN categorias c ON c.id = i.categoria_id
+		LEFT JOIN usuarios u ON u.id = i.updated_by`,
 		sanitized.CategoriaID,
 		sanitized.Enunciado,
 		sanitized.EnunciadoImagemURL,
@@ -336,6 +357,7 @@ func (h *Handler) CreateQuestao(w http.ResponseWriter, r *http.Request) {
 		sanitized.Comentario,
 		sanitized.ComentarioImagemURL,
 		true,
+		actorID,
 	).Scan(
 		&q.ID,
 		&q.CategoriaID,
@@ -355,6 +377,10 @@ func (h *Handler) CreateQuestao(w http.ResponseWriter, r *http.Request) {
 		&q.Comentario,
 		&q.ComentarioImagemURL,
 		&q.Ativa,
+		&q.CreatedBy,
+		&q.UpdatedBy,
+		&q.UpdatedByName,
+		&q.UpdatedAt,
 		&q.CriadoEm,
 		&q.AtualizadoEm,
 	)
@@ -395,6 +421,11 @@ func (h *Handler) UpdateQuestao(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var actorID *string
+	if claims, ok := auth.ClaimsFromContext(r.Context()); ok && isValidUUID(claims.Subject) {
+		actorID = &claims.Subject
+	}
+
 	var q QuestaoResponse
 	err := h.pool.QueryRow(
 		r.Context(),
@@ -415,6 +446,8 @@ func (h *Handler) UpdateQuestao(w http.ResponseWriter, r *http.Request) {
 			    comentario = $13,
 			    comentario_imagem_url = $14,
 			    ativa = COALESCE($15::boolean, ativa),
+			    updated_by = $17::uuid,
+			    updated_at = NOW(),
 			    atualizado_em = NOW()
 			WHERE id = $16::uuid
 			RETURNING id, categoria_id, enunciado, enunciado_imagem_url,
@@ -422,18 +455,21 @@ func (h *Handler) UpdateQuestao(w http.ResponseWriter, r *http.Request) {
 			          alternativa_b, alternativa_b_imagem_url,
 			          alternativa_c, alternativa_c_imagem_url,
 			          alternativa_d, alternativa_d_imagem_url,
-			          gabarito, comentario, comentario_imagem_url, ativa, criado_em, atualizado_em
+			          gabarito, comentario, comentario_imagem_url, ativa,
+			          created_by, updated_by, updated_at, criado_em, atualizado_em
 		)
-		SELECT u.id::text, u.categoria_id::text, c.licenca, c.materia,
-		       u.enunciado, u.enunciado_imagem_url,
-		       u.alternativa_a, u.alternativa_a_imagem_url,
-		       u.alternativa_b, u.alternativa_b_imagem_url,
-		       u.alternativa_c, u.alternativa_c_imagem_url,
-		       u.alternativa_d, u.alternativa_d_imagem_url,
-		       u.gabarito, u.comentario, u.comentario_imagem_url,
-		       u.ativa, u.criado_em, u.atualizado_em
-		FROM updated u
-		JOIN categorias c ON c.id = u.categoria_id`,
+		SELECT up.id::text, up.categoria_id::text, c.licenca, c.materia,
+		       up.enunciado, up.enunciado_imagem_url,
+		       up.alternativa_a, up.alternativa_a_imagem_url,
+		       up.alternativa_b, up.alternativa_b_imagem_url,
+		       up.alternativa_c, up.alternativa_c_imagem_url,
+		       up.alternativa_d, up.alternativa_d_imagem_url,
+		       up.gabarito, up.comentario, up.comentario_imagem_url,
+		       up.ativa, up.created_by::text, up.updated_by::text, usr.nome, up.updated_at,
+		       up.criado_em, up.atualizado_em
+		FROM updated up
+		JOIN categorias c ON c.id = up.categoria_id
+		LEFT JOIN usuarios usr ON usr.id = up.updated_by`,
 		sanitized.CategoriaID,
 		sanitized.Enunciado,
 		sanitized.EnunciadoImagemURL,
@@ -450,6 +486,7 @@ func (h *Handler) UpdateQuestao(w http.ResponseWriter, r *http.Request) {
 		sanitized.ComentarioImagemURL,
 		sanitized.Ativa,
 		id,
+		actorID,
 	).Scan(
 		&q.ID,
 		&q.CategoriaID,
@@ -469,6 +506,10 @@ func (h *Handler) UpdateQuestao(w http.ResponseWriter, r *http.Request) {
 		&q.Comentario,
 		&q.ComentarioImagemURL,
 		&q.Ativa,
+		&q.CreatedBy,
+		&q.UpdatedBy,
+		&q.UpdatedByName,
+		&q.UpdatedAt,
 		&q.CriadoEm,
 		&q.AtualizadoEm,
 	)
@@ -499,17 +540,23 @@ func (h *Handler) DeleteQuestao(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	var actorID *string
+	if claims, ok := auth.ClaimsFromContext(r.Context()); ok && isValidUUID(claims.Subject) {
+		actorID = &claims.Subject
+	}
+
 	var deletedID string
 	var ativa bool
 	var atualizadoEm time.Time
 	err := h.pool.QueryRow(
 		r.Context(),
 		`UPDATE questoes
-		 SET ativa = $1, atualizado_em = NOW()
+		 SET ativa = $1, updated_by = $3::uuid, updated_at = NOW(), atualizado_em = NOW()
 		 WHERE id = $2::uuid
 		 RETURNING id::text, ativa, atualizado_em`,
 		false,
 		id,
+		actorID,
 	).Scan(&deletedID, &ativa, &atualizadoEm)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
