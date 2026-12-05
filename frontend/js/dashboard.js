@@ -41,11 +41,19 @@ function bootstrapDashboard() {
   const feedbackEl = document.getElementById('dashboard-feedback');
 
   const secaoDesempenho = document.getElementById('secao-desempenho');
+  const filtroPeriodo = document.getElementById('filtro-periodo');
+  const filtroLicenca = document.getElementById('filtro-licenca');
+  const filtroMateria = document.getElementById('filtro-materia');
+  const desempenhoChartWrap = document.getElementById('desempenho-chart-wrap');
+  const desempenhoCanvas = document.getElementById('desempenho-chart');
+  const desempenhoEmpty = document.getElementById('desempenho-empty');
   const resumoCategoriasGrid = document.getElementById('resumo-categorias-grid');
   const historicoCountEl = document.getElementById('historico-count');
   const historicoContainer = document.getElementById('historico-container');
 
   let todasCategorias = [];
+  let todosSimulados = [];
+  let desempenhoChart = null;
 
   // Toggle idempotente de senha nos campos do modal
   attachPasswordToggle(altSenhaAtualInput);
@@ -168,15 +176,12 @@ function bootstrapDashboard() {
   }
 
   function renderResumoCategorias(resumoPorCategoria) {
-    if (!secaoDesempenho || !resumoCategoriasGrid) return;
+    if (!resumoCategoriasGrid) return;
     resumoCategoriasGrid.replaceChildren();
 
     if (!resumoPorCategoria || !resumoPorCategoria.length) {
-      secaoDesempenho.classList.add('hidden');
       return;
     }
-
-    secaoDesempenho.classList.remove('hidden');
 
     resumoPorCategoria.forEach((item) => {
       const media = Number(item.media_percentual || 0);
@@ -184,7 +189,7 @@ function bootstrapDashboard() {
       const faixaMedia = media >= 50 && media < 70;
 
       const card = document.createElement('div');
-      card.className = 'surface-card p-5 bg-white/90 space-y-3.5';
+      card.className = 'surface-card p-4 sm:p-5 bg-white/90 space-y-3.5 min-w-0';
 
       const top = document.createElement('div');
       top.className = 'flex items-start justify-between gap-3';
@@ -281,16 +286,16 @@ function bootstrapDashboard() {
 
       const card = document.createElement('article');
       card.className =
-        'surface-card surface-card-interactive p-5 bg-cloud/55 flex flex-col md:flex-row md:items-center justify-between gap-4';
+        'surface-card surface-card-interactive p-4 sm:p-5 bg-cloud/55 flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0';
 
       const left = document.createElement('div');
       left.className = 'space-y-2 min-w-0';
 
       const badges = document.createElement('div');
-      badges.className = 'flex flex-wrap items-center gap-2';
+      badges.className = 'flex flex-wrap items-center gap-2 min-w-0';
 
       const catBadge = document.createElement('span');
-      catBadge.className = 'badge badge-primary';
+      catBadge.className = 'badge badge-primary max-w-full whitespace-normal break-words';
       catBadge.textContent = `${sim.categoria_licenca} • ${sim.categoria_materia}`;
       badges.appendChild(catBadge);
 
@@ -505,6 +510,265 @@ function bootstrapDashboard() {
     }
   });
 
+  function formatShortDate(iso) {
+    if (!iso) return '—';
+    const dt = new Date(iso);
+    if (Number.isNaN(dt.getTime())) return '—';
+    return dt.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  }
+
+  function getSimuladoTimestamp(sim) {
+    const raw = sim.finalizado_em || sim.iniciado_em;
+    const ms = new Date(raw).getTime();
+    return Number.isNaN(ms) ? 0 : ms;
+  }
+
+  function buildResumoFromSimulados(finalizados) {
+    const map = new Map();
+    finalizados.forEach((sim) => {
+      const key = `${sim.categoria_licenca}::${sim.categoria_materia}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          licenca: sim.categoria_licenca,
+          materia: sim.categoria_materia,
+          total_simulados: 0,
+          aprovacoes: 0,
+          soma_notas: 0,
+        });
+      }
+      const entry = map.get(key);
+      entry.total_simulados += 1;
+      if (sim.aprovado) entry.aprovacoes += 1;
+      entry.soma_notas += Number(sim.nota_percentual ?? 0);
+    });
+
+    return Array.from(map.values())
+      .map((entry) => ({
+        licenca: entry.licenca,
+        materia: entry.materia,
+        total_simulados: entry.total_simulados,
+        aprovacoes: entry.aprovacoes,
+        media_percentual:
+          entry.total_simulados > 0 ? entry.soma_notas / entry.total_simulados : 0,
+      }))
+      .sort((a, b) =>
+        `${a.licenca} ${a.materia}`.localeCompare(`${b.licenca} ${b.materia}`, 'pt-BR')
+      );
+  }
+
+  function renderDesempenhoChart(finalizadosAsc) {
+    if (desempenhoChart) {
+      desempenhoChart.destroy();
+      desempenhoChart = null;
+    }
+
+    if (!finalizadosAsc.length) {
+      desempenhoChartWrap?.classList.add('hidden');
+      desempenhoEmpty?.classList.remove('hidden');
+      return;
+    }
+
+    desempenhoEmpty?.classList.add('hidden');
+    desempenhoChartWrap?.classList.remove('hidden');
+
+    if (!desempenhoCanvas || typeof window.Chart !== 'function') return;
+
+    const labels = finalizadosAsc.map((sim) =>
+      formatShortDate(sim.finalizado_em || sim.iniciado_em)
+    );
+    const notas = finalizadosAsc.map((sim) => Number(sim.nota_percentual ?? 0));
+    const metaSeries = finalizadosAsc.map(() => 70);
+
+    desempenhoChart = new window.Chart(desempenhoCanvas, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Nota (%)',
+            data: notas,
+            borderColor: '#1E88E5',
+            backgroundColor: 'rgba(30, 136, 229, 0.14)',
+            borderWidth: 2.5,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            pointBackgroundColor: '#1E88E5',
+            pointBorderColor: '#FFFFFF',
+            pointBorderWidth: 2,
+            fill: true,
+            tension: 0.25,
+          },
+          {
+            label: 'Meta ANAC (70%)',
+            data: metaSeries,
+            borderColor: 'rgba(5, 150, 105, 0.6)',
+            borderWidth: 1.5,
+            borderDash: [6, 4],
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            fill: false,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: 'index',
+          intersect: false,
+        },
+        plugins: {
+          legend: {
+            position: 'top',
+            align: 'end',
+            labels: {
+              boxWidth: 12,
+              usePointStyle: true,
+              font: { family: 'Inter, sans-serif', size: 11 },
+            },
+          },
+          tooltip: {
+            callbacks: {
+              label(ctx) {
+                if (ctx.datasetIndex === 1) return 'Meta ANAC: 70%';
+                return `Aproveitamento: ${formatPercent(ctx.parsed.y)}`;
+              },
+              afterLabel(ctx) {
+                if (ctx.datasetIndex !== 0) return '';
+                const sim = finalizadosAsc[ctx.dataIndex];
+                if (!sim) return '';
+                return `${sim.categoria_licenca} • ${sim.categoria_materia} (${
+                  sim.acertos ?? 0
+                }/${sim.total_questoes} acertos)`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: {
+              maxTicksLimit: 6,
+              autoSkip: true,
+              maxRotation: 0,
+              font: { family: 'Inter, sans-serif', size: 11 },
+            },
+          },
+          y: {
+            min: 0,
+            max: 100,
+            ticks: {
+              stepSize: 20,
+              callback(value) {
+                return `${value}%`;
+              },
+              font: { family: 'Inter, sans-serif', size: 11 },
+            },
+            grid: {
+              color: 'rgba(44, 62, 80, 0.08)',
+            },
+          },
+        },
+      },
+    });
+  }
+
+  function populateFiltroMaterias(selectedLicenca) {
+    if (!filtroMateria) return;
+    const prevMateria = filtroMateria.value || 'all';
+    const finalizados = todosSimulados.filter((s) => s.status === 'FINALIZADO');
+    const materias = [
+      ...new Set(
+        finalizados
+          .filter((s) => selectedLicenca === 'all' || s.categoria_licenca === selectedLicenca)
+          .map((s) => s.categoria_materia)
+          .filter(Boolean)
+      ),
+    ].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+    filtroMateria.replaceChildren();
+    const optAll = document.createElement('option');
+    optAll.value = 'all';
+    optAll.textContent = 'Todas as matérias';
+    filtroMateria.appendChild(optAll);
+
+    materias.forEach((mat) => {
+      const opt = document.createElement('option');
+      opt.value = mat;
+      opt.textContent = mat;
+      filtroMateria.appendChild(opt);
+    });
+
+    filtroMateria.value = materias.includes(prevMateria) ? prevMateria : 'all';
+  }
+
+  function populateFiltrosDesempenho() {
+    const finalizados = todosSimulados.filter((s) => s.status === 'FINALIZADO');
+    if (!finalizados.length) {
+      secaoDesempenho?.classList.add('hidden');
+      return false;
+    }
+
+    secaoDesempenho?.classList.remove('hidden');
+
+    if (filtroLicenca) {
+      const licencas = [
+        ...new Set(finalizados.map((s) => s.categoria_licenca).filter(Boolean)),
+      ].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+
+      filtroLicenca.replaceChildren();
+      const optAll = document.createElement('option');
+      optAll.value = 'all';
+      optAll.textContent = 'Todas as licenças';
+      filtroLicenca.appendChild(optAll);
+
+      licencas.forEach((lic) => {
+        const opt = document.createElement('option');
+        opt.value = lic;
+        opt.textContent = lic;
+        filtroLicenca.appendChild(opt);
+      });
+      filtroLicenca.value = 'all';
+    }
+
+    populateFiltroMaterias('all');
+    return true;
+  }
+
+  function applyDesempenhoFilters() {
+    const periodo = filtroPeriodo?.value || 'all';
+    const licenca = filtroLicenca?.value || 'all';
+    const materia = filtroMateria?.value || 'all';
+
+    const nowMs = Date.now();
+    const cutoffMs =
+      periodo === '7d'
+        ? nowMs - 7 * 24 * 60 * 60 * 1000
+        : periodo === '30d'
+          ? nowMs - 30 * 24 * 60 * 60 * 1000
+          : 0;
+
+    const filtradosAsc = todosSimulados
+      .filter((s) => s.status === 'FINALIZADO')
+      .filter((s) => {
+        if (cutoffMs > 0 && getSimuladoTimestamp(s) < cutoffMs) return false;
+        if (licenca !== 'all' && s.categoria_licenca !== licenca) return false;
+        if (materia !== 'all' && s.categoria_materia !== materia) return false;
+        return true;
+      })
+      .sort((a, b) => getSimuladoTimestamp(a) - getSimuladoTimestamp(b));
+
+    renderDesempenhoChart(filtradosAsc);
+    renderResumoCategorias(buildResumoFromSimulados(filtradosAsc));
+  }
+
+  filtroPeriodo?.addEventListener('change', applyDesempenhoFilters);
+  filtroLicenca?.addEventListener('change', () => {
+    populateFiltroMaterias(filtroLicenca.value);
+    applyDesempenhoFilters();
+  });
+  filtroMateria?.addEventListener('change', applyDesempenhoFilters);
+
   async function initDashboard() {
     try {
       const me = await apiRequest('/auth/me', { method: 'GET' });
@@ -532,13 +796,17 @@ function bootstrapDashboard() {
 
       renderCategorias(catsRes?.categorias || []);
 
+      todosSimulados = simsRes?.simulados || [];
+
       const resumoGeral = simsRes?.resumo_geral || {};
       if (statSimuladosEl) statSimuladosEl.textContent = String(resumoGeral.total_simulados ?? 0);
       if (statMediaEl) statMediaEl.textContent = formatPercent(resumoGeral.media_geral ?? 0);
       if (statAprovacoesEl) statAprovacoesEl.textContent = String(resumoGeral.aprovacoes ?? 0);
 
-      renderResumoCategorias(simsRes?.resumo_por_categoria || []);
-      renderHistorico(simsRes?.simulados || []);
+      if (populateFiltrosDesempenho()) {
+        applyDesempenhoFilters();
+      }
+      renderHistorico(todosSimulados);
 
       loadingEl?.classList.add('hidden');
       contentEl?.classList.remove('hidden');
