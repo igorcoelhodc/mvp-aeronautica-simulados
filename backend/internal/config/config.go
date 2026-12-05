@@ -16,6 +16,8 @@ type Config struct {
 	CookieSecure           bool
 	TrustCloudflareHeaders bool
 	UploadsDir             string
+	MigrationsDir          string
+	MigrationsIncludeSeed  bool
 	AnalyticsIPSalt        string
 	AdminBootstrapName     string
 	AdminBootstrapEmail    string
@@ -57,6 +59,20 @@ func Load() (*Config, error) {
 		uploadsDir = "/data/uploads"
 	}
 
+	migrationsDir := strings.TrimSpace(os.Getenv("MIGRATIONS_DIR"))
+	if migrationsDir == "" {
+		migrationsDir = "/app/migrations"
+	}
+
+	migrationsIncludeSeed := false
+	if raw := strings.TrimSpace(os.Getenv("MIGRATIONS_INCLUDE_SEED")); raw != "" {
+		parsed, err := strconv.ParseBool(raw)
+		if err != nil {
+			return nil, errors.New("MIGRATIONS_INCLUDE_SEED deve ser true ou false")
+		}
+		migrationsIncludeSeed = parsed
+	}
+
 	analyticsSalt := strings.TrimSpace(os.Getenv("ANALYTICS_IP_SALT"))
 	if len(analyticsSalt) < 32 {
 		return nil, errors.New("variável de ambiente ANALYTICS_IP_SALT é obrigatória e deve ter pelo menos 32 caracteres")
@@ -91,6 +107,8 @@ func Load() (*Config, error) {
 		CookieSecure:           cookieSecure,
 		TrustCloudflareHeaders: trustCF,
 		UploadsDir:             uploadsDir,
+		MigrationsDir:          migrationsDir,
+		MigrationsIncludeSeed:  migrationsIncludeSeed,
 		AnalyticsIPSalt:        analyticsSalt,
 		AdminBootstrapName:     adminName,
 		AdminBootstrapEmail:    strings.ToLower(strings.TrimSpace(os.Getenv("ADMIN_BOOTSTRAP_EMAIL"))),

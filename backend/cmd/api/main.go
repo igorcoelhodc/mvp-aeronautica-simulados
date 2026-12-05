@@ -3,9 +3,12 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
 	"log"
 	"net/http"
+	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -15,7 +18,33 @@ import (
 	httpapi "aeronautica-simulados/backend/internal/http"
 )
 
+func runHealthcheck() int {
+	port := strings.TrimSpace(os.Getenv("API_PORT"))
+	if port == "" {
+		port = "8080"
+	}
+
+	client := &http.Client{Timeout: 3 * time.Second}
+	resp, err := client.Get("http://127.0.0.1:" + port + "/api/health")
+	if err != nil {
+		return 1
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return 1
+	}
+	return 0
+}
+
 func main() {
+	healthcheck := flag.Bool("healthcheck", false, "executa verificação de saúde da API local")
+	flag.Parse()
+
+	if *healthcheck {
+		os.Exit(runHealthcheck())
+	}
+
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatalf("erro de configuração: %v", err)
@@ -29,6 +58,10 @@ func main() {
 		log.Fatalf("erro ao inicializar banco de dados: %v", err)
 	}
 	defer pool.Close()
+
+	if err := db.RunMigrations(ctx, pool, cfg.MigrationsDir, cfg.MigrationsIncludeSeed); err != nil {
+		log.Fatalf("erro ao executar migrações: %v", err)
+	}
 
 	if err := auth.BootstrapAdmin(ctx, pool, cfg.AdminBootstrapName, cfg.AdminBootstrapEmail, cfg.AdminBootstrapPassword); err != nil {
 		log.Fatalf("erro no bootstrap de administrador: %v", err)

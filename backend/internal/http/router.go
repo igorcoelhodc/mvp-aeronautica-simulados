@@ -36,6 +36,30 @@ func maxBodyBytesMiddleware(next http.Handler) http.Handler {
 	})
 }
 
+// healthHandler verifica a conectividade com o banco sem expor detalhes internos de erro.
+func healthHandler(pingFn func(context.Context) error) http.HandlerFunc {
+	return func(w http.ResponseWriter, req *http.Request) {
+		pingCtx, cancel := context.WithTimeout(req.Context(), 3*time.Second)
+		defer cancel()
+
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		if err := pingFn(pingCtx); err != nil {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			_ = json.NewEncoder(w).Encode(map[string]string{
+				"status": "degraded",
+				"db":     "unreachable",
+			})
+			return
+		}
+
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(map[string]string{
+			"status": "ok",
+			"db":     "ok",
+		})
+	}
+}
+
 func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManager, cfg *config.Config) http.Handler {
 	r := chi.NewRouter()
 
@@ -71,26 +95,7 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 	analyticsHandler := analytics.NewHandler(pool, tokens, cfg.AnalyticsIPSalt, cfg.TrustCloudflareHeaders)
 
 	r.Route("/api", func(r chi.Router) {
-		r.Get("/health", func(w http.ResponseWriter, req *http.Request) {
-			pingCtx, cancel := context.WithTimeout(req.Context(), 3*time.Second)
-			defer cancel()
-
-			w.Header().Set("Content-Type", "application/json; charset=utf-8")
-			if err := pool.Ping(pingCtx); err != nil {
-				w.WriteHeader(http.StatusServiceUnavailable)
-				_ = json.NewEncoder(w).Encode(map[string]string{
-					"status":   "error",
-					"database": "unreachable",
-				})
-				return
-			}
-
-			w.WriteHeader(http.StatusOK)
-			_ = json.NewEncoder(w).Encode(map[string]string{
-				"status":   "ok",
-				"database": "connected",
-			})
-		})
+		r.Get("/health", healthHandler(pool.Ping))
 
 		r.With(ratelimit.Middleware(telemetryLimiter, ipKeyFn)).Post("/telemetry/events", analyticsHandler.RecordEvent)
 

@@ -13,6 +13,9 @@ Thumbs.db
 *.log
 tmp/
 
+# Backups locais (nunca commitar dumps com dados pessoais)
+backups/
+
 # Binários e artefatos de build (Go)
 backend/bin/
 *.exe

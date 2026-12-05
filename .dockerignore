@@ -1,0 +1,13 @@
+.git
+.github
+backups
+.env
+.env.*
+!.env.example
+docs
+scripts
+*.log
+tmp
+backend/bin
+*.exe
+*.out
