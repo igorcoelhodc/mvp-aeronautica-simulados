@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend Go (vet e testes)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go 1.27
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27"
+          cache-dependency-path: backend/go.sum
+
+      - name: Go Vet
+        run: go vet ./...
+
+      - name: Go Test (race)
+        run: go test -mod=readonly -race ./...
+
+  docker-and-scripts:
+    name: Docker, Compose e Scripts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validar sintaxe dos scripts shell
+        run: bash -n scripts/*.sh
+
+      - name: Validar docker-compose.yml e docker-compose.prod.yml
+        run: |
+          docker compose -f docker-compose.yml --env-file .env.example config --quiet
+          docker compose -f docker-compose.prod.yml --env-file .env.example config --quiet
+
+      - name: Build imagem backend
+        run: docker build -f backend/Dockerfile .
+
+      - name: Build imagem caddy
+        run: docker build -f Dockerfile.caddy .
