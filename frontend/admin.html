@@ -138,8 +138,8 @@
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Nova Questão</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Cadastrar ou editar questão comentada com imagens.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Nova questão</h2>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Cadastre ou edite questões comentadas com imagens.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="nova-questao" class="md:hidden"></div>
@@ -164,8 +164,8 @@
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Banco de Questões</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Filtrar, revisar, editar, ativar e desativar itens.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Banco de questões</h2>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Filtre, revise, edite ou altere o status das questões.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="banco-questoes" class="md:hidden"></div>
@@ -191,8 +191,8 @@
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Alunos</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Habilitar novos cadastros, bloquear ou resetar senhas.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Usuários</h2>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Libere cadastros, gerencie instrutores e redefina senhas.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="alunos" class="md:hidden"></div>
@@ -236,8 +236,8 @@
                     <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path>
                 </svg>
             </div>
-            <p class="font-poppins font-semibold text-sm text-carbon">Selecione um módulo acima para começar</p>
-            <p class="text-xs text-carbon/60">Clique em qualquer um dos 5 cards para abrir suas ferramentas de gestão.</p>
+            <p class="font-poppins font-semibold text-sm text-carbon">Escolha uma opção acima para começar</p>
+            <p class="text-xs text-carbon/60">Clique em um dos cards para abrir as ferramentas.</p>
         </div>
 
         <!-- Container Desktop para o painel expandido (em mobile o painel é movido para o slot logo abaixo do card) -->
@@ -536,8 +536,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Banco de Questões</h2>
-                        <p class="text-xs sm:text-sm text-carbon/65">Filtre, edite, reative ou desative questões (soft delete preserva histórico de provas).</p>
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Banco de questões</h2>
+                        <p class="text-xs sm:text-sm text-carbon/65">Filtre, edite, reative ou desative questões (o histórico de provas é preservado).</p>
                     </div>
                 </div>
                 <span id="questoes-count-badge" class="badge badge-primary">0 questões</span>
@@ -556,13 +556,13 @@
                     <label for="filtro-ativa" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Status</label>
                     <select id="filtro-ativa" name="ativa" class="input-field !py-2.5">
                         <option value="">Todas</option>
-                        <option value="true" selected>Somente ativas</option>
-                        <option value="false">Somente inativas</option>
+                        <option value="true" selected>Ativas</option>
+                        <option value="false">Inativas</option>
                     </select>
                 </div>
 
                 <div class="md:col-span-4">
-                    <label for="filtro-busca" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Buscar no enunciado</label>
+                    <label for="filtro-busca" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Buscar por palavra-chave</label>
                     <div class="relative">
                         <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-carbon/40">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -624,8 +624,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Gestão de Alunos</h2>
-                        <p class="text-xs sm:text-sm text-carbon/65">Pesquise alunos, aprove novos cadastros, bloqueie acessos ou redefina senhas.</p>
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Usuários e instrutores</h2>
+                        <p class="text-xs sm:text-sm text-carbon/65">Busque contas, libere novos acessos, gerencie instrutores ou redefina senhas.</p>
                     </div>
                 </div>
                 <span id="alunos-count-badge" class="badge badge-success">0 alunos</span>
@@ -683,8 +683,8 @@
             <!-- Novo Instrutor (somente ADMIN) -->
             <form id="novo-instrutor-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-primary/5 border border-primary/15 items-end">
                 <div class="md:col-span-12">
-                    <h3 class="font-poppins font-semibold text-sm text-carbon">Cadastrar Novo Instrutor</h3>
-                    <p class="text-xs text-carbon/60">Instrutores têm acesso restrito à curadoria de questões (sem métricas ou gestão de usuários).</p>
+                    <h3 class="font-poppins font-semibold text-sm text-carbon">Novo instrutor</h3>
+                    <p class="text-xs text-carbon/60">Instrutores acessam apenas o cadastro e a revisão de questões (sem métricas ou gestão de usuários).</p>
                 </div>
                 <div class="md:col-span-4">
                     <label for="instrutor-nome" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Nome completo</label>
@@ -699,7 +699,7 @@
                     <input id="instrutor-senha" type="password" required minlength="8" placeholder="Mín. 8 chars" class="input-field !py-2.5">
                 </div>
                 <div class="md:col-span-2">
-                    <button id="btn-criar-instrutor" type="submit" class="btn btn-accent w-full !py-2.5">Criar Instrutor</button>
+                    <button id="btn-criar-instrutor" type="submit" class="btn btn-accent w-full !py-2.5">Cadastrar instrutor</button>
                 </div>
                 <div id="instrutor-feedback" role="alert" class="hidden md:col-span-12"></div>
             </form>

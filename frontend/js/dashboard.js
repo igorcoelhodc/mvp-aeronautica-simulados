@@ -247,7 +247,7 @@ function bootstrapDashboard() {
       historicoCountEl.replaceChildren(
         createIcon('clock', 'w-3.5 h-3.5'),
         document.createTextNode(
-          `${simulados.length} ${simulados.length === 1 ? 'registro' : 'registros'}`
+          `${simulados.length} ${simulados.length === 1 ? 'simulado' : 'simulados'}`
         )
       );
     }
@@ -267,12 +267,12 @@ function bootstrapDashboard() {
 
       const title = document.createElement('p');
       title.className = 'font-poppins font-semibold text-base text-carbon';
-      title.textContent = 'Nenhum simulado realizado ainda';
+      title.textContent = 'Você ainda não fez nenhum simulado';
 
       const sub = document.createElement('p');
       sub.className = 'text-sm text-carbon/60 max-w-md mx-auto';
       sub.textContent =
-        'Escolha uma licença e uma matéria no configurador acima para iniciar seu primeiro simulado cronometrado.';
+        'Escolha uma licença e uma matéria acima para começar sua primeira prova.';
 
       emptyBox.append(iconWrap, title, sub);
       historicoContainer.appendChild(emptyBox);
@@ -366,11 +366,11 @@ function bootstrapDashboard() {
         actionLink.className = 'btn btn-secondary btn-sm !py-2.5 !px-4';
         actionLink.append(
           createIcon('book-open', 'w-4 h-4 text-primary'),
-          document.createTextNode('Gabarito Comentado')
+          document.createTextNode('Ver gabarito')
         );
       } else {
         actionLink.className = 'btn btn-accent btn-sm !py-2.5 !px-4';
-        actionLink.append(createIcon('play', 'w-4 h-4'), document.createTextNode('Retomar Prova'));
+        actionLink.append(createIcon('play', 'w-4 h-4'), document.createTextNode('Continuar prova'));
       }
 
       right.appendChild(actionLink);

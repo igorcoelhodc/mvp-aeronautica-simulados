@@ -42,7 +42,7 @@ function bootstrapAuth() {
     submitBtn.disabled = isLoading;
 
     if (isLoading) {
-      submitLabel.textContent = currentMode === 'register' ? 'Criando conta...' : 'Autenticando...';
+      submitLabel.textContent = currentMode === 'register' ? 'Criando conta...' : 'Entrando...';
       submitIcon?.classList.add('hidden');
       if (!spinnerEl) {
         spinnerEl = document.createElement('span');
@@ -56,7 +56,7 @@ function bootstrapAuth() {
       spinnerEl?.remove();
       submitIcon?.classList.remove('hidden');
       submitLabel.textContent =
-        currentMode === 'register' ? 'Criar Conta Gratuita' : 'Entrar na Plataforma';
+        currentMode === 'register' ? 'Criar conta' : 'Entrar';
     }
   }
 
@@ -202,9 +202,9 @@ function bootstrapAuth() {
           setMode('login');
           const pendingMsg =
             data?.message ||
-            'Cadastro recebido! Sua conta aguarda liberação do instrutor para acessar os simulados.';
+            'Conta criada! Seu cadastro aguarda liberação pela equipe para acessar os simulados.';
           setFeedback(pendingMsg, 'info');
-          showToast('Cadastro enviado para aprovação do instrutor!', 'success');
+          showToast('Conta criada! Aguardando liberação pela equipe.', 'success');
           return;
         }
 

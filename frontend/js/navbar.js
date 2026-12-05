@@ -204,7 +204,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
   if (isCurador) {
     desktopLinks.appendChild(
-      createNavLink('./admin.html', isAdmin ? 'Painel Admin' : 'Curadoria', 'shield', activePage === 'admin', false)
+      createNavLink('./admin.html', isAdmin ? 'Administração' : 'Questões', 'shield', activePage === 'admin', false)
     );
   }
 
@@ -300,7 +300,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
   if (isCurador) {
     mobileMenuInner.appendChild(
-      createNavLink('./admin.html', isAdmin ? 'Painel Admin' : 'Curadoria', 'shield', activePage === 'admin', true, closeMobileMenu)
+      createNavLink('./admin.html', isAdmin ? 'Administração' : 'Questões', 'shield', activePage === 'admin', true, closeMobileMenu)
     );
   }
 
@@ -327,7 +327,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     const uRole = document.createElement('p');
     uRole.className = 'text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/55 truncate';
-    uRole.textContent = isAdmin ? 'Perfil Administrador' : isInstrutor ? 'Perfil Instrutor' : 'Perfil Aluno';
+    uRole.textContent = isAdmin ? 'Administrador' : isInstrutor ? 'Instrutor' : 'Aluno';
 
     textCol.append(uName, uRole);
     userMeta.append(avatar, textCol);

@@ -752,8 +752,8 @@ function bootstrapAdminPage() {
 
       const auditFooter = document.createElement('p');
       auditFooter.className = 'text-xs text-carbon/55 flex flex-wrap items-center gap-1.5 pt-1';
-      const autorNome = q.updated_by_name ? q.updated_by_name : 'Importação CLI';
-      auditFooter.textContent = `Última modificação: ${formatDate(q.updated_at || q.atualizado_em)} • ${autorNome}`;
+      const autorNome = q.updated_by_name ? q.updated_by_name : 'Importação via SSH';
+      auditFooter.textContent = `Atualizada em ${formatDate(q.updated_at || q.atualizado_em)} por ${autorNome}`;
 
       card.append(header, enunciadoWrap, altsGrid, comentarioBox, auditFooter);
       listaQuestoesEl.appendChild(card);
@@ -884,7 +884,7 @@ function bootstrapAdminPage() {
       const roleBtn = document.createElement('button');
       roleBtn.type = 'button';
       roleBtn.className = 'btn btn-secondary btn-sm !py-2 !px-3.5';
-      roleBtn.textContent = aluno.perfil === 'INSTRUTOR' ? 'Tornar Aluno' : 'Tornar Instrutor';
+      roleBtn.textContent = aluno.perfil === 'INSTRUTOR' ? 'Voltar para aluno' : 'Promover a instrutor';
       roleBtn.addEventListener('click', () => handleTogglePerfilUsuario(aluno, roleBtn));
 
       actions.append(roleBtn, toggleBtn, resetBtn);

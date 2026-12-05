@@ -433,14 +433,14 @@ function bootstrapSimulado() {
 
     if (resultadoTituloEl) {
       resultadoTituloEl.textContent = aprovado
-        ? 'Excelente voo! Você foi aprovado.'
-        : 'Continue treinando — cada revisão conta!';
+        ? 'Parabéns! Você atingiu a nota de aprovação.'
+        : 'Você ainda não chegou aos 70%, mas cada revisão aproxima você da aprovação.';
     }
 
     if (resultadoSubtituloEl) {
       resultadoSubtituloEl.textContent = aprovado
-        ? 'Você superou o critério mínimo de 70% de acertos da ANAC. Revise os comentários técnicos abaixo para consolidar seu domínio.'
-        : 'O critério oficial de aprovação é de 70%. Analise com atenção as questões comentadas abaixo para reforçar os pontos essenciais.';
+        ? 'Você superou os 70% exigidos pela ANAC. Leia os comentários abaixo para fixar os detalhes.'
+        : 'O mínimo para aprovação é 70%. Veja abaixo onde errou e revise as explicações.';
     }
 
     if (resultadoPercentualEl) {
@@ -483,11 +483,11 @@ function bootstrapSimulado() {
 
       const emptyTitle = document.createElement('p');
       emptyTitle.className = 'font-poppins font-semibold text-sm sm:text-base text-carbon';
-      emptyTitle.textContent = 'Nenhuma questão encontrada neste filtro';
+      emptyTitle.textContent = 'Nenhuma questão neste filtro';
 
       const emptySub = document.createElement('p');
       emptySub.className = 'text-xs sm:text-sm text-carbon/60';
-      emptySub.textContent = 'Selecione outro filtro acima para visualizar as questões do simulado.';
+      emptySub.textContent = 'Mude o filtro acima para ver as outras questões do simulado.';
 
       emptyBox.append(emptyTitle, emptySub);
       gabaritoDetalhesEl.appendChild(emptyBox);
@@ -633,7 +633,7 @@ function bootstrapSimulado() {
         'inline-flex items-center gap-1.5 font-poppins font-bold text-xs uppercase tracking-wide text-sky-900';
       comHeader.append(
         createIcon('book-open', 'w-4 h-4'),
-        document.createTextNode('Comentário Técnico')
+        document.createTextNode('Explicação da resposta')
       );
 
       const comBody = document.createElement('p');
@@ -661,16 +661,16 @@ function bootstrapSimulado() {
       const emBranco = questoes.filter((q) => !respostas[q.id]).length;
       const msg =
         emBranco > 0
-          ? `Você ainda possui ${emBranco} ${
+          ? `Você ainda tem ${emBranco} ${
               emBranco === 1 ? 'questão em branco' : 'questões em branco'
-            } (questões sem resposta contam como incorretas). Deseja finalizar e corrigir agora?`
-          : 'Todas as questões foram respondidas. Deseja finalizar o simulado e conferir o gabarito comentado?';
+            } (elas contam como incorretas). Quer finalizar e corrigir agora?`
+          : 'Tudo respondido! Quer finalizar agora e ver seu gabarito comentado?';
 
       const confirmed = await confirmAction({
-        title: emBranco > 0 ? 'Finalizar com questões em branco?' : 'Finalizar e corrigir simulado?',
+        title: emBranco > 0 ? 'Finalizar com questões em branco?' : 'Finalizar simulado?',
         message: msg,
-        confirmText: 'Finalizar e Corrigir',
-        cancelText: 'Revisar Questões',
+        confirmText: 'Finalizar e corrigir',
+        cancelText: 'Continuar revisando',
         variant: emBranco > 0 ? 'warning' : 'primary',
       });
 

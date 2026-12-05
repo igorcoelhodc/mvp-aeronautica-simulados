@@ -75,9 +75,9 @@ export function initFooter() {
   const platList = document.createElement('ul');
   platList.className = 'space-y-2.5 text-sm';
   platList.append(
-    createFooterLink('./index.html', 'Página Inicial'),
-    createFooterLink('./login.html', 'Entrar / Criar Conta'),
-    createFooterLink('./dashboard.html', 'Área de Simulados')
+    createFooterLink('./index.html', 'Início'),
+    createFooterLink('./login.html', 'Entrar ou criar conta'),
+    createFooterLink('./dashboard.html', 'Painel de estudos')
   );
   platCol.append(platTitle, platList);
 
@@ -88,7 +88,7 @@ export function initFooter() {
   const contactTitle = document.createElement('h4');
   contactTitle.className =
     'font-poppins font-semibold text-xs uppercase tracking-wider text-white/90 mb-4';
-  contactTitle.textContent = 'Canais Oficiais';
+  contactTitle.textContent = 'Contato';
 
   const contactList = document.createElement('ul');
   contactList.className = 'space-y-2.5 text-sm';
