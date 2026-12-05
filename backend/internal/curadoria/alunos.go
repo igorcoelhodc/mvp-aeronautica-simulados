@@ -46,9 +46,15 @@ type updatePerfilRequest struct {
 	Perfil string `json:"perfil"`
 }
 
-// ListAlunos lista usuários com perfil ALUNO e INSTRUTOR (filtro opcional ?perfil=ALUNO|INSTRUTOR), busca (q) e ativo (somente ADMIN).
+// ListAlunos lista usuários paginados com perfil ALUNO e INSTRUTOR (filtros opcionais ?perfil=, ?ativo=, ?q=, ?page=, ?page_size=).
 func (h *Handler) ListAlunos(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
+	page, pageSize, offset, errMsg := parsePagination(query.Get("page"), query.Get("page_size"))
+	if errMsg != "" {
+		writeJSONError(w, http.StatusBadRequest, errMsg)
+		return
+	}
+
 	busca := strings.TrimSpace(query.Get("q"))
 	ativoRaw := strings.TrimSpace(query.Get("ativo"))
 	perfilRaw := strings.ToUpper(strings.TrimSpace(query.Get("perfil")))
@@ -82,15 +88,25 @@ func (h *Handler) ListAlunos(w http.ResponseWriter, r *http.Request) {
 		conditions = append(conditions, fmt.Sprintf("(u.nome ILIKE $%d OR u.email ILIKE $%d)", len(args), len(args)))
 	}
 
+	whereClause := " WHERE " + strings.Join(conditions, " AND ")
+
+	var total int
+	countQuery := "SELECT COUNT(*)::int FROM usuarios u" + whereClause
+	if err := h.pool.QueryRow(r.Context(), countQuery, args...).Scan(&total); err != nil {
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao contar usuários.")
+		return
+	}
+
+	args = append(args, pageSize, offset)
 	sqlQuery := `
 		SELECT u.id::text, u.nome, u.email, u.perfil, u.ativo, u.criado_em,
 		       COUNT(s.id)::int AS total_simulados,
 		       COUNT(CASE WHEN s.status = 'FINALIZADO' THEN 1 END)::int AS simulados_finalizados
 		FROM usuarios u
-		LEFT JOIN simulados s ON s.usuario_id = u.id
-		WHERE ` + strings.Join(conditions, " AND ") + `
+		LEFT JOIN simulados s ON s.usuario_id = u.id` + whereClause + `
 		GROUP BY u.id, u.nome, u.email, u.perfil, u.ativo, u.criado_em
-		ORDER BY u.criado_em DESC, u.nome ASC`
+		ORDER BY u.criado_em DESC, u.nome ASC, u.id DESC` +
+		fmt.Sprintf(" LIMIT $%d OFFSET $%d", len(args)-1, len(args))
 
 	rows, err := h.pool.Query(r.Context(), sqlQuery, args...)
 	if err != nil {
@@ -124,6 +140,12 @@ func (h *Handler) ListAlunos(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, map[string]any{
 		"alunos": alunos,
+		"pagination": PaginationMeta{
+			Page:       page,
+			PageSize:   pageSize,
+			Total:      total,
+			TotalPages: calcTotalPages(total, pageSize),
+		},
 	})
 }
 

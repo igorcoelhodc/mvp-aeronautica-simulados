@@ -8,6 +8,7 @@ import {
   showToast,
 } from './icons.js';
 import { initNavbar } from './navbar.js';
+import { createMirroredPagination } from './pagination.js';
 
 const IMAGE_FIELD_KEYS = [
   'enunciado_imagem_url',
@@ -134,15 +135,53 @@ function bootstrapAdminPage() {
   const questoesCountBadge = document.getElementById('questoes-count-badge');
   const bancoFeedback = document.getElementById('banco-feedback');
   const listaQuestoesEl = document.getElementById('lista-questoes');
-  const questoesPaginationEl = document.getElementById('questoes-pagination');
-  const questoesPageInfoEl = document.getElementById('questoes-page-info');
-  const questoesPageSizeSelect = document.getElementById('questoes-page-size');
-  const questoesPrevBtn = document.getElementById('questoes-prev-btn');
-  const questoesNextBtn = document.getElementById('questoes-next-btn');
+  const painelBancoQuestoesEl = document.getElementById('painel-banco-questoes');
+  const questoesPaginationTop = document.getElementById('questoes-pagination-top');
+  const questoesPaginationBottom = document.getElementById('questoes-pagination-bottom');
 
-  let questoesPage = 1;
-  let questoesPageSize = 20;
-  let questoesTotalPages = 0;
+  const painelCategoriasEl = document.getElementById('painel-categorias');
+  const categoriasPaginationTop = document.getElementById('categorias-pagination-top');
+  const categoriasPaginationBottom = document.getElementById('categorias-pagination-bottom');
+
+  const painelAlunosEl = document.getElementById('painel-alunos');
+  const alunosPaginationTop = document.getElementById('alunos-pagination-top');
+  const alunosPaginationBottom = document.getElementById('alunos-pagination-bottom');
+
+  let todasCategorias = [];
+
+  const categoriasPagination = createMirroredPagination({
+    topContainer: categoriasPaginationTop,
+    bottomContainer: categoriasPaginationBottom,
+    scrollTarget: painelCategoriasEl,
+    pageSizes: [12, 24, 48],
+    defaultPageSize: 12,
+    itemLabel: ['categoria', 'categorias'],
+    onChange: () => renderCategoriasChipsPage(),
+  });
+
+  const questoesPagination = createMirroredPagination({
+    topContainer: questoesPaginationTop,
+    bottomContainer: questoesPaginationBottom,
+    scrollTarget: painelBancoQuestoesEl,
+    pageSizes: [10, 20, 50],
+    defaultPageSize: 20,
+    itemLabel: ['questão', 'questões'],
+    onChange: () => {
+      loadQuestoes({ showSkeleton: true }).catch(() => {});
+    },
+  });
+
+  const alunosPagination = createMirroredPagination({
+    topContainer: alunosPaginationTop,
+    bottomContainer: alunosPaginationBottom,
+    scrollTarget: painelAlunosEl,
+    pageSizes: [10, 20, 50],
+    defaultPageSize: 20,
+    itemLabel: ['usuário', 'usuários'],
+    onChange: () => {
+      loadAlunos({ showSkeleton: true }).catch(() => {});
+    },
+  });
 
   // Gestão de Alunos
   const alunosFiltroForm = document.getElementById('alunos-filtro-form');
@@ -538,66 +577,69 @@ function bootstrapAdminPage() {
       filtroCategoria.value = selectedFilterVal;
     }
 
-    if (categoriasChips) {
-      categoriasChips.replaceChildren();
-      if (!categorias.length) {
-        const empty = document.createElement('span');
-        empty.className = 'text-carbon/55 text-xs';
-        empty.textContent = 'Nenhuma categoria cadastrada ainda.';
-        categoriasChips.appendChild(empty);
-        return;
-      }
+    todasCategorias = categorias || [];
+    categoriasPagination.reset();
+    renderCategoriasChipsPage();
+  }
 
-      categorias.forEach((cat) => {
-        const chip = document.createElement('span');
-        chip.className =
-          'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-carbon/10 shadow-xs text-carbon font-medium';
+  function renderCategoriasChipsPage() {
+    if (!categoriasChips) return;
+    categoriasChips.replaceChildren();
 
-        const lic = document.createElement('strong');
-        lic.className = 'text-primary font-poppins font-bold';
-        lic.textContent = cat.licenca;
-
-        const mat = document.createElement('span');
-        mat.textContent = `• ${cat.materia}`;
-
-        const qtd = Number(cat.total_questoes_ativas ?? 0);
-        const countPill = document.createElement('span');
-        countPill.className =
-          'ml-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary font-poppins font-semibold text-[11px]';
-        countPill.textContent = String(qtd);
-
-        chip.append(lic, mat, countPill);
-        categoriasChips.appendChild(chip);
-      });
+    if (!todasCategorias.length) {
+      categoriasPagination.update({ page: 1, total: 0 });
+      const empty = document.createElement('span');
+      empty.className = 'text-carbon/55 text-xs';
+      empty.textContent = 'Nenhuma categoria cadastrada ainda.';
+      categoriasChips.appendChild(empty);
+      return;
     }
+
+    const { page, pageSize } = categoriasPagination.getState();
+    const total = todasCategorias.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(page, totalPages);
+    const startIdx = (safePage - 1) * pageSize;
+    const slice = todasCategorias.slice(startIdx, startIdx + pageSize);
+
+    categoriasPagination.update({ page: safePage, pageSize, total, totalPages });
+
+    slice.forEach((cat) => {
+      const chip = document.createElement('span');
+      chip.className =
+        'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-carbon/10 shadow-xs text-carbon font-medium';
+
+      const lic = document.createElement('strong');
+      lic.className = 'text-primary font-poppins font-bold';
+      lic.textContent = cat.licenca;
+
+      const mat = document.createElement('span');
+      mat.textContent = `• ${cat.materia}`;
+
+      const qtd = Number(cat.total_questoes_ativas ?? 0);
+      const countPill = document.createElement('span');
+      countPill.className =
+        'ml-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary font-poppins font-semibold text-[11px]';
+      countPill.textContent = String(qtd);
+
+      chip.append(lic, mat, countPill);
+      categoriasChips.appendChild(chip);
+    });
   }
 
   // Renderização de Questões
   function renderQuestoes(questoes, pagination = null) {
     const total = Number(pagination?.total ?? questoes.length);
-    const currentPage = Number(pagination?.page ?? questoesPage);
+    const currentPage = Number(pagination?.page ?? questoesPagination.getState().page);
+    const pageSize = Number(pagination?.page_size ?? questoesPagination.getState().pageSize);
     const totalPages = Number(pagination?.total_pages ?? (total > 0 ? 1 : 0));
-    questoesTotalPages = totalPages;
 
     if (cardCountQuestoes) cardCountQuestoes.textContent = String(total);
     if (questoesCountBadge) {
       questoesCountBadge.textContent = `${total} ${total === 1 ? 'questão' : 'questões'}`;
     }
 
-    if (questoesPaginationEl) {
-      if (total > 0) {
-        questoesPaginationEl.classList.remove('hidden');
-        if (questoesPageInfoEl) {
-          questoesPageInfoEl.textContent = `Página ${currentPage} de ${Math.max(1, totalPages)} • ${total} ${
-            total === 1 ? 'questão' : 'questões'
-          }`;
-        }
-        if (questoesPrevBtn) questoesPrevBtn.disabled = currentPage <= 1;
-        if (questoesNextBtn) questoesNextBtn.disabled = currentPage >= totalPages;
-      } else {
-        questoesPaginationEl.classList.add('hidden');
-      }
-    }
+    questoesPagination.update({ page: currentPage, pageSize, total, totalPages });
 
     if (!listaQuestoesEl) return;
     listaQuestoesEl.replaceChildren();
@@ -761,11 +803,18 @@ function bootstrapAdminPage() {
   }
 
   // Renderização de Alunos (100% DOM seguro contra XSS)
-  function renderAlunos(alunos) {
-    if (cardCountAlunos) cardCountAlunos.textContent = String(alunos.length);
+  function renderAlunos(alunos, pagination = null) {
+    const total = Number(pagination?.total ?? alunos.length);
+    const currentPage = Number(pagination?.page ?? alunosPagination.getState().page);
+    const pageSize = Number(pagination?.page_size ?? alunosPagination.getState().pageSize);
+    const totalPages = Number(pagination?.total_pages ?? (total > 0 ? 1 : 0));
+
+    if (cardCountAlunos) cardCountAlunos.textContent = String(total);
     if (alunosCountBadge) {
-      alunosCountBadge.textContent = `${alunos.length} ${alunos.length === 1 ? 'usuário' : 'usuários'}`;
+      alunosCountBadge.textContent = `${total} ${total === 1 ? 'usuário' : 'usuários'}`;
     }
+
+    alunosPagination.update({ page: currentPage, pageSize, total, totalPages });
 
     if (!listaAlunosEl) return;
     listaAlunosEl.replaceChildren();
@@ -995,18 +1044,19 @@ function bootstrapAdminPage() {
 
   async function loadQuestoes({ showSkeleton = false } = {}) {
     if (showSkeleton) renderListSkeletons(listaQuestoesEl, 3);
+    const { page, pageSize } = questoesPagination.getState();
     const params = new URLSearchParams();
     if (filtroCategoria?.value) params.set('categoria_id', filtroCategoria.value);
     if (filtroAtiva?.value) params.set('ativa', filtroAtiva.value);
     if (filtroBusca?.value.trim()) params.set('busca', filtroBusca.value.trim());
-    params.set('page', String(questoesPage));
-    params.set('page_size', String(questoesPageSize));
+    params.set('page', String(page));
+    params.set('page_size', String(pageSize));
 
     const qs = params.toString();
     const data = await apiRequest(`/admin/questoes${qs ? `?${qs}` : ''}`, { method: 'GET' });
     const pagination = data?.pagination || null;
-    if (pagination && pagination.total_pages > 0 && questoesPage > pagination.total_pages) {
-      questoesPage = pagination.total_pages;
+    if (pagination && pagination.total_pages > 0 && page > pagination.total_pages) {
+      questoesPagination.setPage(pagination.total_pages);
       return loadQuestoes({ showSkeleton });
     }
     renderQuestoes(data?.questoes || [], pagination);
@@ -1014,6 +1064,7 @@ function bootstrapAdminPage() {
 
   async function loadAlunos({ showSkeleton = false } = {}) {
     if (showSkeleton) renderListSkeletons(listaAlunosEl, 3);
+    const { page, pageSize } = alunosPagination.getState();
     const params = new URLSearchParams();
     const busca = alunosBuscaInput?.value.trim() || '';
     const perfilFilter = alunosFiltroPerfil?.value || '';
@@ -1021,10 +1072,17 @@ function bootstrapAdminPage() {
     if (busca) params.set('q', busca);
     if (perfilFilter) params.set('perfil', perfilFilter);
     if (ativoFilter) params.set('ativo', ativoFilter);
+    params.set('page', String(page));
+    params.set('page_size', String(pageSize));
 
     const qs = params.toString();
     const data = await apiRequest(`/admin/alunos${qs ? `?${qs}` : ''}`, { method: 'GET' });
-    renderAlunos(data?.alunos || []);
+    const pagination = data?.pagination || null;
+    if (pagination && pagination.total_pages > 0 && page > pagination.total_pages) {
+      alunosPagination.setPage(pagination.total_pages);
+      return loadAlunos({ showSkeleton });
+    }
+    renderAlunos(data?.alunos || [], pagination);
   }
 
   async function handleTogglePerfilUsuario(usuario, buttonEl) {
@@ -1070,6 +1128,7 @@ function bootstrapAdminPage() {
         body: JSON.stringify({ nome, email, senha }),
       });
       novoInstrutorForm.reset();
+      alunosPagination.reset();
       showToast('Instrutor cadastrado com sucesso!', 'success');
       await loadAlunos();
     } catch (err) {
@@ -1080,6 +1139,7 @@ function bootstrapAdminPage() {
   });
 
   alunosFiltroPerfil?.addEventListener('change', () => {
+    alunosPagination.reset();
     loadAlunos({ showSkeleton: true }).catch(() => {});
   });
 
@@ -1643,7 +1703,7 @@ function bootstrapAdminPage() {
 
   filtroForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
-    questoesPage = 1;
+    questoesPagination.reset();
     showFeedback(bancoFeedback, '');
     try {
       await loadQuestoes({ showSkeleton: true });
@@ -1653,11 +1713,11 @@ function bootstrapAdminPage() {
   });
 
   filtroCategoria?.addEventListener('change', () => {
-    questoesPage = 1;
+    questoesPagination.reset();
     loadQuestoes({ showSkeleton: true }).catch(() => {});
   });
   filtroAtiva?.addEventListener('change', () => {
-    questoesPage = 1;
+    questoesPagination.reset();
     loadQuestoes({ showSkeleton: true }).catch(() => {});
   });
 
@@ -1665,40 +1725,14 @@ function bootstrapAdminPage() {
     if (filtroCategoria) filtroCategoria.value = '';
     if (filtroAtiva) filtroAtiva.value = 'true';
     if (filtroBusca) filtroBusca.value = '';
-    questoesPage = 1;
+    questoesPagination.reset();
     showFeedback(bancoFeedback, '');
-    loadQuestoes({ showSkeleton: true }).catch(() => {});
-  });
-
-  questoesPageSizeSelect?.addEventListener('change', () => {
-    questoesPageSize = Number(questoesPageSizeSelect.value) || 20;
-    questoesPage = 1;
-    loadQuestoes({ showSkeleton: true }).catch(() => {});
-  });
-
-  function scrollToBancoQuestoesTop() {
-    document.getElementById('painel-banco-questoes')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
-  }
-
-  questoesPrevBtn?.addEventListener('click', () => {
-    if (questoesPage <= 1) return;
-    questoesPage -= 1;
-    scrollToBancoQuestoesTop();
-    loadQuestoes({ showSkeleton: true }).catch(() => {});
-  });
-
-  questoesNextBtn?.addEventListener('click', () => {
-    if (questoesPage >= questoesTotalPages) return;
-    questoesPage += 1;
-    scrollToBancoQuestoesTop();
     loadQuestoes({ showSkeleton: true }).catch(() => {});
   });
 
   alunosFiltroForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    alunosPagination.reset();
     showFeedback(alunosFeedback, '');
     try {
       await loadAlunos({ showSkeleton: true });
@@ -1708,6 +1742,7 @@ function bootstrapAdminPage() {
   });
 
   alunosFiltroAtivo?.addEventListener('change', () => {
+    alunosPagination.reset();
     showFeedback(alunosFeedback, '');
     loadAlunos({ showSkeleton: true }).catch((err) =>
       showFeedback(alunosFeedback, err.message || 'Erro ao filtrar alunos.')
@@ -1718,6 +1753,7 @@ function bootstrapAdminPage() {
     if (alunosBuscaInput) alunosBuscaInput.value = '';
     if (alunosFiltroPerfil) alunosFiltroPerfil.value = '';
     if (alunosFiltroAtivo) alunosFiltroAtivo.value = '';
+    alunosPagination.reset();
     showFeedback(alunosFeedback, '');
     loadAlunos({ showSkeleton: true }).catch(() => {});
   });

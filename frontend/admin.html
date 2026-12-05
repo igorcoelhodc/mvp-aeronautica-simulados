@@ -294,9 +294,11 @@
 
             <div id="categoria-feedback" role="alert" class="hidden"></div>
 
-            <div class="pt-2">
-                <p class="text-xs font-poppins font-semibold text-carbon/55 uppercase tracking-wider mb-3">Categorias ativas e volume de questões</p>
+            <div class="pt-2 space-y-3">
+                <p class="text-xs font-poppins font-semibold text-carbon/55 uppercase tracking-wider">Categorias ativas e volume de questões</p>
+                <div id="categorias-pagination-top" class="hidden"></div>
                 <div id="categorias-chips" class="flex flex-wrap gap-2 text-xs"></div>
+                <div id="categorias-pagination-bottom" class="hidden"></div>
             </div>
         </section>
 
@@ -591,24 +593,11 @@
 
             <div id="banco-feedback" role="alert" class="hidden"></div>
 
+            <div id="questoes-pagination-top" class="hidden"></div>
+
             <div id="lista-questoes" class="space-y-4"></div>
 
-            <!-- Paginação do Banco de Questões -->
-            <div id="questoes-pagination" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-carbon/8">
-                <p id="questoes-page-info" class="text-xs sm:text-sm font-medium text-carbon/70">Página 1 de 1</p>
-
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <label for="questoes-page-size" class="text-xs font-poppins font-semibold text-carbon/70">Por página:</label>
-                    <select id="questoes-page-size" class="input-field !w-auto min-h-[44px] !py-1.5 !px-3 !text-sm">
-                        <option value="10">10</option>
-                        <option value="20" selected>20</option>
-                        <option value="50">50</option>
-                    </select>
-
-                    <button id="questoes-prev-btn" type="button" class="btn btn-secondary btn-sm min-h-[44px] !px-4">Anterior</button>
-                    <button id="questoes-next-btn" type="button" class="btn btn-secondary btn-sm min-h-[44px] !px-4">Próxima</button>
-                </div>
-            </div>
+            <div id="questoes-pagination-bottom" class="hidden"></div>
         </section>
 
         <!-- PAINEL 4: Gestão de Alunos e Reset de Senha -->
@@ -706,7 +695,11 @@
 
             <div id="alunos-feedback" role="alert" class="hidden"></div>
 
+            <div id="alunos-pagination-top" class="hidden"></div>
+
             <div id="lista-alunos" class="space-y-3"></div>
+
+            <div id="alunos-pagination-bottom" class="hidden"></div>
         </section>
 
         <!-- PAINEL 5: Métricas em Tempo Real (Chart.js + Polling 10s) -->

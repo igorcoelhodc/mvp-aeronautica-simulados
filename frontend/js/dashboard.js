@@ -8,6 +8,7 @@ import {
   showToast,
 } from './icons.js';
 import { initNavbar } from './navbar.js';
+import { createMirroredPagination } from './pagination.js';
 
 function bootstrapDashboard() {
   const loadingEl = document.getElementById('dashboard-loading');
@@ -48,12 +49,38 @@ function bootstrapDashboard() {
   const desempenhoCanvas = document.getElementById('desempenho-chart');
   const desempenhoEmpty = document.getElementById('desempenho-empty');
   const resumoCategoriasGrid = document.getElementById('resumo-categorias-grid');
+  const resumoPaginationTop = document.getElementById('resumo-pagination-top');
+  const resumoPaginationBottom = document.getElementById('resumo-pagination-bottom');
+  const historicoSecaoEl = document.getElementById('historico');
   const historicoCountEl = document.getElementById('historico-count');
   const historicoContainer = document.getElementById('historico-container');
+  const historicoPaginationTop = document.getElementById('historico-pagination-top');
+  const historicoPaginationBottom = document.getElementById('historico-pagination-bottom');
 
   let todasCategorias = [];
   let todosSimulados = [];
+  let resumoFiltradoAtual = [];
   let desempenhoChart = null;
+
+  const resumoPagination = createMirroredPagination({
+    topContainer: resumoPaginationTop,
+    bottomContainer: resumoPaginationBottom,
+    scrollTarget: resumoCategoriasGrid,
+    pageSizes: [6, 12],
+    defaultPageSize: 6,
+    itemLabel: ['matéria', 'matérias'],
+    onChange: () => renderResumoCategoriasPage(),
+  });
+
+  const historicoPagination = createMirroredPagination({
+    topContainer: historicoPaginationTop,
+    bottomContainer: historicoPaginationBottom,
+    scrollTarget: historicoSecaoEl,
+    pageSizes: [5, 10, 20],
+    defaultPageSize: 10,
+    itemLabel: ['simulado', 'simulados'],
+    onChange: () => renderHistoricoPage(),
+  });
 
   // Toggle idempotente de senha nos campos do modal
   attachPasswordToggle(altSenhaAtualInput);
@@ -176,14 +203,30 @@ function bootstrapDashboard() {
   }
 
   function renderResumoCategorias(resumoPorCategoria) {
+    resumoFiltradoAtual = resumoPorCategoria || [];
+    resumoPagination.reset();
+    renderResumoCategoriasPage();
+  }
+
+  function renderResumoCategoriasPage() {
     if (!resumoCategoriasGrid) return;
     resumoCategoriasGrid.replaceChildren();
 
-    if (!resumoPorCategoria || !resumoPorCategoria.length) {
+    if (!resumoFiltradoAtual.length) {
+      resumoPagination.update({ page: 1, total: 0 });
       return;
     }
 
-    resumoPorCategoria.forEach((item) => {
+    const { page, pageSize } = resumoPagination.getState();
+    const total = resumoFiltradoAtual.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(page, totalPages);
+    const startIdx = (safePage - 1) * pageSize;
+    const slice = resumoFiltradoAtual.slice(startIdx, startIdx + pageSize);
+
+    resumoPagination.update({ page: safePage, pageSize, total, totalPages });
+
+    slice.forEach((item) => {
       const media = Number(item.media_percentual || 0);
       const atingiuMeta = media >= 70;
       const faixaMedia = media >= 50 && media < 70;
@@ -243,6 +286,13 @@ function bootstrapDashboard() {
   }
 
   function renderHistorico(simulados) {
+    todosSimulados = simulados || [];
+    historicoPagination.reset();
+    renderHistoricoPage();
+  }
+
+  function renderHistoricoPage() {
+    const simulados = todosSimulados;
     if (historicoCountEl) {
       historicoCountEl.replaceChildren(
         createIcon('clock', 'w-3.5 h-3.5'),
@@ -256,6 +306,7 @@ function bootstrapDashboard() {
     historicoContainer.replaceChildren();
 
     if (!simulados.length) {
+      historicoPagination.update({ page: 1, total: 0 });
       const emptyBox = document.createElement('div');
       emptyBox.className =
         'rounded-2xl bg-cloud/80 border border-dashed border-carbon/15 p-10 text-center space-y-2.5';
@@ -279,7 +330,16 @@ function bootstrapDashboard() {
       return;
     }
 
-    simulados.forEach((sim) => {
+    const { page, pageSize } = historicoPagination.getState();
+    const total = simulados.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(page, totalPages);
+    const startIdx = (safePage - 1) * pageSize;
+    const pageItems = simulados.slice(startIdx, startIdx + pageSize);
+
+    historicoPagination.update({ page: safePage, pageSize, total, totalPages });
+
+    pageItems.forEach((sim) => {
       const isFinalizado = sim.status === 'FINALIZADO';
       const isAprovado = Boolean(sim.aprovado);
       const pct = Number(sim.nota_percentual ?? 0);

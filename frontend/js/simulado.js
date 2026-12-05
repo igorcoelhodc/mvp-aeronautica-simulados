@@ -8,6 +8,7 @@ import {
   showToast,
 } from './icons.js';
 import { initNavbar, setBeforeNavigateGuard } from './navbar.js';
+import { createMirroredPagination } from './pagination.js';
 
 function isSafeUploadUrl(url) {
   return typeof url === 'string' && url.startsWith('/uploads/');
@@ -51,11 +52,8 @@ function bootstrapSimulado() {
   const gabaritoSecaoEl = document.getElementById('gabarito-secao');
   const gabaritoDetalhesEl = document.getElementById('gabarito-detalhes');
   const gabaritoFiltroStatus = document.getElementById('gabarito-filtro-status');
-  const gabaritoPageSizeSelect = document.getElementById('gabarito-page-size');
-  const gabaritoPaginationEl = document.getElementById('gabarito-pagination');
-  const gabaritoPageInfoEl = document.getElementById('gabarito-page-info');
-  const gabaritoPrevBtn = document.getElementById('gabarito-prev-btn');
-  const gabaritoNextBtn = document.getElementById('gabarito-next-btn');
+  const gabaritoPaginationTop = document.getElementById('gabarito-pagination-top');
+  const gabaritoPaginationBottom = document.getElementById('gabarito-pagination-bottom');
 
   // Lightbox Modal
   const lightboxEl = document.getElementById('image-lightbox');
@@ -71,9 +69,17 @@ function bootstrapSimulado() {
   let remainingSeconds = 0;
   let timerInterval = null;
   let revisaoCompleta = [];
-  let gabaritoPage = 1;
-  let gabaritoPageSize = 5;
   let gabaritoStatusFilter = 'all';
+
+  const gabaritoPagination = createMirroredPagination({
+    topContainer: gabaritoPaginationTop,
+    bottomContainer: gabaritoPaginationBottom,
+    scrollTarget: gabaritoSecaoEl,
+    pageSizes: [5, 10, 20],
+    defaultPageSize: 5,
+    itemLabel: ['questão', 'questões'],
+    onChange: () => renderGabaritoPage(),
+  });
   let isFinalizing = false;
   let isExamActive = false;
 
@@ -458,7 +464,7 @@ function bootstrapSimulado() {
       ...item,
       originalNumber: idx + 1,
     }));
-    gabaritoPage = 1;
+    gabaritoPagination.reset();
     gabaritoStatusFilter = 'all';
     if (gabaritoFiltroStatus) gabaritoFiltroStatus.value = 'all';
     renderGabaritoPage();
@@ -476,7 +482,7 @@ function bootstrapSimulado() {
 
     const totalFiltradas = filtradas.length;
     if (totalFiltradas === 0) {
-      gabaritoPaginationEl?.classList.add('hidden');
+      gabaritoPagination.update({ page: 1, total: 0 });
       const emptyBox = document.createElement('div');
       emptyBox.className =
         'rounded-2xl bg-cloud/80 border border-dashed border-carbon/15 p-8 text-center space-y-2';
@@ -494,24 +500,19 @@ function bootstrapSimulado() {
       return;
     }
 
-    const totalPages = Math.max(1, Math.ceil(totalFiltradas / gabaritoPageSize));
-    if (gabaritoPage > totalPages) gabaritoPage = totalPages;
-    if (gabaritoPage < 1) gabaritoPage = 1;
-
-    const startIdx = (gabaritoPage - 1) * gabaritoPageSize;
-    const endIdx = Math.min(startIdx + gabaritoPageSize, totalFiltradas);
+    const { page, pageSize } = gabaritoPagination.getState();
+    const totalPages = Math.max(1, Math.ceil(totalFiltradas / pageSize));
+    const safePage = Math.min(Math.max(1, page), totalPages);
+    const startIdx = (safePage - 1) * pageSize;
+    const endIdx = Math.min(startIdx + pageSize, totalFiltradas);
     const pageItems = filtradas.slice(startIdx, endIdx);
 
-    if (gabaritoPaginationEl) {
-      gabaritoPaginationEl.classList.remove('hidden');
-      if (gabaritoPageInfoEl) {
-        gabaritoPageInfoEl.textContent = `Página ${gabaritoPage} de ${totalPages} • Exibindo ${
-          startIdx + 1
-        }–${endIdx} de ${totalFiltradas}`;
-      }
-      if (gabaritoPrevBtn) gabaritoPrevBtn.disabled = gabaritoPage <= 1;
-      if (gabaritoNextBtn) gabaritoNextBtn.disabled = gabaritoPage >= totalPages;
-    }
+    gabaritoPagination.update({
+      page: safePage,
+      pageSize,
+      total: totalFiltradas,
+      totalPages,
+    });
 
     pageItems.forEach((item) => {
       const qNum = item.originalNumber;
@@ -722,33 +723,10 @@ function bootstrapSimulado() {
     }
   });
 
-  function scrollToGabaritoTop() {
-    gabaritoSecaoEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
-
   gabaritoFiltroStatus?.addEventListener('change', () => {
     gabaritoStatusFilter = gabaritoFiltroStatus.value || 'all';
-    gabaritoPage = 1;
+    gabaritoPagination.reset();
     renderGabaritoPage();
-  });
-
-  gabaritoPageSizeSelect?.addEventListener('change', () => {
-    gabaritoPageSize = Number(gabaritoPageSizeSelect.value) || 5;
-    gabaritoPage = 1;
-    renderGabaritoPage();
-  });
-
-  gabaritoPrevBtn?.addEventListener('click', () => {
-    if (gabaritoPage <= 1) return;
-    gabaritoPage -= 1;
-    renderGabaritoPage();
-    scrollToGabaritoTop();
-  });
-
-  gabaritoNextBtn?.addEventListener('click', () => {
-    gabaritoPage += 1;
-    renderGabaritoPage();
-    scrollToGabaritoTop();
   });
 
   btnFinalizar?.addEventListener('click', () => finalizarSimulado(false));

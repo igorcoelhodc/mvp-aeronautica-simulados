@@ -64,3 +64,13 @@ func TestValidatePerfilChange(t *testing.T) {
 		t.Fatalf("esperava permissão para INSTRUTOR -> ALUNO, obteve %d (%s)", status, msg)
 	}
 }
+
+func TestListAlunosPaginationHelpers(t *testing.T) {
+	page, size, offset, errMsg := parsePagination("2", "10")
+	if errMsg != "" || page != 2 || size != 10 || offset != 10 {
+		t.Fatalf("paginação inválida para ListAlunos: page=%d size=%d offset=%d err=%q", page, size, offset, errMsg)
+	}
+	if totalPages := calcTotalPages(25, size); totalPages != 3 {
+		t.Fatalf("esperava 3 páginas para 25 usuários, obteve %d", totalPages)
+	}
+}
