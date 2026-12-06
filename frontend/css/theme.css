@@ -1467,6 +1467,7 @@ html[data-theme="noturna"] .admin-card:hover {
 html[data-theme="noturna"] #questao-enunciado-imagem,
 html[data-theme="noturna"] #questao-imagem,
 html[data-theme="noturna"] #lightbox-img,
+html[data-theme="noturna"] .aero-chart-img,
 html[data-theme="noturna"] img[src^="/uploads/"] {
   background-color: #F1F5F9 !important;
   padding: 0.35rem;
@@ -1558,6 +1559,192 @@ html[data-theme="noturna"] .toast-card {
   background: var(--surface-elevated);
   color: var(--text-primary);
   border-color: var(--border-strong);
+}
+
+/* ==========================================================================
+   ABA DE ESTUDOS — FLASHCARDS E ACTIVE RECALL (Fatia 21)
+   ========================================================================== */
+
+.aero-chart-img {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.35rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.aero-zoom-pill {
+  background-color: var(--surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.aero-lightbox-backdrop {
+  background-color: rgba(15, 23, 42, 0.78);
+}
+
+.aero-lightbox-close {
+  background-color: var(--surface-elevated);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-elevated);
+}
+
+.aero-lightbox-close:hover {
+  background-color: var(--color-accent);
+  color: var(--text-on-accent);
+  border-color: var(--color-accent);
+}
+
+.study-chip {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2rem;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-fluid),
+    border-color var(--duration-fast) var(--ease-fluid),
+    color var(--duration-fast) var(--ease-fluid),
+    box-shadow var(--duration-fast) var(--ease-fluid),
+    transform var(--duration-fast) var(--ease-fluid);
+}
+
+.study-chip:hover:not(:disabled) {
+  border-color: var(--color-primary-border);
+  color: var(--color-primary);
+  background-color: var(--surface-elevated);
+}
+
+.study-chip:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.study-chip-active {
+  background-color: var(--color-primary-soft) !important;
+  border-color: var(--color-primary) !important;
+  color: var(--color-primary) !important;
+  box-shadow: 0 0 0 2px var(--color-primary-soft);
+}
+
+html[data-theme="noturna"] .study-chip:not(.study-chip-active) {
+  background-color: var(--surface-elevated);
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+html[data-theme="noturna"] .study-chip:not(.study-chip-active):hover:not(:disabled) {
+  background-color: #2D3D55;
+  border-color: var(--color-primary-border);
+  color: var(--color-primary);
+}
+
+@keyframes flashcardRevealIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.flashcard-back-reveal {
+  will-change: transform, opacity;
+  animation: flashcardRevealIn var(--duration-base) var(--ease-fluid) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flashcard-back-reveal {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+.study-correct-letter {
+  background-color: var(--color-success);
+  color: #FFFFFF;
+}
+
+.study-eval-btn {
+  min-height: 3.25rem;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-btn);
+  border: 1.5px solid var(--border-subtle);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.2rem;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform var(--duration-fast) var(--ease-fluid),
+    box-shadow var(--duration-base) var(--ease-fluid),
+    background-color var(--duration-fast) var(--ease-fluid),
+    border-color var(--duration-fast) var(--ease-fluid);
+}
+
+.study-eval-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.study-eval-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.study-eval-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.study-eval-erro {
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
+}
+
+.study-eval-dificil {
+  background-color: var(--color-warning-bg);
+  border-color: var(--color-warning-border);
+  color: var(--color-warning);
+}
+
+.study-eval-dominei {
+  background-color: var(--color-success-bg);
+  border-color: var(--color-success-border);
+  color: var(--color-success);
+}
+
+.study-stat-erro {
+  color: var(--color-danger);
+}
+
+.study-stat-dificil {
+  color: var(--color-warning);
+}
+
+.study-stat-dominei {
+  color: var(--color-success);
 }
 
 /* Ocultar rodapé no Mobile e no PWA instalado nas áreas logadas */

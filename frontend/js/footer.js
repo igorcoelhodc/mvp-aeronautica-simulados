@@ -25,6 +25,7 @@ export function initFooter() {
   const path = window.location.pathname.toLowerCase();
   const isAppShell =
     path.endsWith('/dashboard.html') ||
+    path.endsWith('/estudos.html') ||
     path.endsWith('/simulado.html') ||
     path.endsWith('/admin.html');
 
@@ -85,7 +86,8 @@ export function initFooter() {
   platList.append(
     createFooterLink('./index.html', 'Início'),
     createFooterLink('./login.html', 'Entrar ou criar conta'),
-    createFooterLink('./dashboard.html', 'Painel de estudos')
+    createFooterLink('./dashboard.html', 'Painel de simulados'),
+    createFooterLink('./estudos.html', 'Estudos (Flashcards)')
   );
   platCol.append(platTitle, platList);
 

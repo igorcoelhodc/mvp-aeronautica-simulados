@@ -32,6 +32,7 @@ function detectActivePage(mountEl) {
   const path = window.location.pathname.toLowerCase();
   if (path.endsWith('/login.html')) return 'login';
   if (path.endsWith('/dashboard.html')) return 'dashboard';
+  if (path.endsWith('/estudos.html')) return 'estudos';
   if (path.endsWith('/simulado.html')) return 'simulado';
   if (path.endsWith('/admin.html')) return 'admin';
   return 'index';
@@ -212,6 +213,16 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
         false
       )
     );
+
+    const desktopEstudosLink = createNavLink(
+      './estudos.html',
+      'Estudos',
+      'book-open',
+      activePage === 'estudos',
+      false
+    );
+    desktopEstudosLink.dataset.tour = 'nav-estudos';
+    desktopLinks.appendChild(desktopEstudosLink);
   }
 
   if (isCurador) {
@@ -315,6 +326,17 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
         closeMobileMenu
       )
     );
+
+    const mobileEstudosLink = createNavLink(
+      './estudos.html',
+      'Estudos',
+      'book-open',
+      activePage === 'estudos',
+      true,
+      closeMobileMenu
+    );
+    mobileEstudosLink.dataset.tour = 'nav-estudos';
+    mobileMenuInner.appendChild(mobileEstudosLink);
   }
 
   if (isCurador) {
@@ -434,7 +456,11 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   if (existingBottomNav) existingBottomNav.remove();
 
   const shouldRenderBottomNav =
-    isAuthenticated && (activePage === 'dashboard' || activePage === 'admin' || activePage === 'simulado');
+    isAuthenticated &&
+    (activePage === 'dashboard' ||
+      activePage === 'estudos' ||
+      activePage === 'admin' ||
+      activePage === 'simulado');
 
   if (shouldRenderBottomNav) {
     const bottomNav = document.createElement('nav');
@@ -450,15 +476,16 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     bottomNav.style.paddingBottom = 'env(safe-area-inset-bottom)';
 
     const grid = document.createElement('div');
-    grid.className = 'grid grid-cols-3 h-16 max-w-lg mx-auto px-2';
+    grid.className = 'grid grid-cols-4 h-16 max-w-lg mx-auto px-1.5';
 
-    const createBottomTab = (href, label, iconName, isActive) => {
+    const createBottomTab = (href, label, iconName, isActive, tourId = '') => {
       const tab = document.createElement('a');
       tab.href = href;
       tab.className = `flex flex-col items-center justify-center gap-1 min-h-[44px] rounded-lg text-[11px] font-poppins font-semibold transition-colors ${
         isActive ? 'text-primary' : 'text-carbon/65 hover:text-primary'
       }`;
       if (isActive) tab.setAttribute('aria-current', 'page');
+      if (tourId) tab.dataset.tour = tourId;
 
       const icon = createIcon(iconName, 'w-5 h-5 shrink-0');
       const text = document.createElement('span');
@@ -476,6 +503,15 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
         'Painel',
         'gauge',
         activePage === 'dashboard' || activePage === 'simulado'
+      )
+    );
+    grid.appendChild(
+      createBottomTab(
+        './estudos.html',
+        'Estudos',
+        'book-open',
+        activePage === 'estudos',
+        'nav-estudos'
       )
     );
 
