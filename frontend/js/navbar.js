@@ -4,6 +4,7 @@ import { apiRequest, logoutSession } from './api.js';
 import { createIcon } from './icons.js';
 import { onInstallAvailabilityChange, triggerPwaInstall } from './pwa.js';
 import { initTelemetry } from './telemetry.js';
+import { openThemeModal, syncThemeFromUser } from './theme.js';
 
 let beforeNavigateGuard = null;
 let activeScrollHandler = null;
@@ -231,13 +232,20 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   if (isAuthenticated) {
     const userChip = createUserChip(usuario, isCurador);
 
+    const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'btn btn-secondary btn-sm !rounded-full';
+    themeBtn.setAttribute('aria-label', 'Aparência');
+    themeBtn.append(createIcon('palette', 'w-4 h-4'), document.createTextNode('Aparência'));
+    themeBtn.addEventListener('click', () => openThemeModal());
+
     const logoutBtn = document.createElement('button');
     logoutBtn.type = 'button';
     logoutBtn.className = 'btn btn-secondary btn-sm !rounded-full hover:!text-red-600 hover:!border-red-200';
     logoutBtn.append(createIcon('logout', 'w-4 h-4'), document.createTextNode('Sair'));
     logoutBtn.addEventListener('click', handleLogout);
 
-    desktopActions.append(userChip, logoutBtn);
+    desktopActions.append(userChip, themeBtn, logoutBtn);
   } else {
     const authBtn = document.createElement('a');
     authBtn.href = './login.html';
@@ -314,6 +322,16 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   }
 
   if (isAuthenticated) {
+    const mobileThemeBtn = document.createElement('button');
+    mobileThemeBtn.type = 'button';
+    mobileThemeBtn.className = 'btn btn-ghost btn-sm w-full justify-start text-carbon';
+    mobileThemeBtn.append(createIcon('palette', 'w-4 h-4 shrink-0'), document.createTextNode('Aparência'));
+    mobileThemeBtn.addEventListener('click', () => {
+      closeMobileMenu();
+      openThemeModal();
+    });
+    mobileMenuInner.appendChild(mobileThemeBtn);
+
     const mobileInstallBtn = document.createElement('button');
     mobileInstallBtn.type = 'button';
     mobileInstallBtn.className = 'btn btn-ghost btn-sm w-full justify-start text-primary hidden';
@@ -479,6 +497,7 @@ export async function initNavbar(preloadedUser = undefined) {
   const activePage = detectActivePage(mountEl);
 
   if (preloadedUser !== undefined) {
+    syncThemeFromUser(preloadedUser);
     buildNavbarDOM(mountEl, activePage, preloadedUser);
     return;
   }
@@ -489,11 +508,14 @@ export async function initNavbar(preloadedUser = undefined) {
   try {
     const data = await apiRequest('/auth/me', { method: 'GET' });
     if (data?.usuario) {
+      syncThemeFromUser(data.usuario);
       buildNavbarDOM(mountEl, activePage, data.usuario);
     } else {
+      syncThemeFromUser(null);
       buildNavbarDOM(mountEl, activePage, null);
     }
   } catch {
+    syncThemeFromUser(null);
     buildNavbarDOM(mountEl, activePage, null);
   }
 }

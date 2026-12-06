@@ -112,6 +112,7 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 		})
 
 		r.With(auth.RequireAuth(tokens, pool, cfg.CookieSecure)).Get("/categorias", curadoriaHandler.ListCategorias)
+		r.With(auth.RequireAuth(tokens, pool, cfg.CookieSecure)).Patch("/me/preferencias", authHandler.UpdatePreferencias)
 
 		r.Route("/simulados", func(r chi.Router) {
 			r.Use(auth.RequireAuth(tokens, pool, cfg.CookieSecure))

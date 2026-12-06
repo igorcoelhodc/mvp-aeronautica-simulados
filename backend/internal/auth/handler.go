@@ -41,15 +41,33 @@ func NewHandler(
 }
 
 type UserResponse struct {
-	ID       string    `json:"id"`
-	Nome     string    `json:"nome"`
-	Email    string    `json:"email"`
-	Perfil   string    `json:"perfil"`
-	Ativo    bool      `json:"ativo"`
-	CriadoEm time.Time `json:"criado_em"`
+	ID            string    `json:"id"`
+	Nome          string    `json:"nome"`
+	Email         string    `json:"email"`
+	Perfil        string    `json:"perfil"`
+	Ativo         bool      `json:"ativo"`
+	TemaPreferido string    `json:"tema_preferido"`
+	CriadoEm      time.Time `json:"criado_em"`
 }
 
-const currentTermsVersion = "2026-12"
+const (
+	currentTermsVersion = "2026-12"
+	DefaultTheme        = "padrao"
+)
+
+// IsValidTheme valida estritamente o slug de tema contra a allowlist fechada.
+func IsValidTheme(slug string) bool {
+	switch slug {
+	case "padrao", "radar", "noturna", "fumaca", "patrouille":
+		return true
+	default:
+		return false
+	}
+}
+
+type preferenciasRequest struct {
+	TemaPreferido string `json:"tema_preferido"`
+}
 
 type registerRequest struct {
 	Nome          string `json:"nome"`
@@ -170,11 +188,11 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	var tokenVersion int
 	err := h.pool.QueryRow(
 		r.Context(),
-		`SELECT id::text, nome, email, senha_hash, perfil, ativo, token_version, criado_em
+		`SELECT id::text, nome, email, senha_hash, perfil, ativo, COALESCE(tema_preferido, 'padrao'), token_version, criado_em
 		 FROM usuarios
 		 WHERE email = $1`,
 		email,
-	).Scan(&user.ID, &user.Nome, &user.Email, &senhaHash, &user.Perfil, &user.Ativo, &tokenVersion, &user.CriadoEm)
+	).Scan(&user.ID, &user.Nome, &user.Email, &senhaHash, &user.Perfil, &user.Ativo, &user.TemaPreferido, &tokenVersion, &user.CriadoEm)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			// Tempo constante: executa verificação Argon2id contra hash dummy pelo mesmo semáforo
@@ -238,11 +256,11 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	var user UserResponse
 	err := h.pool.QueryRow(
 		r.Context(),
-		`SELECT id::text, nome, email, perfil, ativo, criado_em
+		`SELECT id::text, nome, email, perfil, ativo, COALESCE(tema_preferido, 'padrao'), criado_em
 		 FROM usuarios
 		 WHERE id = $1::uuid`,
 		claims.Subject,
-	).Scan(&user.ID, &user.Nome, &user.Email, &user.Perfil, &user.Ativo, &user.CriadoEm)
+	).Scan(&user.ID, &user.Nome, &user.Email, &user.Perfil, &user.Ativo, &user.TemaPreferido, &user.CriadoEm)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			writeJSONError(w, http.StatusUnauthorized, "Usuário não encontrado.")
@@ -362,6 +380,52 @@ func (h *Handler) AlterarSenha(w http.ResponseWriter, r *http.Request) {
 
 	writeJSON(w, http.StatusOK, map[string]string{
 		"message": "Senha alterada com sucesso!",
+	})
+}
+
+// UpdatePreferencias atualiza preferências visuais do usuário autenticado (qualquer perfil).
+func (h *Handler) UpdatePreferencias(w http.ResponseWriter, r *http.Request) {
+	claims, ok := ClaimsFromContext(r.Context())
+	if !ok {
+		writeJSONError(w, http.StatusUnauthorized, "Usuário não autenticado.")
+		return
+	}
+
+	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
+
+	var req preferenciasRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "Corpo JSON inválido.")
+		return
+	}
+
+	tema := strings.TrimSpace(req.TemaPreferido)
+	if !IsValidTheme(tema) {
+		writeJSONError(w, http.StatusBadRequest, "Tema inválido.")
+		return
+	}
+
+	var updatedTheme string
+	err := h.pool.QueryRow(
+		r.Context(),
+		`UPDATE usuarios
+		 SET tema_preferido = $1
+		 WHERE id = $2::uuid
+		 RETURNING tema_preferido`,
+		tema,
+		claims.Subject,
+	).Scan(&updatedTheme)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			writeJSONError(w, http.StatusUnauthorized, "Usuário não encontrado.")
+			return
+		}
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao salvar preferência de tema.")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]string{
+		"tema_preferido": updatedTheme,
 	})
 }
 

@@ -1243,11 +1243,39 @@ function bootstrapAdminPage() {
     color: 'rgba(44, 62, 80, 0.06)',
   };
 
+  let lastMetricasData = null;
+
+  function getAdminChartTokens() {
+    const styles = getComputedStyle(document.documentElement);
+    const readVar = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
+    return {
+      line: readVar('--chart-line', '#1E88E5'),
+      fill: readVar('--color-primary-soft', 'rgba(30, 136, 229, 0.12)'),
+      accent: readVar('--color-accent', '#FF6D00'),
+      accentFill: readVar('--color-accent-soft', 'rgba(255, 109, 0, 0.1)'),
+      grid: readVar('--chart-grid', 'rgba(44, 62, 80, 0.06)'),
+      text: readVar('--chart-text', '#64748B'),
+      legend: readVar('--text-primary', '#2C3E50'),
+      surface: readVar('--bg-surface', '#FFFFFF'),
+      success: readVar('--status-success', '#059669'),
+    };
+  }
+
   function renderMetricasCharts(data) {
+    lastMetricasData = data;
     if (typeof window.Chart === 'undefined') {
       showFeedback(metricasFeedback, 'Chart.js não pôde ser carregado. Verifique a conexão com o CDN.');
       return;
     }
+
+    const theme = getAdminChartTokens();
+    const axisTick = {
+      color: theme.text,
+      font: { family: "'Inter', sans-serif", size: 11 },
+    };
+    const gridStyle = {
+      color: theme.grid,
+    };
 
     const serie = data?.serie_diaria || [];
     const dispositivos = data?.dispositivos || [];
@@ -1270,26 +1298,26 @@ function bootstrapAdminPage() {
               {
                 label: 'Sessões',
                 data: sessoesData,
-                borderColor: '#1E88E5',
-                backgroundColor: 'rgba(30, 136, 229, 0.12)',
+                borderColor: theme.line,
+                backgroundColor: theme.fill,
                 borderWidth: 2.25,
                 fill: true,
                 tension: 0.36,
                 pointRadius: 3,
                 pointHoverRadius: 5,
-                pointBackgroundColor: '#1E88E5',
+                pointBackgroundColor: theme.line,
               },
               {
                 label: 'Visitantes únicos',
                 data: unicosData,
-                borderColor: '#FF6D00',
-                backgroundColor: 'rgba(255, 109, 0, 0.07)',
+                borderColor: theme.accent,
+                backgroundColor: theme.accentFill,
                 borderWidth: 2.25,
                 fill: true,
                 tension: 0.36,
                 pointRadius: 3,
                 pointHoverRadius: 5,
-                pointBackgroundColor: '#FF6D00',
+                pointBackgroundColor: theme.accent,
               },
             ],
           },
@@ -1303,18 +1331,18 @@ function bootstrapAdminPage() {
                 labels: {
                   usePointStyle: true,
                   boxWidth: 8,
-                  color: '#2C3E50',
+                  color: theme.legend,
                   font: { family: "'Inter', sans-serif", size: 12, weight: '500' },
                 },
               },
               tooltip: CHART_TOOLTIP_STYLE,
             },
             scales: {
-              x: { grid: { display: false }, ticks: CHART_AXIS_TICK },
+              x: { grid: { display: false }, ticks: axisTick },
               y: {
                 beginAtZero: true,
-                grid: CHART_GRID_STYLE,
-                ticks: { ...CHART_AXIS_TICK, precision: 0 },
+                grid: gridStyle,
+                ticks: { ...axisTick, precision: 0 },
               },
             },
           },
@@ -1322,7 +1350,17 @@ function bootstrapAdminPage() {
       } else {
         chartSerieDiaria.data.labels = labels;
         chartSerieDiaria.data.datasets[0].data = sessoesData;
+        chartSerieDiaria.data.datasets[0].borderColor = theme.line;
+        chartSerieDiaria.data.datasets[0].backgroundColor = theme.fill;
+        chartSerieDiaria.data.datasets[0].pointBackgroundColor = theme.line;
         chartSerieDiaria.data.datasets[1].data = unicosData;
+        chartSerieDiaria.data.datasets[1].borderColor = theme.accent;
+        chartSerieDiaria.data.datasets[1].backgroundColor = theme.accentFill;
+        chartSerieDiaria.data.datasets[1].pointBackgroundColor = theme.accent;
+        chartSerieDiaria.options.plugins.legend.labels.color = theme.legend;
+        chartSerieDiaria.options.scales.x.ticks = axisTick;
+        chartSerieDiaria.options.scales.y.grid = gridStyle;
+        chartSerieDiaria.options.scales.y.ticks = { ...axisTick, precision: 0 };
         chartSerieDiaria.update('none');
       }
     }
@@ -1332,7 +1370,7 @@ function bootstrapAdminPage() {
       emptyDispositivos?.classList.toggle('hidden', dispositivos.length > 0);
       const labels = dispositivos.map((d) => formatDispositivoLabel(d.dispositivo_tipo));
       const values = dispositivos.map((d) => d.total_sessoes);
-      const colors = ['#1E88E5', '#00ACC1', '#FF6D00', '#64748B'];
+      const colors = [theme.line, theme.success, theme.accent, theme.text];
 
       if (!chartDispositivos) {
         chartDispositivos = new window.Chart(canvasDispositivos, {
@@ -1344,7 +1382,7 @@ function bootstrapAdminPage() {
                 data: values,
                 backgroundColor: colors,
                 borderWidth: 2.5,
-                borderColor: '#FFFFFF',
+                borderColor: theme.surface,
                 hoverOffset: 4,
               },
             ],
@@ -1359,7 +1397,7 @@ function bootstrapAdminPage() {
                 labels: {
                   usePointStyle: true,
                   boxWidth: 8,
-                  color: '#2C3E50',
+                  color: theme.legend,
                   font: { family: "'Inter', sans-serif", size: 12, weight: '500' },
                 },
               },
@@ -1370,6 +1408,9 @@ function bootstrapAdminPage() {
       } else {
         chartDispositivos.data.labels = labels;
         chartDispositivos.data.datasets[0].data = values;
+        chartDispositivos.data.datasets[0].backgroundColor = colors;
+        chartDispositivos.data.datasets[0].borderColor = theme.surface;
+        chartDispositivos.options.plugins.legend.labels.color = theme.legend;
         chartDispositivos.update('none');
       }
     }
@@ -1389,8 +1430,8 @@ function bootstrapAdminPage() {
               {
                 label: 'Sessões',
                 data: values,
-                backgroundColor: 'rgba(30, 136, 229, 0.85)',
-                hoverBackgroundColor: '#1565C0',
+                backgroundColor: theme.line,
+                hoverBackgroundColor: theme.line,
                 borderRadius: 8,
                 maxBarThickness: 24,
               },
@@ -1407,16 +1448,21 @@ function bootstrapAdminPage() {
             scales: {
               x: {
                 beginAtZero: true,
-                grid: CHART_GRID_STYLE,
-                ticks: { ...CHART_AXIS_TICK, precision: 0 },
+                grid: gridStyle,
+                ticks: { ...axisTick, precision: 0 },
               },
-              y: { grid: { display: false }, ticks: CHART_AXIS_TICK },
+              y: { grid: { display: false }, ticks: axisTick },
             },
           },
         });
       } else {
         chartLocalidades.data.labels = labels;
         chartLocalidades.data.datasets[0].data = values;
+        chartLocalidades.data.datasets[0].backgroundColor = theme.line;
+        chartLocalidades.data.datasets[0].hoverBackgroundColor = theme.line;
+        chartLocalidades.options.scales.x.grid = gridStyle;
+        chartLocalidades.options.scales.x.ticks = { ...axisTick, precision: 0 };
+        chartLocalidades.options.scales.y.ticks = axisTick;
         chartLocalidades.update('none');
       }
     }
@@ -1436,8 +1482,8 @@ function bootstrapAdminPage() {
               {
                 label: 'Acessos',
                 data: values,
-                backgroundColor: 'rgba(255, 109, 0, 0.85)',
-                hoverBackgroundColor: '#E65100',
+                backgroundColor: theme.accent,
+                hoverBackgroundColor: theme.accent,
                 borderRadius: 8,
                 maxBarThickness: 24,
               },
@@ -1454,20 +1500,31 @@ function bootstrapAdminPage() {
             scales: {
               x: {
                 beginAtZero: true,
-                grid: CHART_GRID_STYLE,
-                ticks: { ...CHART_AXIS_TICK, precision: 0 },
+                grid: gridStyle,
+                ticks: { ...axisTick, precision: 0 },
               },
-              y: { grid: { display: false }, ticks: CHART_AXIS_TICK },
+              y: { grid: { display: false }, ticks: axisTick },
             },
           },
         });
       } else {
         chartPaginas.data.labels = labels;
         chartPaginas.data.datasets[0].data = values;
+        chartPaginas.data.datasets[0].backgroundColor = theme.accent;
+        chartPaginas.data.datasets[0].hoverBackgroundColor = theme.accent;
+        chartPaginas.options.scales.x.grid = gridStyle;
+        chartPaginas.options.scales.x.ticks = { ...axisTick, precision: 0 };
+        chartPaginas.options.scales.y.ticks = axisTick;
         chartPaginas.update('none');
       }
     }
   }
+
+  window.addEventListener('aa:theme-changed', () => {
+    if (lastMetricasData) {
+      renderMetricasCharts(lastMetricasData);
+    }
+  });
 
   async function loadMetricas({ silent = false } = {}) {
     const dias = Number(metricasDiasSelect?.value || 7);

@@ -1,10 +1,12 @@
-const CACHE_NAME = 'aero-static-v1';
+const CACHE_NAME = 'aero-static-v2';
 
 const PRECACHE_URLS = [
   './offline.html',
   './css/fonts.css',
   './css/tailwind.css',
   './css/theme.css',
+  './js/theme-init.js',
+  './js/theme.js',
   './favicon.svg',
   './icons/icon-192.png',
   './manifest.webmanifest',

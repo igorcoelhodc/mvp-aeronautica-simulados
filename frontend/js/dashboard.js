@@ -616,13 +616,29 @@ function bootstrapDashboard() {
       );
   }
 
+  let lastChartSimulados = [];
+
+  function getChartThemeTokens() {
+    const styles = getComputedStyle(document.documentElement);
+    const readVar = (name, fallback) => styles.getPropertyValue(name).trim() || fallback;
+    return {
+      line: readVar('--chart-line', '#1E88E5'),
+      fill: readVar('--color-primary-soft', 'rgba(30, 136, 229, 0.14)'),
+      grid: readVar('--chart-grid', 'rgba(44, 62, 80, 0.08)'),
+      text: readVar('--chart-text', '#54667A'),
+      surface: readVar('--bg-surface', '#FFFFFF'),
+      meta: readVar('--status-success', '#059669'),
+    };
+  }
+
   function renderDesempenhoChart(finalizadosAsc) {
+    lastChartSimulados = Array.isArray(finalizadosAsc) ? finalizadosAsc : [];
     if (desempenhoChart) {
       desempenhoChart.destroy();
       desempenhoChart = null;
     }
 
-    if (!finalizadosAsc.length) {
+    if (!lastChartSimulados.length) {
       desempenhoChartWrap?.classList.add('hidden');
       desempenhoEmpty?.classList.remove('hidden');
       return;
@@ -633,11 +649,12 @@ function bootstrapDashboard() {
 
     if (!desempenhoCanvas || typeof window.Chart !== 'function') return;
 
-    const labels = finalizadosAsc.map((sim) =>
+    const theme = getChartThemeTokens();
+    const labels = lastChartSimulados.map((sim) =>
       formatShortDate(sim.finalizado_em || sim.iniciado_em)
     );
-    const notas = finalizadosAsc.map((sim) => Number(sim.nota_percentual ?? 0));
-    const metaSeries = finalizadosAsc.map(() => 70);
+    const notas = lastChartSimulados.map((sim) => Number(sim.nota_percentual ?? 0));
+    const metaSeries = lastChartSimulados.map(() => 70);
 
     desempenhoChart = new window.Chart(desempenhoCanvas, {
       type: 'line',
@@ -647,13 +664,13 @@ function bootstrapDashboard() {
           {
             label: 'Nota (%)',
             data: notas,
-            borderColor: '#1E88E5',
-            backgroundColor: 'rgba(30, 136, 229, 0.14)',
+            borderColor: theme.line,
+            backgroundColor: theme.fill,
             borderWidth: 2.5,
             pointRadius: 5,
             pointHoverRadius: 7,
-            pointBackgroundColor: '#1E88E5',
-            pointBorderColor: '#FFFFFF',
+            pointBackgroundColor: theme.line,
+            pointBorderColor: theme.surface,
             pointBorderWidth: 2,
             fill: true,
             tension: 0.25,
@@ -661,7 +678,7 @@ function bootstrapDashboard() {
           {
             label: 'Meta ANAC (70%)',
             data: metaSeries,
-            borderColor: 'rgba(5, 150, 105, 0.6)',
+            borderColor: theme.meta,
             borderWidth: 1.5,
             borderDash: [6, 4],
             pointRadius: 0,
@@ -683,6 +700,7 @@ function bootstrapDashboard() {
             align: 'end',
             labels: {
               boxWidth: 12,
+              color: theme.text,
               usePointStyle: true,
               font: { family: 'Inter, sans-serif', size: 11 },
             },
@@ -695,7 +713,7 @@ function bootstrapDashboard() {
               },
               afterLabel(ctx) {
                 if (ctx.datasetIndex !== 0) return '';
-                const sim = finalizadosAsc[ctx.dataIndex];
+                const sim = lastChartSimulados[ctx.dataIndex];
                 if (!sim) return '';
                 return `${sim.categoria_licenca} • ${sim.categoria_materia} (${
                   sim.acertos ?? 0
@@ -708,6 +726,7 @@ function bootstrapDashboard() {
           x: {
             grid: { display: false },
             ticks: {
+              color: theme.text,
               maxTicksLimit: 6,
               autoSkip: true,
               maxRotation: 0,
@@ -718,6 +737,7 @@ function bootstrapDashboard() {
             min: 0,
             max: 100,
             ticks: {
+              color: theme.text,
               stepSize: 20,
               callback(value) {
                 return `${value}%`;
@@ -725,13 +745,19 @@ function bootstrapDashboard() {
               font: { family: 'Inter, sans-serif', size: 11 },
             },
             grid: {
-              color: 'rgba(44, 62, 80, 0.08)',
+              color: theme.grid,
             },
           },
         },
       },
     });
   }
+
+  window.addEventListener('aa:theme-changed', () => {
+    if (lastChartSimulados.length > 0) {
+      renderDesempenhoChart(lastChartSimulados);
+    }
+  });
 
   function populateFiltroMaterias(selectedLicenca) {
     if (!filtroMateria) return;

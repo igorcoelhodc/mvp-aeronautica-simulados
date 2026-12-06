@@ -210,6 +210,10 @@ function bootstrapAuth() {
 
         const meData = await apiRequest('/auth/me', { method: 'GET' });
         const usuario = meData?.usuario || data.usuario;
+        if (usuario?.tema_preferido) {
+          const { syncThemeFromLogin } = await import('./theme.js');
+          syncThemeFromLogin(usuario.tema_preferido);
+        }
 
         if (usuario?.perfil === 'ADMIN' || usuario?.perfil === 'INSTRUTOR') {
           showSession(usuario);
