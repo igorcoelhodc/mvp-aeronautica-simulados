@@ -91,7 +91,9 @@ function createBrandLink() {
 
   const iconBox = document.createElement('div');
   iconBox.className =
-    'w-9 h-9 sm:w-10 sm:h-10 shrink-0 bg-gradient-to-br from-primary to-[#1565C0] text-white rounded-xl shadow-sm shadow-primary/25 flex items-center justify-center transform group-hover:rotate-6 group-hover:scale-105 transition-transform duration-300';
+    'w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl shadow-sm flex items-center justify-center transform group-hover:rotate-6 group-hover:scale-105 transition-transform duration-300';
+  iconBox.style.backgroundColor = 'var(--color-primary)';
+  iconBox.style.color = 'var(--text-on-primary)';
   iconBox.appendChild(createIcon('airplane', 'w-5 h-5'));
 
   const label = document.createElement('span');
@@ -141,7 +143,7 @@ function createUserChip(usuario, isCurador) {
   const isInstrutor = usuario?.perfil === 'INSTRUTOR';
   const chip = document.createElement('div');
   chip.className =
-    'inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-white/80 border border-carbon/10 shadow-xs max-w-[240px] min-w-0';
+    'inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full surface-card shadow-xs max-w-[240px] min-w-0';
 
   const avatar = document.createElement('span');
   avatar.className = isCurador
@@ -188,7 +190,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   // Links centrais (Desktop — estritamente ocultos em mobile)
   const desktopLinks = document.createElement('div');
   desktopLinks.className =
-    'hidden md:flex items-center gap-1.5 px-2 py-1 rounded-full bg-white/60 border border-carbon/5 backdrop-blur-md min-w-0';
+    'hidden md:flex items-center gap-1.5 px-2 py-1 rounded-full bg-theme-muted border border-theme min-w-0';
 
   desktopLinks.appendChild(
     createNavLink('./index.html', 'Início', 'home', activePage === 'index', false)
@@ -241,7 +243,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     const logoutBtn = document.createElement('button');
     logoutBtn.type = 'button';
-    logoutBtn.className = 'btn btn-secondary btn-sm !rounded-full hover:!text-red-600 hover:!border-red-200';
+    logoutBtn.className = 'btn btn-danger btn-sm !rounded-full';
     logoutBtn.append(createIcon('logout', 'w-4 h-4'), document.createTextNode('Sair'));
     logoutBtn.addEventListener('click', handleLogout);
 
@@ -266,7 +268,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   mobileBtn.setAttribute('aria-expanded', 'false');
   mobileBtn.setAttribute('aria-controls', 'mobile-menu');
   mobileBtn.className =
-    'md:hidden shrink-0 w-10 h-10 rounded-xl bg-white/80 border border-carbon/10 text-carbon hover:text-primary flex items-center justify-center transition-colors';
+    'md:hidden shrink-0 w-10 h-10 rounded-xl surface-card text-carbon hover:text-primary flex items-center justify-center transition-colors';
   mobileBtn.appendChild(createIcon('menu', 'w-5 h-5'));
 
   inner.append(brand, desktopLinks, desktopActions, mobileBtn);
@@ -419,7 +421,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     const startHidden =
       bottomNavHiddenOverride !== null ? bottomNavHiddenOverride : activePage === 'simulado';
 
-    bottomNav.className = `md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-lg${
+    bottomNav.className = `md:hidden fixed bottom-0 inset-x-0 z-40 surface-elevated border-t border-theme shadow-lg${
       startHidden ? ' hidden' : ''
     }`;
     bottomNav.style.paddingBottom = 'env(safe-area-inset-bottom)';

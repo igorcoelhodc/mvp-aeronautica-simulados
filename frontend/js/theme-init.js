@@ -1,10 +1,10 @@
 (function () {
   var THEME_COLORS = {
     padrao: '#1E88E5',
-    radar: '#06100C',
-    noturna: '#0B1120',
-    fumaca: '#0F5132',
-    patrouille: '#0B1F4B',
+    noturna: '#0F172A',
+    radar: '#059669',
+    patrouille: '#1D4ED8',
+    fumaca: '#15803D',
   };
 
   var slug = 'padrao';

@@ -86,7 +86,7 @@
         <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div class="space-y-2">
                 <h1 class="font-poppins font-extrabold text-3xl md:text-4xl text-carbon tracking-tight">
-                    Painel <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#00ACC1]">Administrativo</span>
+                    Painel <span class="theme-gradient-text">Administrativo</span>
                 </h1>
                 <p class="text-carbon/70 text-sm md:text-base max-w-2xl">
                     Selecione um módulo abaixo para gerenciar bancas/matérias, cadastrar questões comentadas, liberar contas de alunos ou acompanhar métricas em tempo real.
@@ -98,7 +98,7 @@
         <section aria-label="Menu do painel administrativo" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
             <!-- Card 1: Categorias -->
             <div data-admin-only="true" class="flex flex-col">
-                <button type="button" data-admin-card="categorias" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
+                <button type="button" data-admin-card="categorias" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-theme flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
                         <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -124,7 +124,7 @@
 
             <!-- Card 2: Nova Questão -->
             <div class="flex flex-col">
-                <button type="button" data-admin-card="nova-questao" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
+                <button type="button" data-admin-card="nova-questao" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-theme flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
                         <div class="w-11 h-11 rounded-2xl bg-accent/10 text-accent border border-accent/20 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -150,7 +150,7 @@
 
             <!-- Card 3: Banco de Questões -->
             <div class="flex flex-col">
-                <button type="button" data-admin-card="banco-questoes" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
+                <button type="button" data-admin-card="banco-questoes" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-theme flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
                         <div class="w-11 h-11 rounded-2xl bg-cyan-500/10 text-cyan-700 border border-cyan-500/20 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -176,7 +176,7 @@
 
             <!-- Card 4: Alunos -->
             <div data-admin-only="true" class="flex flex-col">
-                <button type="button" data-admin-card="alunos" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
+                <button type="button" data-admin-card="alunos" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-theme flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
                         <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -203,7 +203,7 @@
 
             <!-- Card 5: Métricas -->
             <div data-admin-only="true" class="flex flex-col">
-                <button type="button" data-admin-card="metricas" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-white/75 flex flex-col justify-between gap-4">
+                <button type="button" data-admin-card="metricas" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-theme flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
                         <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -246,7 +246,7 @@
         <div id="admin-desktop-slot">
 
         <!-- PAINEL 1: Categorias (Licença + Matéria) -->
-        <section id="painel-categorias" data-admin-panel="categorias" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80 space-y-6">
+        <section id="painel-categorias" data-admin-panel="categorias" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-theme space-y-6">
             <div class="flex items-start sm:items-center gap-3.5 pb-4 border-b border-carbon/8">
                 <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -304,7 +304,7 @@
         </section>
 
         <!-- PAINEL 2: Formulário de Cadastro / Edição de Questões Comentadas -->
-        <section id="painel-nova-questao" data-admin-panel="nova-questao" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80">
+        <section id="painel-nova-questao" data-admin-panel="nova-questao" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-theme">
             <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-carbon/8">
                 <div class="flex items-start sm:items-center gap-3.5">
                     <div class="w-11 h-11 rounded-2xl bg-accent/10 text-accent border border-accent/20 flex items-center justify-center shrink-0">
@@ -359,7 +359,7 @@
                             <span data-image-btn-label>Anexar imagem</span>
                         </button>
                         <span data-image-status class="text-xs text-carbon/65"></span>
-                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl bg-white border border-primary/25 shadow-xs">
+                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl surface-elevated border border-primary/25 shadow-xs">
                             <img data-image-preview alt="Preview do enunciado" class="h-12 w-16 object-cover rounded-lg border border-carbon/10">
                             <button type="button" data-image-remove title="Remover imagem" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -372,7 +372,7 @@
                     </div>
                 </div>
 
-                <div class="surface-card p-4 bg-white/80 space-y-2">
+                <div class="surface-card p-4 surface-elevated space-y-2">
                     <label for="alternativa_a" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Alternativa A</label>
                     <input id="alternativa_a" name="alternativa_a" type="text" required placeholder="Texto da alternativa A" class="input-field">
                     <div data-image-field="alternativa_a_imagem_url" class="pt-1 flex flex-wrap items-center gap-2.5">
@@ -387,7 +387,7 @@
                             <span data-image-btn-label>Anexar imagem</span>
                         </button>
                         <span data-image-status class="text-xs text-carbon/65"></span>
-                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl bg-white border border-primary/25">
+                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl surface-elevated border border-primary/25">
                             <img data-image-preview alt="Preview da alternativa A" class="h-10 w-14 object-cover rounded-lg border border-carbon/10">
                             <button type="button" data-image-remove title="Remover imagem" class="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -399,7 +399,7 @@
                     </div>
                 </div>
 
-                <div class="surface-card p-4 bg-white/80 space-y-2">
+                <div class="surface-card p-4 surface-elevated space-y-2">
                     <label for="alternativa_b" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Alternativa B</label>
                     <input id="alternativa_b" name="alternativa_b" type="text" required placeholder="Texto da alternativa B" class="input-field">
                     <div data-image-field="alternativa_b_imagem_url" class="pt-1 flex flex-wrap items-center gap-2.5">
@@ -414,7 +414,7 @@
                             <span data-image-btn-label>Anexar imagem</span>
                         </button>
                         <span data-image-status class="text-xs text-carbon/65"></span>
-                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl bg-white border border-primary/25">
+                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl surface-elevated border border-primary/25">
                             <img data-image-preview alt="Preview da alternativa B" class="h-10 w-14 object-cover rounded-lg border border-carbon/10">
                             <button type="button" data-image-remove title="Remover imagem" class="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -426,7 +426,7 @@
                     </div>
                 </div>
 
-                <div class="surface-card p-4 bg-white/80 space-y-2">
+                <div class="surface-card p-4 surface-elevated space-y-2">
                     <label for="alternativa_c" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Alternativa C</label>
                     <input id="alternativa_c" name="alternativa_c" type="text" required placeholder="Texto da alternativa C" class="input-field">
                     <div data-image-field="alternativa_c_imagem_url" class="pt-1 flex flex-wrap items-center gap-2.5">
@@ -441,7 +441,7 @@
                             <span data-image-btn-label>Anexar imagem</span>
                         </button>
                         <span data-image-status class="text-xs text-carbon/65"></span>
-                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl bg-white border border-primary/25">
+                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl surface-elevated border border-primary/25">
                             <img data-image-preview alt="Preview da alternativa C" class="h-10 w-14 object-cover rounded-lg border border-carbon/10">
                             <button type="button" data-image-remove title="Remover imagem" class="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -453,7 +453,7 @@
                     </div>
                 </div>
 
-                <div class="surface-card p-4 bg-white/80 space-y-2">
+                <div class="surface-card p-4 surface-elevated space-y-2">
                     <label for="alternativa_d" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Alternativa D</label>
                     <input id="alternativa_d" name="alternativa_d" type="text" required placeholder="Texto da alternativa D" class="input-field">
                     <div data-image-field="alternativa_d_imagem_url" class="pt-1 flex flex-wrap items-center gap-2.5">
@@ -468,7 +468,7 @@
                             <span data-image-btn-label>Anexar imagem</span>
                         </button>
                         <span data-image-status class="text-xs text-carbon/65"></span>
-                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl bg-white border border-primary/25">
+                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl surface-elevated border border-primary/25">
                             <img data-image-preview alt="Preview da alternativa D" class="h-10 w-14 object-cover rounded-lg border border-carbon/10">
                             <button type="button" data-image-remove title="Remover imagem" class="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -495,7 +495,7 @@
                             <span data-image-btn-label>Anexar imagem</span>
                         </button>
                         <span data-image-status class="text-xs text-carbon/65"></span>
-                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl bg-white border border-primary/25 shadow-xs">
+                        <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl surface-elevated border border-primary/25 shadow-xs">
                             <img data-image-preview alt="Preview do comentário" class="h-12 w-16 object-cover rounded-lg border border-carbon/10">
                             <button type="button" data-image-remove title="Remover imagem" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -528,7 +528,7 @@
         </section>
 
         <!-- PAINEL 3: Banco de Questões (Listagem, Filtros, Editar e Ativar/Desativar) -->
-        <section id="painel-banco-questoes" data-admin-panel="banco-questoes" class="hidden scroll-mt-24 admin-panel-enter surface-card rounded-[2rem] p-6 sm:p-8 bg-white/95 space-y-6">
+        <section id="painel-banco-questoes" data-admin-panel="banco-questoes" class="hidden scroll-mt-24 admin-panel-enter surface-card rounded-[2rem] p-6 sm:p-8 surface-elevated space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-carbon/8">
                 <div class="flex items-start sm:items-center gap-3.5">
                     <div class="w-11 h-11 rounded-2xl bg-cyan-500/10 text-cyan-700 border border-cyan-500/20 flex items-center justify-center shrink-0">
@@ -601,7 +601,7 @@
         </section>
 
         <!-- PAINEL 4: Gestão de Alunos e Reset de Senha -->
-        <section id="painel-alunos" data-admin-panel="alunos" class="hidden scroll-mt-24 admin-panel-enter surface-card rounded-[2rem] p-6 sm:p-8 bg-white/95 space-y-6">
+        <section id="painel-alunos" data-admin-panel="alunos" class="hidden scroll-mt-24 admin-panel-enter surface-card rounded-[2rem] p-6 sm:p-8 surface-elevated space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-carbon/8">
                 <div class="flex items-start sm:items-center gap-3.5">
                     <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
@@ -702,7 +702,7 @@
         </section>
 
         <!-- PAINEL 5: Métricas em Tempo Real (Chart.js + Polling 10s) -->
-        <section id="painel-metricas" data-admin-panel="metricas" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80 space-y-6">
+        <section id="painel-metricas" data-admin-panel="metricas" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-theme space-y-6">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-carbon/8">
                 <div class="flex items-start sm:items-center gap-3.5">
                     <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
@@ -742,7 +742,7 @@
 
             <!-- 4 KPIs Executivos -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="surface-card p-5 bg-white/95 space-y-1.5">
+                <div class="surface-card p-5 surface-elevated space-y-1.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Online agora</span>
                         <span class="relative flex h-3 w-3">
@@ -754,7 +754,7 @@
                     <p class="text-xs text-carbon/55">Sessões ativas nos últimos 90s</p>
                 </div>
 
-                <div class="surface-card p-5 bg-white/95 space-y-1.5">
+                <div class="surface-card p-5 surface-elevated space-y-1.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Sessões hoje</span>
                         <span class="text-primary">
@@ -770,7 +770,7 @@
                     <p id="kpi-autenticados-hoje" class="text-xs text-carbon/55">0 usuários autenticados hoje</p>
                 </div>
 
-                <div class="surface-card p-5 bg-white/95 space-y-1.5">
+                <div class="surface-card p-5 surface-elevated space-y-1.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Duração média</span>
                         <span class="text-accent">
@@ -784,7 +784,7 @@
                     <p class="text-xs text-carbon/55"> Permanência média no período</p>
                 </div>
 
-                <div class="surface-card p-5 bg-white/95 space-y-1.5">
+                <div class="surface-card p-5 surface-elevated space-y-1.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Páginas / sessão</span>
                         <span class="text-cyan-700">
@@ -803,7 +803,7 @@
 
             <!-- Gráficos Linha 1: Série Diária + Dispositivos -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                <div class="lg:col-span-2 surface-card p-5 bg-white space-y-3">
+                <div class="lg:col-span-2 surface-card p-5 surface-elevated space-y-3">
                     <div>
                         <h3 class="font-poppins font-bold text-base text-carbon">Acessos e Visitantes Únicos por Dia</h3>
                         <p class="text-xs text-carbon/55">Evolução diária de sessões totais e visitantes únicos (IP anonimizado).</p>
@@ -814,7 +814,7 @@
                     </div>
                 </div>
 
-                <div class="surface-card p-5 bg-white space-y-3">
+                <div class="surface-card p-5 surface-elevated space-y-3">
                     <div>
                         <h3 class="font-poppins font-bold text-base text-carbon">Dispositivos</h3>
                         <p class="text-xs text-carbon/55">Proporção entre Desktop, Mobile e Tablet.</p>
@@ -828,7 +828,7 @@
 
             <!-- Gráficos Linha 2: Top Localidades + Páginas Mais Acessadas -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div class="surface-card p-5 bg-white space-y-3">
+                <div class="surface-card p-5 surface-elevated space-y-3">
                     <div>
                         <h3 class="font-poppins font-bold text-base text-carbon">Top Localidades</h3>
                         <p class="text-xs text-carbon/55">Principais origens geográficas de acesso.</p>
@@ -839,7 +839,7 @@
                     </div>
                 </div>
 
-                <div class="surface-card p-5 bg-white space-y-3">
+                <div class="surface-card p-5 surface-elevated space-y-3">
                     <div>
                         <h3 class="font-poppins font-bold text-base text-carbon">Páginas Mais Acessadas</h3>
                         <p class="text-xs text-carbon/55">Ranking de visualizações por tela no período.</p>
@@ -858,8 +858,8 @@
 
     <!-- Modal de Reset de Senha do Aluno -->
     <div id="reset-senha-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" class="hidden fixed inset-0 z-[100] bg-carbon/70 backdrop-blur-md items-center justify-center p-4 sm:p-6 modal-backdrop-anim">
-        <div class="relative w-full max-w-lg glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80 space-y-5 modal-panel-anim">
-            <button id="reset-modal-close" type="button" aria-label="Fechar modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 text-carbon/65 hover:text-carbon hover:bg-slate-200/70 transition-colors flex items-center justify-center">
+        <div class="relative w-full max-w-lg glass-strong rounded-[2rem] p-6 sm:p-8 border border-theme space-y-5 modal-panel-anim">
+            <button id="reset-modal-close" type="button" aria-label="Fechar modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-theme-muted text-carbon/65 hover:text-carbon hover:bg-slate-200/70 transition-colors flex items-center justify-center">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M18 6 6 18"></path>
                     <path d="m6 6 12 12"></path>

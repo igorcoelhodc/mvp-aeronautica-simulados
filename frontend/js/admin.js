@@ -721,8 +721,7 @@ function bootstrapAdminPage() {
       } else {
         const reactivateBtn = document.createElement('button');
         reactivateBtn.type = 'button';
-        reactivateBtn.className =
-          'btn btn-secondary btn-sm !py-1.5 !px-3 !text-emerald-700 !border-emerald-200 hover:!bg-emerald-50';
+        reactivateBtn.className = 'btn btn-secondary btn-sm !py-1.5 !px-3 badge-success';
         reactivateBtn.append(createIcon('eye', 'w-3.5 h-3.5'), document.createTextNode('Ativar'));
         reactivateBtn.addEventListener('click', () => handleReativarQuestao(q));
         actions.appendChild(reactivateBtn);
@@ -753,16 +752,16 @@ function bootstrapAdminPage() {
         const isCorrect = q.gabarito === letra;
         const altItem = document.createElement('div');
         altItem.className = isCorrect
-          ? 'p-3.5 rounded-xl border border-primary/40 bg-primary/[0.07] text-carbon font-medium'
-          : 'p-3.5 rounded-xl border border-carbon/10 bg-white text-carbon/85';
+          ? 'p-3.5 rounded-xl border border-primary/40 bg-primary/10 text-theme-primary font-medium'
+          : 'p-3.5 rounded-xl border questao-option text-theme-muted';
 
         const textLine = document.createElement('div');
         textLine.className = 'flex items-start gap-2';
 
         const chip = document.createElement('span');
         chip.className = isCorrect
-          ? 'w-6 h-6 rounded-lg bg-primary text-white font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5'
-          : 'w-6 h-6 rounded-lg bg-slate-100 text-carbon/70 font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
+          ? 'w-6 h-6 rounded-lg bg-primary text-[var(--text-on-primary)] font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5'
+          : 'w-6 h-6 rounded-lg bg-theme-muted text-theme-muted font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
         chip.textContent = letra;
 
         const span = document.createElement('span');
@@ -780,7 +779,7 @@ function bootstrapAdminPage() {
 
       const comentarioBox = document.createElement('div');
       comentarioBox.className =
-        'p-3.5 rounded-xl bg-white border-l-4 border-primary text-xs sm:text-sm text-carbon/85 leading-relaxed';
+        'p-3.5 surface-elevated border-l-4 border-primary text-xs sm:text-sm text-theme-muted leading-relaxed';
 
       const comText = document.createElement('div');
       const comLabel = document.createElement('strong');
@@ -826,7 +825,7 @@ function bootstrapAdminPage() {
 
       const iconWrap = document.createElement('div');
       iconWrap.className =
-        'w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center mx-auto';
+        'w-11 h-11 rounded-2xl badge-success flex items-center justify-center mx-auto';
       iconWrap.appendChild(createIcon('users', 'w-5 h-5'));
 
       const title = document.createElement('p');
@@ -853,7 +852,7 @@ function bootstrapAdminPage() {
       const avatar = document.createElement('span');
       avatar.className = aluno.ativo
         ? 'w-10 h-10 rounded-2xl bg-primary/12 text-primary font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5'
-        : 'w-10 h-10 rounded-2xl bg-red-50 text-red-600 border border-red-100 font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5';
+        : 'w-10 h-10 rounded-2xl badge-danger font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5';
       avatar.textContent = extractInitials(aluno.nome);
 
       const metaWrap = document.createElement('div');

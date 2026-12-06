@@ -99,7 +99,7 @@
                 </div>
 
                 <h1 class="font-poppins font-extrabold text-2xl sm:text-3xl md:text-4xl text-carbon tracking-tight break-words">
-                    Olá, <span id="welcome-name" class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#00ACC1]">Piloto</span>.
+                    Olá, <span id="welcome-name" class="theme-gradient-text">Piloto</span>.
                 </h1>
                 <p class="text-sm sm:text-base text-carbon/70 max-w-xl">
                     20 questões • 30 min • aprovação 70%
@@ -107,15 +107,15 @@
             </div>
 
             <div class="grid grid-cols-3 gap-2 sm:gap-4 w-full lg:w-auto shrink-0 min-w-0">
-                <div class="surface-card p-3 sm:p-4 sm:px-5 text-center bg-white min-w-0">
+                <div class="surface-card p-3 sm:p-4 sm:px-5 text-center surface-elevated min-w-0">
                     <div id="stat-simulados" class="font-poppins font-extrabold text-xl sm:text-3xl text-primary tabular-nums">0</div>
                     <div class="text-[11px] sm:text-xs font-medium text-carbon/65 mt-1 truncate">Simulados</div>
                 </div>
-                <div class="surface-card p-3 sm:p-4 sm:px-5 text-center bg-white min-w-0">
+                <div class="surface-card p-3 sm:p-4 sm:px-5 text-center surface-elevated min-w-0">
                     <div id="stat-media" class="font-poppins font-extrabold text-xl sm:text-3xl text-accent tabular-nums">0%</div>
                     <div class="text-[11px] sm:text-xs font-medium text-carbon/65 mt-1 truncate">Média geral</div>
                 </div>
-                <div class="surface-card p-3 sm:p-4 sm:px-5 text-center bg-white min-w-0">
+                <div class="surface-card p-3 sm:p-4 sm:px-5 text-center surface-elevated min-w-0">
                     <div id="stat-aprovacoes" class="font-poppins font-extrabold text-xl sm:text-3xl text-emerald-600 tabular-nums">0</div>
                     <div class="text-[11px] sm:text-xs font-medium text-carbon/65 mt-1 truncate">Aprovações</div>
                 </div>
@@ -123,7 +123,7 @@
         </section>
 
         <!-- Configurar e Iniciar Novo Simulado -->
-        <section id="novo-simulado" class="glass rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 border border-white/75 space-y-5 min-w-0">
+        <section id="novo-simulado" class="glass rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 border border-theme space-y-5 min-w-0">
             <div class="flex items-start sm:items-center gap-3.5 min-w-0">
                 <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -167,7 +167,7 @@
         </section>
 
         <!-- Desempenho do Aluno (Gráfico + Filtros + Médias por Matéria) -->
-        <section id="secao-desempenho" class="hidden glass rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 border border-white/75 space-y-5 min-w-0">
+        <section id="secao-desempenho" class="hidden glass rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 border border-theme space-y-5 min-w-0">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 min-w-0">
                 <div class="flex items-start sm:items-center gap-3.5 min-w-0">
                     <div class="w-11 h-11 rounded-2xl bg-cyan-500/10 text-cyan-700 border border-cyan-500/20 flex items-center justify-center shrink-0">
@@ -209,7 +209,7 @@
             </div>
 
             <!-- Gráfico com altura controlada -->
-            <div class="surface-card p-3 sm:p-5 bg-white/90 min-w-0">
+            <div class="surface-card p-3 sm:p-5 surface-elevated min-w-0">
                 <div id="desempenho-chart-wrap" class="relative h-64 sm:h-72 w-full min-w-0">
                     <canvas id="desempenho-chart" aria-label="Gráfico de evolução do desempenho do aluno"></canvas>
                 </div>
@@ -228,7 +228,7 @@
         </section>
 
         <!-- Histórico de Simulados -->
-        <section id="historico" class="surface-card rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 bg-white/95 space-y-5 sm:space-y-6 min-w-0">
+        <section id="historico" class="surface-card rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 surface-elevated space-y-5 sm:space-y-6 min-w-0">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-carbon/8 min-w-0">
                 <div class="flex items-start sm:items-center gap-3.5 min-w-0">
                     <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
@@ -255,8 +255,8 @@
 
     <!-- Modal Alterar Senha (visível exclusivamente para ALUNO) -->
     <div id="alterar-senha-modal" role="dialog" aria-modal="true" aria-labelledby="alterar-senha-title" class="hidden fixed inset-0 z-[100] bg-carbon/70 backdrop-blur-md items-center justify-center p-4 sm:p-6 modal-backdrop-anim">
-        <div class="relative w-full max-w-md glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80 space-y-5 modal-panel-anim">
-            <button id="alterar-senha-close" type="button" aria-label="Fechar modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 text-carbon/65 hover:text-carbon hover:bg-slate-200/70 transition-colors flex items-center justify-center">
+        <div class="relative w-full max-w-md glass-strong rounded-[2rem] p-6 sm:p-8 border border-theme space-y-5 modal-panel-anim">
+            <button id="alterar-senha-close" type="button" aria-label="Fechar modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-theme-muted text-carbon/65 hover:text-carbon hover:bg-slate-200/70 transition-colors flex items-center justify-center">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M18 6 6 18"></path>
                     <path d="m6 6 12 12"></path>

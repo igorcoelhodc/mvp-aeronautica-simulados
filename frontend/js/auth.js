@@ -66,7 +66,7 @@ function bootstrapAuth() {
 
     tabButtons.forEach((btn) => {
       const isActive = btn.dataset.authTab === currentMode;
-      btn.classList.toggle('bg-white', isActive);
+      btn.classList.toggle('auth-tab-active', isActive);
       btn.classList.toggle('text-primary', isActive);
       btn.classList.toggle('shadow-xs', isActive);
       btn.classList.toggle('text-carbon/65', !isActive);

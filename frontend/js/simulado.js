@@ -292,13 +292,13 @@ function bootstrapSimulado() {
 
       if (isCurrent) {
         btn.className =
-          'w-10 h-10 rounded-xl font-poppins font-bold text-sm bg-primary text-white shadow-sm shadow-primary/30 ring-2 ring-primary/25 transition-all';
+          'w-10 h-10 rounded-xl font-poppins font-bold text-sm bg-primary text-[var(--text-on-primary)] shadow-sm ring-2 ring-primary/25 transition-all';
       } else if (isAnswered) {
         btn.className =
           'w-10 h-10 rounded-xl font-poppins font-semibold text-sm bg-primary/12 text-primary border border-primary/30 hover:bg-primary/20 transition-all';
       } else {
         btn.className =
-          'w-10 h-10 rounded-xl font-poppins font-medium text-sm bg-white text-carbon/70 border border-carbon/12 hover:border-primary/45 hover:text-primary transition-all';
+          'w-10 h-10 rounded-xl font-poppins font-medium text-sm surface-card text-carbon/70 hover:border-primary/45 hover:text-primary transition-all';
       }
 
       btn.addEventListener('click', () => {
@@ -357,8 +357,8 @@ function bootstrapSimulado() {
 
         const letterBadge = document.createElement('span');
         letterBadge.className = isSelected
-          ? 'w-8 h-8 rounded-xl bg-primary text-white font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-xs'
-          : 'w-8 h-8 rounded-xl bg-slate-100 border border-carbon/12 text-carbon/75 font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5';
+          ? 'w-8 h-8 rounded-xl bg-primary text-[var(--text-on-primary)] font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-xs'
+          : 'w-8 h-8 rounded-xl bg-theme-muted border border-theme text-carbon/75 font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5';
         letterBadge.textContent = letra;
 
         const contentWrap = document.createElement('div');
@@ -520,10 +520,10 @@ function bootstrapSimulado() {
       const emBranco = !item.alternativa_marcada;
       const card = document.createElement('article');
       card.className = item.correta
-        ? 'rounded-2xl p-4 sm:p-6 border border-emerald-200 bg-emerald-50/25 space-y-4 min-w-0'
+        ? 'surface-card questao-option-correct p-4 sm:p-6 space-y-4 min-w-0'
         : emBranco
-          ? 'rounded-2xl p-4 sm:p-6 border border-slate-200 bg-slate-50/50 space-y-4 min-w-0'
-          : 'rounded-2xl p-4 sm:p-6 border border-red-200 bg-red-50/20 space-y-4 min-w-0';
+          ? 'surface-card bg-theme-muted p-4 sm:p-6 space-y-4 min-w-0'
+          : 'surface-card questao-option-wrong p-4 sm:p-6 space-y-4 min-w-0';
 
       const top = document.createElement('div');
       top.className = 'flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-carbon/8';
@@ -590,12 +590,12 @@ function bootstrapSimulado() {
         const row = document.createElement('div');
         if (isGabarito) {
           row.className =
-            'p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-50/90 text-emerald-950 font-medium';
+            'p-3.5 rounded-xl border-2 questao-option-correct text-theme-primary font-medium';
         } else if (isMarcada && !isGabarito) {
           row.className =
-            'p-3.5 rounded-xl border-2 border-red-300 bg-red-50/90 text-red-950 font-medium';
+            'p-3.5 rounded-xl border-2 questao-option-wrong text-theme-primary font-medium';
         } else {
-          row.className = 'p-3.5 rounded-xl border border-carbon/10 bg-white text-carbon/80';
+          row.className = 'p-3.5 rounded-xl border questao-option text-theme-muted';
         }
 
         const textLine = document.createElement('div');
@@ -606,7 +606,7 @@ function bootstrapSimulado() {
           ? 'w-6 h-6 rounded-lg bg-emerald-600 text-white font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5'
           : isMarcada
             ? 'w-6 h-6 rounded-lg bg-red-600 text-white font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5'
-            : 'w-6 h-6 rounded-lg bg-slate-100 text-carbon/70 font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
+            : 'w-6 h-6 rounded-lg bg-theme-muted text-theme-muted font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
         letterChip.textContent = letra;
 
         const textNodeWrap = document.createElement('span');
@@ -628,18 +628,18 @@ function bootstrapSimulado() {
 
       const comentarioBox = document.createElement('div');
       comentarioBox.className =
-        'p-4 rounded-2xl bg-sky-50/90 border border-sky-200/90 text-xs sm:text-sm text-slate-800 leading-relaxed space-y-2 min-w-0 break-words';
+        'p-4 gabarito-comentario-box text-xs sm:text-sm leading-relaxed space-y-2 min-w-0 break-words';
 
       const comHeader = document.createElement('div');
       comHeader.className =
-        'inline-flex items-center gap-1.5 font-poppins font-bold text-xs uppercase tracking-wide text-sky-900';
+        'inline-flex items-center gap-1.5 font-poppins font-bold text-xs uppercase tracking-wide text-primary';
       comHeader.append(
         createIcon('book-open', 'w-4 h-4'),
         document.createTextNode('Comentário')
       );
 
       const comBody = document.createElement('p');
-      comBody.className = 'text-slate-800 leading-relaxed break-words';
+      comBody.className = 'text-theme-primary leading-relaxed break-words';
       comBody.textContent = item.comentario;
 
       comentarioBox.append(comHeader, comBody);

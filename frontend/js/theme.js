@@ -8,82 +8,82 @@ export const THEME_STORAGE_KEY = 'aa_theme';
 export const THEME_CATALOG = [
   {
     id: 'padrao',
-    name: 'Padrão',
+    name: 'Padrão ANAC',
     description: 'Claro equilibrado com azul aeronáutico',
     themeColor: '#1E88E5',
     preview: {
-      bg: '#F8FAFC',
+      bg: '#FAFAFA',
       surface: '#FFFFFF',
       primary: '#1E88E5',
       accent: '#FF6D00',
       text: '#2C3E50',
-      border: '#E2E8F0',
-      radius: '8px',
-      mono: false,
-    },
-  },
-  {
-    id: 'radar',
-    name: 'Radar Verde Esmeralda',
-    description: 'Instrumento escuro de alto contraste',
-    themeColor: '#06100C',
-    preview: {
-      bg: '#06100C',
-      surface: '#0B1A14',
-      primary: '#10B981',
-      accent: '#34D399',
-      text: '#D1FAE5',
-      border: '#14532D',
-      radius: '3px',
-      mono: true,
+      onPrimary: '#FFFFFF',
+      border: 'rgba(44, 62, 80, 0.14)',
+      radius: '10px',
     },
   },
   {
     id: 'noturna',
     name: 'Cabine Noturna',
     description: 'Escuro confortável para estudo noturno',
-    themeColor: '#0B1120',
+    themeColor: '#0F172A',
     preview: {
-      bg: '#0B1120',
-      surface: '#111827',
+      bg: '#0F172A',
+      surface: '#1E293B',
       primary: '#38BDF8',
-      accent: '#F59E0B',
-      text: '#E2E8F0',
-      border: '#1E293B',
-      radius: '7px',
-      mono: false,
+      accent: '#FB923C',
+      text: '#F1F5F9',
+      onPrimary: '#0F172A',
+      border: 'rgba(255, 255, 255, 0.16)',
+      radius: '10px',
     },
   },
   {
-    id: 'fumaca',
-    name: 'Esquadrilha da Fumaça',
-    description: 'Base clara com verde esquadrilha',
-    themeColor: '#0F5132',
+    id: 'radar',
+    name: 'Radar Esmeralda',
+    description: 'Base clara verde-gelo com esmeralda',
+    themeColor: '#059669',
     preview: {
-      bg: '#F8FAFC',
+      bg: '#F6FBF9',
       surface: '#FFFFFF',
-      primary: '#0F5132',
-      accent: '#D97706',
+      primary: '#059669',
+      accent: '#F59E0B',
       text: '#1E293B',
-      border: '#CBD5E1',
-      radius: '6px',
-      mono: false,
+      onPrimary: '#FFFFFF',
+      border: 'rgba(15, 118, 110, 0.18)',
+      radius: '12px',
     },
   },
   {
     id: 'patrouille',
     name: 'Patrouille de France',
-    description: 'Editorial com marinho e filete carmim',
-    themeColor: '#0B1F4B',
+    description: 'Editorial creme com azul e carmim',
+    themeColor: '#1D4ED8',
     preview: {
-      bg: '#F7F8FA',
+      bg: '#FAF8F5',
       surface: '#FFFFFF',
-      primary: '#0B1F4B',
-      accent: '#C8102E',
-      text: '#0F172A',
-      border: '#CBD5E1',
-      radius: '4px',
-      mono: false,
+      primary: '#1D4ED8',
+      accent: '#DC2626',
+      text: '#1E293B',
+      onPrimary: '#FFFFFF',
+      border: 'rgba(30, 41, 59, 0.16)',
+      radius: '8px',
+    },
+  },
+  {
+    id: 'fumaca',
+    name: 'Esquadrilha da Fumaça',
+    description: 'Verde esquadrilha com azul e âmbar',
+    themeColor: '#15803D',
+    preview: {
+      bg: '#F7FAF7',
+      surface: '#FFFFFF',
+      primary: '#15803D',
+      accent: '#D97706',
+      text: '#1E293B',
+      onPrimary: '#FFFFFF',
+      border: 'rgba(21, 128, 61, 0.18)',
+      radius: '9px',
     },
   },
 ];
@@ -235,8 +235,8 @@ export function openThemeModal() {
     btn.type = 'button';
     btn.dataset.themeOption = theme.id;
     btn.className =
-      'text-left p-3.5 rounded-xl border transition-all min-h-[44px] flex flex-col gap-3 bg-white hover:opacity-95 focus-visible:outline-none';
-    btn.style.backgroundColor = 'var(--bg-surface)';
+      'text-left p-3.5 rounded-xl border transition-all min-h-[44px] flex flex-col gap-3 surface-elevated hover:opacity-95 focus-visible:outline-none';
+    btn.style.backgroundColor = 'var(--surface-elevated)';
     btn.style.color = 'var(--text-primary)';
 
     // Miniatura visual real do tema
@@ -259,16 +259,13 @@ export function openThemeModal() {
     const previewTitle = document.createElement('span');
     previewTitle.className = 'text-[11px] font-bold truncate';
     previewTitle.style.color = theme.preview.text;
-    previewTitle.style.fontFamily = theme.preview.mono
-      ? 'var(--font-mono)'
-      : "'Poppins', sans-serif";
+    previewTitle.style.fontFamily = "'Poppins', sans-serif";
     previewTitle.textContent = 'AA Simulados';
 
     const previewPill = document.createElement('span');
     previewPill.className = 'px-2 py-0.5 text-[10px] font-semibold';
     previewPill.style.backgroundColor = theme.preview.primary;
-    previewPill.style.color =
-      theme.id === 'radar' || theme.id === 'noturna' ? theme.preview.bg : '#FFFFFF';
+    previewPill.style.color = theme.preview.onPrimary;
     previewPill.style.borderRadius = theme.preview.radius;
     previewPill.textContent = 'Iniciar';
 

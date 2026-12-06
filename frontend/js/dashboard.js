@@ -232,7 +232,7 @@ function bootstrapDashboard() {
       const faixaMedia = media >= 50 && media < 70;
 
       const card = document.createElement('div');
-      card.className = 'surface-card p-4 sm:p-5 bg-white/90 space-y-3.5 min-w-0';
+      card.className = 'surface-card p-4 sm:p-5 space-y-3.5 min-w-0';
 
       const top = document.createElement('div');
       top.className = 'flex items-start justify-between gap-3';
@@ -259,7 +259,7 @@ function bootstrapDashboard() {
       top.append(info, mediaEl);
 
       const barWrap = document.createElement('div');
-      barWrap.className = 'h-2 w-full bg-slate-200/80 rounded-full overflow-hidden';
+      barWrap.className = 'h-2 w-full bg-theme-muted rounded-full overflow-hidden';
       const barFill = document.createElement('div');
       barFill.className = `h-full rounded-full transition-all duration-500 ${
         atingiuMeta ? 'bg-emerald-500' : faixaMedia ? 'bg-amber-500' : 'bg-red-500'

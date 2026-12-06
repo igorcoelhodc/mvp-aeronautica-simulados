@@ -72,8 +72,8 @@
 
     <!-- Estado de Erro -->
     <div id="simulado-erro" class="hidden relative z-10 flex-1 flex items-center justify-center px-4 sm:px-6 pt-24 pb-16">
-        <div class="glass-strong rounded-[2rem] p-8 border border-white/80 text-center space-y-4 max-w-md w-full page-enter">
-            <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 border border-red-100 flex items-center justify-center mx-auto">
+        <div class="glass-strong rounded-[2rem] p-8 border border-theme text-center space-y-4 max-w-md w-full page-enter">
+            <div class="w-12 h-12 rounded-2xl badge-danger flex items-center justify-center mx-auto">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="10"></circle>
                     <path d="m15 9-6 6"></path>
@@ -108,13 +108,13 @@
 
             <div class="flex items-center gap-3 sm:gap-4 ml-auto">
                 <div class="hidden md:flex items-center gap-2.5 w-36">
-                    <div class="h-2 w-full bg-slate-200/80 rounded-full overflow-hidden">
+                    <div class="h-2 w-full bg-theme-muted rounded-full overflow-hidden">
                         <div id="progress-bar" class="h-full bg-gradient-to-r from-primary to-secondary w-0 rounded-full transition-all duration-300"></div>
                     </div>
                     <span id="progress-percent" class="text-xs font-poppins font-bold text-primary whitespace-nowrap tabular-nums">0%</span>
                 </div>
 
-                <div id="timer-box" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-carbon/12 text-carbon font-poppins font-bold text-sm shadow-xs transition-all duration-300">
+                <div id="timer-box" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full surface-elevated border border-carbon/12 text-carbon font-poppins font-bold text-sm shadow-xs transition-all duration-300">
                     <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="10"></circle>
                         <polyline points="12 6 12 12 16 14"></polyline>
@@ -131,7 +131,7 @@
         <div id="modo-execucao" class="hidden space-y-5">
 
             <!-- Card Principal da Questão (Foco em Conforto Cognitivo e Leitura) -->
-            <section class="relative surface-card rounded-3xl sm:rounded-[2rem] p-4 sm:p-9 bg-white/95 shadow-sm border border-carbon/8 min-w-0">
+            <section class="relative surface-card rounded-3xl sm:rounded-[2rem] p-4 sm:p-9 surface-elevated shadow-sm border border-carbon/8 min-w-0">
                 <h1 id="questao-enunciado" class="font-inter font-semibold text-base sm:text-xl text-carbon leading-[1.65] mb-5"></h1>
 
                 <div id="questao-enunciado-imagem" class="hidden mb-6"></div>
@@ -166,7 +166,7 @@
             </section>
 
             <!-- Mapa de Questões -->
-            <section class="glass rounded-3xl sm:rounded-[1.75rem] p-4 sm:p-6 border border-white/75 space-y-3.5 min-w-0">
+            <section class="glass rounded-3xl sm:rounded-[1.75rem] p-4 sm:p-6 border border-theme space-y-3.5 min-w-0">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span class="font-poppins font-semibold text-carbon uppercase tracking-wide">Questões</span>
                     <span id="respondidas-resumo" class="font-medium text-carbon/65 tabular-nums">0 de 0 respondidas</span>
@@ -179,7 +179,7 @@
         <!-- MODO RESULTADO E GABARITO COMENTADO (FINALIZADO) -->
         <section id="modo-resultado" class="hidden space-y-7">
             <!-- Resumo do Resultado -->
-            <div class="glass-strong rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 border border-white/85 flex flex-col md:flex-row md:items-center justify-between gap-6 min-w-0">
+            <div class="glass-strong rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 border border-theme flex flex-col md:flex-row md:items-center justify-between gap-6 min-w-0">
                 <div class="space-y-2.5">
                     <div class="flex flex-wrap items-center gap-2">
                         <span id="resultado-categoria" class="badge badge-primary"></span>
@@ -190,7 +190,7 @@
                 </div>
 
                 <div class="flex items-center justify-between md:justify-end gap-5 pt-3 md:pt-0 border-t md:border-t-0 border-carbon/10 shrink-0">
-                    <div class="text-left md:text-center px-4 py-2.5 rounded-2xl bg-white/85 border border-carbon/8">
+                    <div class="text-left md:text-center px-4 py-2.5 rounded-2xl surface-elevated border border-carbon/8">
                         <div id="resultado-percentual" class="font-poppins font-extrabold text-3xl sm:text-4xl text-primary leading-none tabular-nums">0%</div>
                         <div id="resultado-acertos" class="text-xs font-medium text-carbon/65 mt-1 tabular-nums">0 de 0 acertos</div>
                     </div>
@@ -207,7 +207,7 @@
             </div>
 
             <!-- Lista Completa de Revisão Comentada -->
-            <div id="gabarito-secao" class="surface-card rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 bg-white/95 space-y-6 min-w-0">
+            <div id="gabarito-secao" class="surface-card rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 surface-elevated space-y-6 min-w-0">
                 <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-carbon/8 pb-5 min-w-0">
                     <div class="flex items-start sm:items-center gap-3.5 min-w-0">
                         <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
@@ -243,7 +243,7 @@
 
     <!-- Modal de Zoom (Lightbox) para Imagens de Cartas e Instrumentos -->
     <div id="image-lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da imagem" class="hidden fixed inset-0 z-[120] bg-carbon/80 backdrop-blur-md items-center justify-center p-4 sm:p-8 modal-backdrop-anim">
-        <div id="lightbox-dialog" class="relative max-w-5xl w-full max-h-[92vh] glass-strong rounded-[2rem] p-4 sm:p-6 border border-white/80 flex flex-col items-center gap-3 modal-panel-anim">
+        <div id="lightbox-dialog" class="relative max-w-5xl w-full max-h-[92vh] glass-strong rounded-[2rem] p-4 sm:p-6 border border-theme flex flex-col items-center gap-3 modal-panel-anim">
             <button id="lightbox-close" type="button" aria-label="Fechar visualização ampliada" class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-carbon text-white hover:bg-accent shadow-lg transition-colors flex items-center justify-center">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M18 6 6 18"></path>

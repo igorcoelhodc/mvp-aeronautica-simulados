@@ -64,7 +64,7 @@
                 </p>
 
                 <div class="grid sm:grid-cols-2 gap-3.5 pt-1 max-w-md">
-                    <div class="surface-card p-4 bg-white/80 backdrop-blur-sm">
+                    <div class="surface-card p-4 surface-elevated backdrop-blur-sm">
                         <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-2.5">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"></circle>
@@ -75,7 +75,7 @@
                         <p class="text-xs text-carbon/65 mt-0.5">Mesmo tempo da prova oficial.</p>
                     </div>
 
-                    <div class="surface-card p-4 bg-white/80 backdrop-blur-sm">
+                    <div class="surface-card p-4 surface-elevated backdrop-blur-sm">
                         <div class="w-9 h-9 rounded-xl bg-accent/10 text-accent flex items-center justify-center mb-2.5">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"></circle>
@@ -90,10 +90,10 @@
 
             <!-- Card Centralizado de Login / Cadastro (6 cols) -->
             <div class="lg:col-span-6 w-full max-w-md mx-auto lg:max-w-none">
-                <div id="auth-card" class="glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80">
+                <div id="auth-card" class="glass-strong rounded-[2rem] p-6 sm:p-8 border border-theme">
                     <!-- Segmented Control: Abas Entrar / Criar Conta -->
-                    <div role="tablist" aria-label="Modo de acesso" class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 border border-carbon/5 mb-6">
-                        <button type="button" role="tab" aria-selected="true" data-auth-tab="login" class="py-2.5 px-4 rounded-xl font-poppins font-semibold text-sm bg-white text-primary shadow-xs transition-all duration-200">
+                    <div role="tablist" aria-label="Modo de acesso" class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-theme-muted/90 border border-carbon/5 mb-6">
+                        <button type="button" role="tab" aria-selected="true" data-auth-tab="login" class="py-2.5 px-4 rounded-xl font-poppins font-semibold text-sm surface-elevated text-primary shadow-xs transition-all duration-200">
                             Entrar
                         </button>
                         <button type="button" role="tab" aria-selected="false" data-auth-tab="register" class="py-2.5 px-4 rounded-xl font-poppins font-semibold text-sm text-carbon/65 hover:text-carbon transition-all duration-200">
@@ -170,7 +170,7 @@
                 </div>
 
                 <!-- Painel de Sessão Autenticada (/api/auth/me) -->
-                <div id="session-panel" class="hidden glass-strong rounded-[2rem] p-6 sm:p-8 border border-white/80 space-y-6 admin-panel-enter">
+                <div id="session-panel" class="hidden glass-strong rounded-[2rem] p-6 sm:p-8 border border-theme space-y-6 admin-panel-enter">
                     <div class="flex items-center justify-between gap-4">
                         <div class="flex items-center gap-3.5 min-w-0">
                             <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center shrink-0">

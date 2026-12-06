@@ -18,24 +18,30 @@
   --color-accent-border: rgba(255, 109, 0, 0.28);
   --text-on-accent: #FFFFFF;
 
-  --color-cloud: #F8FAFC;
+  --color-cloud: #FAFAFA;
+  --cloud-end: #F4F8FC;
   --color-carbon: #2C3E50;
   --color-carbon-muted: #54667A;
-  --color-carbon-subtle: #78899B;
+  --color-carbon-subtle: #64748B;
 
-  /* Tokens Semânticos Multi-Tema (Padrão) */
-  --bg-page: #F8FAFC;
+  /* Tokens Semânticos Multi-Tema (Padrão / Oficial ANAC) */
+  --radius-scale: 1;
+  --bg-page: #FAFAFA;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #F1F5F9;
+  --bg-elevated: #FFFFFF;
   --text-primary: #2C3E50;
   --text-secondary: #54667A;
-  --text-muted: #78899B;
-  --border-color: #E2E8F0;
+  --text-muted: #64748B;
+  --border-color: rgba(44, 62, 80, 0.11);
   --border-width: 1px;
   --card-accent-bar: transparent;
-  --radius-card: 12px;
-  --radius-btn: 10px;
-  --radius-input: 10px;
+  --radius-sm: calc(10px * var(--radius-scale));
+  --radius-md: calc(14px * var(--radius-scale));
+  --radius-lg: calc(20px * var(--radius-scale));
+  --radius-xl: calc(28px * var(--radius-scale));
+  --radius-card: var(--radius-lg);
+  --radius-btn: var(--radius-md);
+  --radius-input: var(--radius-md);
   --font-display: 'Poppins', sans-serif;
   --font-body: 'Inter', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
@@ -51,13 +57,14 @@
   --chart-text: #54667A;
 
   /* Superfícies e Bordas */
-  --surface-white: var(--bg-surface);
-  --surface-glass: var(--bg-surface);
-  --surface-glass-strong: var(--bg-surface);
-  --surface-muted: var(--bg-elevated);
-  --border-subtle: var(--border-color);
-  --border-strong: rgba(15, 23, 42, 0.18);
-  --border-glass: var(--border-color);
+  --surface-white: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --surface-glass: var(--surface-white);
+  --surface-glass-strong: var(--surface-white);
+  --surface-muted: #F3F6FA;
+  --border-subtle: rgba(44, 62, 80, 0.11);
+  --border-strong: rgba(44, 62, 80, 0.18);
+  --border-glass: var(--border-subtle);
 
   /* Estados Semânticos */
   --color-success: #059669;
@@ -112,8 +119,9 @@ html {
 }
 
 body {
-  background-color: var(--bg-page);
-  color: var(--text-primary);
+  background-color: var(--color-cloud);
+  background-image: linear-gradient(180deg, var(--color-cloud) 0%, var(--cloud-end) 100%);
+  color: var(--color-carbon);
   font-family: var(--font-body);
   margin: 0;
   text-rendering: optimizeLegibility;
@@ -427,13 +435,13 @@ svg[stroke="currentColor"] {
 .badge-primary {
   background-color: var(--color-primary-soft);
   color: var(--color-primary-hover);
-  border-color: rgba(30, 136, 229, 0.2);
+  border-color: var(--color-primary-border);
 }
 
 .badge-accent {
   background-color: var(--color-accent-soft);
   color: var(--color-accent-hover);
-  border-color: rgba(255, 109, 0, 0.22);
+  border-color: var(--color-accent-border);
 }
 
 .badge-success {
@@ -479,20 +487,21 @@ svg[stroke="currentColor"] {
 
 .feedback-banner-error {
   background-color: var(--color-danger-bg);
-  color: #991B1B;
+  color: var(--color-danger);
   border-color: var(--color-danger-border);
 }
 
 .feedback-banner-success {
   background-color: var(--color-success-bg);
-  color: #065F46;
+  color: var(--color-success);
   border-color: var(--color-success-border);
 }
 
 .feedback-banner-warning {
   background-color: var(--color-warning-bg);
-  color: #92400E;
+  color: var(--color-warning);
   border-color: var(--color-warning-border);
+}
 }
 
 .feedback-banner-info {
@@ -749,11 +758,9 @@ svg[stroke="currentColor"] {
   gap: 0.7rem;
   padding: 0.85rem 1rem;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--surface-elevated);
   border: 1px solid var(--border-subtle);
-  box-shadow: 0 14px 32px -6px rgba(15, 23, 42, 0.14);
+  box-shadow: var(--shadow-elevated);
   color: var(--color-carbon);
   font-size: 0.85rem;
   line-height: 1.3rem;
@@ -823,10 +830,15 @@ svg[stroke="currentColor"] {
 }
 
 .timer-low-warning {
-  background-color: #FFF7ED !important;
-  border-color: rgba(255, 109, 0, 0.42) !important;
-  color: #C2410C !important;
+  background-color: var(--color-warning-bg) !important;
+  border-color: var(--color-accent-border) !important;
+  color: var(--color-warning) !important;
   animation: subtlePulseWarn 2.4s ease-in-out infinite;
+}
+
+.auth-tab-active {
+  background-color: var(--surface-white);
+  color: var(--color-primary);
 }
 
 /* Cartas de Navegação Aérea de Fundo (Suavizadas para Conforto Visual) */
@@ -912,216 +924,402 @@ svg[stroke="currentColor"] {
 }
 
 /* ==========================================================================
-   SISTEMA DE TEMAS MULTI-DISPOSITIVO (Fatia 20)
+   SISTEMA DE TEMAS MULTI-DISPOSITIVO (Fatia 20.5 — Playground)
    ========================================================================== */
 
-/* 1. Radar Verde Esmeralda */
-html[data-theme="radar"] {
-  --bg-page: #06100C;
-  --bg-surface: #0B1A14;
-  --bg-elevated: #11281F;
-  --text-primary: #D1FAE5;
-  --text-secondary: #A7F3D0;
-  --text-muted: #6EE7B7;
-  --color-cloud: #06100C;
-  --color-carbon: #D1FAE5;
-  --color-carbon-muted: #A7F3D0;
-  --color-carbon-subtle: #6EE7B7;
-  --color-primary: #10B981;
-  --color-primary-hover: #059669;
-  --color-primary-soft: rgba(16, 185, 129, 0.16);
-  --color-primary-border: rgba(16, 185, 129, 0.4);
-  --text-on-primary: #06100C;
-  --color-accent: #34D399;
-  --color-accent-hover: #10B981;
-  --color-accent-soft: rgba(52, 211, 153, 0.16);
-  --color-accent-border: rgba(52, 211, 153, 0.4);
-  --text-on-accent: #06100C;
-  --border-color: #14532D;
-  --border-subtle: #14532D;
-  --border-strong: #166534;
-  --border-glass: #14532D;
-  --surface-white: #0B1A14;
-  --surface-glass: #0B1A14;
-  --surface-glass-strong: #0B1A14;
-  --surface-muted: #11281F;
-  --card-accent-bar: #10B981;
-  --radius-card: 4px;
-  --radius-btn: 3px;
-  --radius-input: 2px;
-  --font-display: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
-  --font-body: 'Inter', sans-serif;
-  --heading-tracking: 0.02em;
-  --icon-stroke-width: 1.5;
-  --icon-linecap: square;
-  --icon-linejoin: miter;
-  --status-success: #34D399;
-  --status-warning: #FBBF24;
-  --status-error: #F87171;
-  --chart-line: #10B981;
-  --chart-grid: rgba(16, 185, 129, 0.16);
-  --chart-text: #A7F3D0;
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
-  --shadow-glass: 0 4px 14px rgba(0, 0, 0, 0.45);
-  --shadow-elevated: 0 12px 28px rgba(0, 0, 0, 0.55);
-}
-
-/* 2. Cabine Noturna */
+/* 1. Cabine Noturna (único modo escuro) */
 html[data-theme="noturna"] {
-  --bg-page: #0B1120;
-  --bg-surface: #111827;
-  --bg-elevated: #1E293B;
-  --text-primary: #E2E8F0;
-  --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
-  --color-cloud: #0B1120;
-  --color-carbon: #E2E8F0;
+  color-scheme: dark;
+  --radius-scale: 1;
+  --color-cloud: #0F172A;
+  --cloud-end: #162033;
+  --bg-page: #0F172A;
+  --bg-surface: #1E293B;
+  --bg-elevated: #263449;
+  --surface-white: #1E293B;
+  --surface-elevated: #263449;
+  --surface-glass: #1E293B;
+  --surface-glass-strong: #1E293B;
+  --surface-muted: rgba(255, 255, 255, 0.06);
+
+  --color-carbon: #F1F5F9;
   --color-carbon-muted: #CBD5E1;
   --color-carbon-subtle: #94A3B8;
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+
   --color-primary: #38BDF8;
   --color-primary-hover: #0EA5E9;
   --color-primary-soft: rgba(56, 189, 248, 0.16);
-  --color-primary-border: rgba(56, 189, 248, 0.4);
-  --text-on-primary: #0B1120;
-  --color-accent: #F59E0B;
-  --color-accent-hover: #D97706;
-  --color-accent-soft: rgba(245, 158, 11, 0.16);
-  --color-accent-border: rgba(245, 158, 11, 0.4);
-  --text-on-accent: #0B1120;
-  --border-color: #1E293B;
-  --border-subtle: #1E293B;
-  --border-strong: #334155;
-  --border-glass: #1E293B;
-  --surface-white: #111827;
-  --surface-glass: #111827;
-  --surface-glass-strong: #111827;
-  --surface-muted: #1E293B;
-  --card-accent-bar: transparent;
-  --radius-card: 10px;
-  --radius-btn: 8px;
-  --radius-input: 8px;
-  --font-display: 'Poppins', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --heading-tracking: -0.015em;
-  --icon-stroke-width: 1.75;
-  --icon-linecap: round;
-  --icon-linejoin: round;
-  --status-success: #34D399;
+  --color-primary-border: rgba(56, 189, 248, 0.38);
+  --text-on-primary: #0F172A;
+
+  --color-secondary: #22D3EE;
+  --color-secondary-ink: #22D3EE;
+  --color-secondary-soft: rgba(34, 211, 238, 0.14);
+
+  --color-accent: #FB923C;
+  --color-accent-hover: #F97316;
+  --color-accent-soft: rgba(251, 146, 60, 0.16);
+  --color-accent-border: rgba(251, 146, 60, 0.38);
+  --text-on-accent: #0F172A;
+
+  --border-color: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.22);
+  --border-glass: rgba(255, 255, 255, 0.14);
+
+  --color-success: #10B981;
+  --color-success-bg: rgba(16, 185, 129, 0.14);
+  --color-success-border: rgba(16, 185, 129, 0.35);
+  --color-warning: #F59E0B;
+  --color-warning-bg: rgba(245, 158, 11, 0.14);
+  --color-warning-border: rgba(245, 158, 11, 0.35);
+  --color-danger: #EF4444;
+  --color-danger-hover: #F87171;
+  --color-danger-bg: rgba(239, 68, 68, 0.14);
+  --color-danger-border: rgba(239, 68, 68, 0.35);
+  --color-info: #38BDF8;
+  --color-info-bg: rgba(56, 189, 248, 0.14);
+  --color-info-border: rgba(56, 189, 248, 0.35);
+
+  --status-success: #10B981;
   --status-warning: #F59E0B;
-  --status-error: #F87171;
+  --status-error: #EF4444;
   --chart-line: #38BDF8;
-  --chart-grid: rgba(148, 163, 184, 0.14);
-  --chart-text: #94A3B8;
+  --chart-grid: rgba(148, 163, 184, 0.16);
+  --chart-text: #CBD5E1;
+
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.45);
-  --shadow-glass: 0 4px 14px rgba(0, 0, 0, 0.45);
-  --shadow-elevated: 0 12px 28px rgba(0, 0, 0, 0.55);
+  --shadow-glass: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-elevated: 0 14px 32px rgba(0, 0, 0, 0.6);
 }
 
-/* 3. Esquadrilha da Fumaça */
-html[data-theme="fumaca"] {
-  --bg-page: #F8FAFC;
+/* 2. Radar Esmeralda (base clara verde-gelo) */
+html[data-theme="radar"] {
+  color-scheme: light;
+  --radius-scale: 1.1;
+  --color-cloud: #F6FBF9;
+  --cloud-end: #EDF7F2;
+  --bg-page: #F6FBF9;
   --bg-surface: #FFFFFF;
-  --bg-elevated: #F1F5F9;
-  --text-primary: #1E293B;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
-  --color-cloud: #F8FAFC;
+  --bg-elevated: #FFFFFF;
+  --surface-white: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --surface-glass: #FFFFFF;
+  --surface-glass-strong: #FFFFFF;
+  --surface-muted: #ECFDF5;
+
   --color-carbon: #1E293B;
   --color-carbon-muted: #475569;
   --color-carbon-subtle: #64748B;
-  --color-primary: #0F5132;
-  --color-primary-hover: #0A3622;
-  --color-primary-soft: rgba(15, 81, 50, 0.1);
-  --color-primary-border: rgba(15, 81, 50, 0.28);
+  --text-primary: #1E293B;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --color-primary: #059669;
+  --color-primary-hover: #047857;
+  --color-primary-soft: rgba(5, 150, 105, 0.11);
+  --color-primary-border: rgba(5, 150, 105, 0.28);
   --text-on-primary: #FFFFFF;
-  --color-accent: #1D4ED8;
-  --color-accent-hover: #1E40AF;
-  --color-accent-soft: rgba(217, 119, 6, 0.12);
-  --color-accent-border: rgba(217, 119, 6, 0.35);
+
+  --color-secondary: #2DD4BF;
+  --color-secondary-ink: #0F766E;
+  --color-secondary-soft: rgba(45, 212, 191, 0.14);
+
+  --color-accent: #F59E0B;
+  --color-accent-hover: #D97706;
+  --color-accent-soft: rgba(245, 158, 11, 0.14);
+  --color-accent-border: rgba(245, 158, 11, 0.34);
+  --text-on-accent: #1E293B;
+
+  --border-color: rgba(15, 118, 110, 0.14);
+  --border-subtle: rgba(15, 118, 110, 0.14);
+  --border-strong: rgba(15, 118, 110, 0.24);
+  --border-glass: rgba(15, 118, 110, 0.14);
+  --card-accent-bar: #059669;
+
+  --color-success: #16A34A;
+  --color-warning: #B45309;
+  --color-danger: #DC2626;
+  --status-success: #16A34A;
+  --status-warning: #B45309;
+  --status-error: #DC2626;
+  --chart-line: #059669;
+  --chart-grid: rgba(5, 150, 105, 0.1);
+  --chart-text: #475569;
+}
+
+/* 3. Patrouille de France (preset Esquadrilha tricolor) */
+html[data-theme="patrouille"] {
+  color-scheme: light;
+  --radius-scale: 0.9;
+  --color-cloud: #FAF8F5;
+  --cloud-end: #F3EFE9;
+  --bg-page: #FAF8F5;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --surface-white: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --surface-glass: #FFFFFF;
+  --surface-glass-strong: #FFFFFF;
+  --surface-muted: #F5F2EC;
+
+  --color-carbon: #1E293B;
+  --color-carbon-muted: #475569;
+  --color-carbon-subtle: #64748B;
+  --text-primary: #1E293B;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --color-primary: #1D4ED8;
+  --color-primary-hover: #1E40AF;
+  --color-primary-soft: rgba(29, 78, 216, 0.1);
+  --color-primary-border: rgba(29, 78, 216, 0.26);
+  --text-on-primary: #FFFFFF;
+
+  --color-secondary: #38BDF8;
+  --color-secondary-ink: #0369A1;
+  --color-secondary-soft: rgba(56, 189, 248, 0.14);
+
+  --color-accent: #DC2626;
+  --color-accent-hover: #B91C1C;
+  --color-accent-soft: rgba(220, 38, 38, 0.1);
+  --color-accent-border: rgba(220, 38, 38, 0.28);
   --text-on-accent: #FFFFFF;
-  --border-color: #CBD5E1;
-  --border-subtle: #CBD5E1;
-  --border-strong: #94A3B8;
-  --border-glass: #CBD5E1;
-  --card-accent-bar: #D97706;
-  --radius-card: 8px;
-  --radius-btn: 6px;
-  --radius-input: 6px;
-  --font-display: 'Poppins', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --heading-tracking: -0.025em;
-  --icon-stroke-width: 2;
-  --icon-linecap: round;
-  --icon-linejoin: round;
+
+  --border-color: rgba(30, 41, 59, 0.13);
+  --border-subtle: rgba(30, 41, 59, 0.13);
+  --border-strong: rgba(30, 41, 59, 0.22);
+  --border-glass: rgba(30, 41, 59, 0.13);
+  --card-accent-bar: #DC2626;
+
+  --color-success: #059669;
+  --color-warning: #B45309;
+  --color-danger: #B91C1C;
+  --status-success: #059669;
+  --status-warning: #B45309;
+  --status-error: #B91C1C;
+  --chart-line: #1D4ED8;
+  --chart-grid: rgba(29, 78, 216, 0.1);
+  --chart-text: #475569;
+}
+
+/* 4. Esquadrilha da Fumaça Brasileira */
+html[data-theme="fumaca"] {
+  color-scheme: light;
+  --radius-scale: 0.95;
+  --color-cloud: #F7FAF7;
+  --cloud-end: #EFF5F0;
+  --bg-page: #F7FAF7;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --surface-white: #FFFFFF;
+  --surface-elevated: #FFFFFF;
+  --surface-glass: #FFFFFF;
+  --surface-glass-strong: #FFFFFF;
+  --surface-muted: #EEF5F0;
+
+  --color-carbon: #1E293B;
+  --color-carbon-muted: #475569;
+  --color-carbon-subtle: #64748B;
+  --text-primary: #1E293B;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+
+  --color-primary: #15803D;
+  --color-primary-hover: #166534;
+  --color-primary-soft: rgba(21, 128, 61, 0.1);
+  --color-primary-border: rgba(21, 128, 61, 0.28);
+  --text-on-primary: #FFFFFF;
+
+  --color-secondary: #1D4ED8;
+  --color-secondary-ink: #1E40AF;
+  --color-secondary-soft: rgba(29, 78, 216, 0.1);
+
+  --color-accent: #D97706;
+  --color-accent-hover: #B45309;
+  --color-accent-soft: rgba(217, 119, 6, 0.12);
+  --color-accent-border: rgba(217, 119, 6, 0.32);
+  --text-on-accent: #1E293B;
+
+  --border-color: rgba(21, 128, 61, 0.14);
+  --border-subtle: rgba(21, 128, 61, 0.14);
+  --border-strong: rgba(21, 128, 61, 0.24);
+  --border-glass: rgba(21, 128, 61, 0.14);
+  --card-accent-bar: #15803D;
+
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-danger: #DC2626;
   --status-success: #15803D;
   --status-warning: #B45309;
   --status-error: #DC2626;
-  --chart-line: #0F5132;
-  --chart-grid: rgba(15, 81, 50, 0.1);
+  --chart-line: #15803D;
+  --chart-grid: rgba(21, 128, 61, 0.1);
   --chart-text: #475569;
 }
 
-/* 4. Patrouille de France */
-html[data-theme="patrouille"] {
-  --bg-page: #F7F8FA;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #EEF2F6;
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted: #64748B;
-  --color-cloud: #F7F8FA;
-  --color-carbon: #0F172A;
-  --color-carbon-muted: #475569;
-  --color-carbon-subtle: #64748B;
-  --color-primary: #0B1F4B;
-  --color-primary-hover: #071535;
-  --color-primary-soft: rgba(11, 31, 75, 0.09);
-  --color-primary-border: rgba(11, 31, 75, 0.28);
-  --text-on-primary: #FFFFFF;
-  --color-accent: #C8102E;
-  --color-accent-hover: #A10D25;
-  --color-accent-soft: rgba(200, 16, 46, 0.1);
-  --color-accent-border: rgba(200, 16, 46, 0.3);
-  --text-on-accent: #FFFFFF;
-  --border-color: #CBD5E1;
-  --border-subtle: #CBD5E1;
-  --border-strong: #94A3B8;
-  --border-glass: #CBD5E1;
-  --card-accent-bar: #C8102E;
-  --radius-card: 6px;
-  --radius-btn: 4px;
-  --radius-input: 4px;
-  --font-display: 'Poppins', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --heading-tracking: 0.03em;
-  --icon-stroke-width: 1.6;
-  --icon-linecap: round;
-  --icon-linejoin: miter;
-  --status-success: #047857;
-  --status-warning: #B45309;
-  --status-error: #C8102E;
-  --chart-line: #0B1F4B;
-  --chart-grid: rgba(11, 31, 75, 0.1);
-  --chart-text: #475569;
-}
-
-/* Filete de destaque em cards principais nos temas com --card-accent-bar */
-html[data-theme="fumaca"] .glass-strong,
+/* Filete de identidade discreto nos cards principais */
+html[data-theme="radar"] .glass-strong,
 html[data-theme="patrouille"] .glass-strong,
-html[data-theme="radar"] .glass-strong {
+html[data-theme="fumaca"] .glass-strong {
   border-top: 3px solid var(--card-accent-bar);
 }
 
-/* Cobertura completa de utilitários Tailwind claros nos temas escuros */
-html[data-theme="radar"] .bg-white,
-html[data-theme="radar"] .bg-white\/95,
-html[data-theme="radar"] .bg-white\/90,
-html[data-theme="radar"] .bg-white\/85,
-html[data-theme="radar"] .bg-white\/80,
-html[data-theme="radar"] .bg-white\/75,
-html[data-theme="radar"] .bg-white\/70,
+/* ==========================================================================
+   CLASSES SEMÂNTICAS E SINCRONIA DE UTILITÁRIOS TAILWIND
+   ========================================================================== */
+
+.surface-elevated {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+}
+
+.bg-theme-muted {
+  background-color: var(--surface-muted);
+}
+
+.text-theme-primary {
+  color: var(--text-primary);
+}
+
+.text-theme-muted {
+  color: var(--text-secondary);
+}
+
+.text-theme-subtle {
+  color: var(--text-muted);
+}
+
+.border-theme {
+  border-color: var(--border-subtle);
+}
+
+.theme-gradient-text {
+  background-image: linear-gradient(90deg, var(--color-primary), var(--color-secondary-ink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Sincronização dinâmica das classes primary/accent compiladas do Tailwind */
+.bg-primary {
+  background-color: var(--color-primary) !important;
+}
+
+.bg-primary\/10 {
+  background-color: var(--color-primary-soft) !important;
+}
+
+.bg-primary\/12 {
+  background-color: var(--color-primary-soft) !important;
+}
+
+.bg-primary\/15 {
+  background-color: var(--color-primary-soft) !important;
+}
+
+.text-primary {
+  color: var(--color-primary) !important;
+}
+
+.border-primary,
+.border-primary\/15,
+.border-primary\/20,
+.border-primary\/25,
+.border-primary\/30 {
+  border-color: var(--color-primary-border) !important;
+}
+
+.hover\:text-primary:hover {
+  color: var(--color-primary) !important;
+}
+
+.hover\:border-primary:hover {
+  border-color: var(--color-primary) !important;
+}
+
+.bg-accent {
+  background-color: var(--color-accent) !important;
+}
+
+.bg-accent\/15 {
+  background-color: var(--color-accent-soft) !important;
+}
+
+.text-accent {
+  color: var(--color-accent) !important;
+}
+
+.border-accent {
+  border-color: var(--color-accent) !important;
+}
+
+/* Estado de alerta do cronômetro nos últimos 5 minutos */
+.timer-warning {
+  background-color: var(--color-warning-bg) !important;
+  border-color: var(--color-warning-border) !important;
+  color: var(--color-warning) !important;
+}
+
+/* Alternativas do simulado e gabarito comentado */
+.questao-option {
+  background-color: var(--surface-white);
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: var(--radius-md);
+}
+
+.questao-option:hover {
+  border-color: var(--color-primary-border);
+  background-color: var(--surface-muted);
+}
+
+.questao-option-selected {
+  background-color: var(--color-primary-soft) !important;
+  border-color: var(--color-primary) !important;
+  box-shadow: 0 0 0 2px var(--color-primary-soft);
+}
+
+.questao-option-correct {
+  background-color: var(--color-success-bg) !important;
+  border-color: var(--color-success-border) !important;
+}
+
+.questao-option-wrong {
+  background-color: var(--color-danger-bg) !important;
+  border-color: var(--color-danger-border) !important;
+}
+
+.gabarito-comentario-box {
+  background-color: var(--color-info-bg);
+  border: 1px solid var(--color-info-border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   COBERTURA DO MODO ESCURO (noturna)
+   ========================================================================== */
+
+html[data-theme="noturna"] select,
+html[data-theme="noturna"] input,
+html[data-theme="noturna"] textarea {
+  color-scheme: dark;
+  background-color: var(--surface-white);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+html[data-theme="noturna"] select option {
+  background-color: #1E293B;
+  color: #F1F5F9;
+}
+
 html[data-theme="noturna"] .bg-white,
 html[data-theme="noturna"] .bg-white\/95,
 html[data-theme="noturna"] .bg-white\/90,
@@ -1129,33 +1327,36 @@ html[data-theme="noturna"] .bg-white\/85,
 html[data-theme="noturna"] .bg-white\/80,
 html[data-theme="noturna"] .bg-white\/75,
 html[data-theme="noturna"] .bg-white\/70 {
-  background-color: var(--bg-surface) !important;
+  background-color: var(--surface-white) !important;
 }
 
-html[data-theme="radar"] .bg-slate-50,
-html[data-theme="radar"] .bg-slate-50\/70,
-html[data-theme="radar"] .bg-slate-100,
-html[data-theme="radar"] .bg-slate-200\/80,
 html[data-theme="noturna"] .bg-slate-50,
 html[data-theme="noturna"] .bg-slate-50\/70,
 html[data-theme="noturna"] .bg-slate-100,
-html[data-theme="noturna"] .bg-slate-200\/80 {
-  background-color: var(--bg-elevated) !important;
+html[data-theme="noturna"] .bg-slate-200\/80,
+html[data-theme="noturna"] .bg-blue-50,
+html[data-theme="noturna"] .bg-sky-50 {
+  background-color: var(--surface-elevated) !important;
 }
 
-html[data-theme="radar"] .text-carbon,
-html[data-theme="radar"] .text-slate-900,
-html[data-theme="radar"] .text-slate-800,
+html[data-theme="noturna"] .bg-emerald-50 {
+  background-color: var(--color-success-bg) !important;
+}
+
+html[data-theme="noturna"] .bg-amber-50 {
+  background-color: var(--color-warning-bg) !important;
+}
+
+html[data-theme="noturna"] .bg-red-50 {
+  background-color: var(--color-danger-bg) !important;
+}
+
 html[data-theme="noturna"] .text-carbon,
 html[data-theme="noturna"] .text-slate-900,
 html[data-theme="noturna"] .text-slate-800 {
   color: var(--text-primary) !important;
 }
 
-html[data-theme="radar"] .text-slate-700,
-html[data-theme="radar"] .text-slate-600,
-html[data-theme="radar"] .text-carbon\/75,
-html[data-theme="radar"] .text-carbon\/70,
 html[data-theme="noturna"] .text-slate-700,
 html[data-theme="noturna"] .text-slate-600,
 html[data-theme="noturna"] .text-carbon\/75,
@@ -1163,11 +1364,6 @@ html[data-theme="noturna"] .text-carbon\/70 {
   color: var(--text-secondary) !important;
 }
 
-html[data-theme="radar"] .text-slate-500,
-html[data-theme="radar"] .text-carbon\/65,
-html[data-theme="radar"] .text-carbon\/60,
-html[data-theme="radar"] .text-carbon\/55,
-html[data-theme="radar"] .text-carbon\/50,
 html[data-theme="noturna"] .text-slate-500,
 html[data-theme="noturna"] .text-carbon\/65,
 html[data-theme="noturna"] .text-carbon\/60,
@@ -1176,17 +1372,30 @@ html[data-theme="noturna"] .text-carbon\/50 {
   color: var(--text-muted) !important;
 }
 
-html[data-theme="radar"] .border-slate-200,
-html[data-theme="radar"] .border-slate-300,
-html[data-theme="radar"] .border-carbon\/15,
-html[data-theme="radar"] .border-carbon\/12,
-html[data-theme="radar"] .border-carbon\/10,
-html[data-theme="radar"] .border-carbon\/8,
-html[data-theme="radar"] .border-white\/85,
-html[data-theme="radar"] .border-white\/80,
-html[data-theme="radar"] .border-white\/75,
+html[data-theme="noturna"] .text-blue-700,
+html[data-theme="noturna"] .text-blue-600 {
+  color: var(--color-primary) !important;
+}
+
+html[data-theme="noturna"] .text-emerald-700,
+html[data-theme="noturna"] .text-emerald-600 {
+  color: var(--color-success) !important;
+}
+
+html[data-theme="noturna"] .text-amber-700,
+html[data-theme="noturna"] .text-amber-600 {
+  color: var(--color-warning) !important;
+}
+
+html[data-theme="noturna"] .text-red-700,
+html[data-theme="noturna"] .text-red-600 {
+  color: var(--color-danger) !important;
+}
+
 html[data-theme="noturna"] .border-slate-200,
 html[data-theme="noturna"] .border-slate-300,
+html[data-theme="noturna"] .border-blue-100,
+html[data-theme="noturna"] .border-blue-200,
 html[data-theme="noturna"] .border-carbon\/15,
 html[data-theme="noturna"] .border-carbon\/12,
 html[data-theme="noturna"] .border-carbon\/10,
@@ -1197,31 +1406,36 @@ html[data-theme="noturna"] .border-white\/75 {
   border-color: var(--border-color) !important;
 }
 
-html[data-theme="radar"] #app-bottom-nav,
+html[data-theme="noturna"] .border-emerald-200 {
+  border-color: var(--color-success-border) !important;
+}
+
+html[data-theme="noturna"] .border-amber-200 {
+  border-color: var(--color-warning-border) !important;
+}
+
+html[data-theme="noturna"] .border-red-100,
+html[data-theme="noturna"] .border-red-200 {
+  border-color: var(--color-danger-border) !important;
+}
+
 html[data-theme="noturna"] #app-bottom-nav {
-  background-color: var(--bg-surface) !important;
+  background-color: var(--surface-white) !important;
   border-top-color: var(--border-color) !important;
 }
 
-html[data-theme="radar"] .btn-danger,
 html[data-theme="noturna"] .btn-danger {
-  background-color: var(--bg-elevated);
-  border-color: rgba(248, 113, 113, 0.4);
-  color: var(--status-error);
+  background-color: var(--surface-elevated);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger);
 }
 
-html[data-theme="radar"] .toast,
-html[data-theme="noturna"] .toast {
-  background-color: var(--bg-elevated);
-  color: var(--text-primary);
-  border-color: var(--border-color);
+html[data-theme="noturna"] .admin-card:hover {
+  background: var(--surface-elevated);
+  border-color: var(--color-primary-border);
 }
 
-/* Preservação de leitura de cartas aeronáuticas e imagens nos temas escuros */
-html[data-theme="radar"] #questao-enunciado-imagem,
-html[data-theme="radar"] #questao-imagem,
-html[data-theme="radar"] #lightbox-img,
-html[data-theme="radar"] img[src^="/uploads/"],
+/* Preservação de leitura de cartas aeronáuticas e imagens no modo escuro */
 html[data-theme="noturna"] #questao-enunciado-imagem,
 html[data-theme="noturna"] #questao-imagem,
 html[data-theme="noturna"] #lightbox-img,
