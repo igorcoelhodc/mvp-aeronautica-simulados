@@ -1,16 +1,32 @@
-// estudos.js — Aba de Estudos com Flashcards (Active Recall) baseados no histórico de simulados
+// estudos.js — Aba de Estudos com Flashcards (Modo Foco + 3D Flip Active Recall)
 
 import { apiRequest } from './api.js';
-import { createIcon, renderFeedbackBanner, showToast } from './icons.js';
-import { initNavbar } from './navbar.js';
+import {
+  confirmAction,
+  createIcon,
+  renderFeedbackBanner,
+  showToast,
+} from './icons.js';
+import { initNavbar, setBeforeNavigateGuard } from './navbar.js';
+
+const FLIP_SETTLE_MS = 430;
 
 function isSafeUploadUrl(url) {
   return typeof url === 'string' && url.startsWith('/uploads/');
 }
 
+function triggerEnterAnimation(el, animClass = 'page-enter') {
+  if (!el) return;
+  el.classList.remove(animClass);
+  // Força reflow leve para reiniciar a animação de entrada de forma limpa
+  void el.offsetWidth;
+  el.classList.add(animClass);
+}
+
 function bootstrapEstudos() {
   const loadingEl = document.getElementById('estudos-loading');
   const mainEl = document.getElementById('estudos-main');
+  const headerEl = document.getElementById('estudos-header');
 
   // KPIs
   const statSimuladosEl = document.getElementById('stat-estudos-simulados');
@@ -38,31 +54,42 @@ function bootstrapEstudos() {
   const btnGerar = document.getElementById('btn-gerar-baralho');
   const btnGerarLabel = document.getElementById('btn-gerar-baralho-label');
 
-  // Sessão de Flashcards
+  // Sessão de Flashcards (HUD + Cartão 3D + Ações abaixo do cartão)
   const sessaoAvisoEl = document.getElementById('sessao-aviso');
   const progressoTextoEl = document.getElementById('flashcard-progresso-texto');
+  const hudDisciplinaLabel = document.getElementById('hud-disciplina-label');
   const progressoBarraEl = document.getElementById('flashcard-progresso-barra');
   const progressoPctEl = document.getElementById('flashcard-progresso-pct');
-  const btnTrocarFiltros = document.getElementById('btn-trocar-filtros');
+  const hudHistoricoBadge = document.getElementById('hud-historico-badge');
 
+  const flashcardSceneEl = document.getElementById('flashcard-scene');
+  const flashcardCardEl = document.getElementById('flashcard-card');
   const frenteEl = document.getElementById('flashcard-frente');
   const cardDisciplinaBadge = document.getElementById('card-disciplina-badge');
   const cardRevisaoBadge = document.getElementById('card-revisao-badge');
   const cardHistoricoBadge = document.getElementById('card-historico-badge');
   const cardEnunciadoEl = document.getElementById('card-enunciado');
   const cardEnunciadoImgEl = document.getElementById('card-enunciado-imagem');
-  const cardRevelarWrap = document.getElementById('card-revelar-wrap');
-  const btnMostrarResposta = document.getElementById('btn-mostrar-resposta');
 
   const versoEl = document.getElementById('flashcard-verso');
+  const versoDisciplinaBadge = document.getElementById('verso-disciplina-badge');
+  const versoHeadingEl = document.getElementById('flashcard-verso-heading');
   const cardCorretaLetra = document.getElementById('card-correta-letra');
   const cardCorretaTexto = document.getElementById('card-correta-texto');
   const cardCorretaImgEl = document.getElementById('card-correta-imagem');
   const cardComentarioTexto = document.getElementById('card-comentario-texto');
   const cardComentarioImgEl = document.getElementById('card-comentario-imagem');
+
+  const cardRevelarWrap = document.getElementById('card-revelar-wrap');
+  const btnMostrarResposta = document.getElementById('btn-mostrar-resposta');
+  const btnTrocarFiltros = document.getElementById('btn-trocar-filtros');
+
+  const cardAvaliacaoWrap = document.getElementById('card-avaliacao-wrap');
   const btnEvalErro = document.getElementById('btn-eval-erro');
   const btnEvalDificil = document.getElementById('btn-eval-dificil');
   const btnEvalDominei = document.getElementById('btn-eval-dominei');
+  const btnVoltarFrente = document.getElementById('btn-voltar-frente');
+  const btnVoltarConfigVerso = document.getElementById('btn-voltar-config-verso');
 
   // Resumo final
   const resumoSubtituloEl = document.getElementById('resumo-final-subtitulo');
@@ -92,11 +119,119 @@ function bootstrapEstudos() {
   let isBackRevealed = false;
   let isGenerating = false;
   let isTransitioningCard = false;
+  let flipSettleTimer = null;
   let sessionResults = {
     dominei: [],
     dificil: [],
     erro: [],
   };
+
+  function isFocusModeActive() {
+    const sessaoVisible = Boolean(sessaoEl && !sessaoEl.classList.contains('hidden'));
+    const resumoVisible = Boolean(resumoFinalEl && !resumoFinalEl.classList.contains('hidden'));
+    return sessaoVisible || resumoVisible;
+  }
+
+  function isSessionInProgressWithAnswers() {
+    const sessaoVisible = Boolean(sessaoEl && !sessaoEl.classList.contains('hidden'));
+    if (!sessaoVisible) return false;
+    const answered =
+      sessionResults.dominei.length +
+      sessionResults.dificil.length +
+      sessionResults.erro.length;
+    return answered > 0;
+  }
+
+  function syncNavigationGuard() {
+    if (isSessionInProgressWithAnswers()) {
+      setBeforeNavigateGuard(() => {
+        if (!isSessionInProgressWithAnswers()) return true;
+        return confirmAction({
+          title: 'Sair da sessão de flashcards?',
+          message:
+            'As cartas já avaliadas foram salvas no seu histórico, mas o restante deste baralho será encerrado.',
+          confirmText: 'Sair da sessão',
+          cancelText: 'Continuar estudo',
+          variant: 'warning',
+        });
+      });
+    } else {
+      setBeforeNavigateGuard(null);
+    }
+  }
+
+  function clearFlipSettleTimer() {
+    if (flipSettleTimer) {
+      window.clearTimeout(flipSettleTimer);
+      flipSettleTimer = null;
+    }
+  }
+
+  function setFaceAccessibilityState(showBack, immediate = false) {
+    clearFlipSettleTimer();
+    isBackRevealed = showBack;
+
+    if (!frenteEl || !versoEl || !flashcardCardEl) return;
+
+    if (immediate) {
+      flashcardCardEl.classList.add('no-flip-transition');
+    }
+
+    if (showBack) {
+      // Verso assume o fluxo natural de altura; frente fica sobreposta durante o giro 3D
+      versoEl.classList.remove('flashcard-face-inactive', 'flashcard-face-hidden');
+      versoEl.setAttribute('aria-hidden', 'false');
+      versoEl.inert = false;
+
+      frenteEl.classList.add('flashcard-face-inactive');
+      frenteEl.setAttribute('aria-hidden', 'true');
+      frenteEl.inert = true;
+
+      flashcardCardEl.classList.add('is-flipped');
+
+      cardRevelarWrap?.classList.add('hidden');
+      cardAvaliacaoWrap?.classList.remove('hidden');
+
+      if (immediate) {
+        frenteEl.classList.add('flashcard-face-hidden');
+      } else {
+        flipSettleTimer = window.setTimeout(() => {
+          if (isBackRevealed) {
+            frenteEl.classList.add('flashcard-face-hidden');
+          }
+        }, FLIP_SETTLE_MS);
+      }
+    } else {
+      // Frente assume o fluxo natural de altura; verso fica sobreposto durante o giro de retorno
+      frenteEl.classList.remove('flashcard-face-inactive', 'flashcard-face-hidden');
+      frenteEl.setAttribute('aria-hidden', 'false');
+      frenteEl.inert = false;
+
+      versoEl.classList.add('flashcard-face-inactive');
+      versoEl.setAttribute('aria-hidden', 'true');
+      versoEl.inert = true;
+
+      flashcardCardEl.classList.remove('is-flipped');
+
+      cardAvaliacaoWrap?.classList.add('hidden');
+      cardRevelarWrap?.classList.remove('hidden');
+
+      if (immediate) {
+        versoEl.classList.add('flashcard-face-hidden');
+      } else {
+        flipSettleTimer = window.setTimeout(() => {
+          if (!isBackRevealed) {
+            versoEl.classList.add('flashcard-face-hidden');
+          }
+        }, FLIP_SETTLE_MS);
+      }
+    }
+
+    if (immediate) {
+      void flashcardCardEl.offsetWidth;
+      flashcardCardEl.classList.remove('no-flip-transition');
+    }
+  }
 
   function openLightbox(url, caption) {
     if (!isSafeUploadUrl(url) || !lightboxEl || !lightboxImg) return;
@@ -243,6 +378,7 @@ function bootstrapEstudos() {
     });
 
     if (finalizados === 0) {
+      headerEl?.classList.remove('hidden');
       vazioHistoricoEl?.classList.remove('hidden');
       configuradorEl?.classList.add('hidden');
       sessaoEl?.classList.add('hidden');
@@ -251,7 +387,8 @@ function bootstrapEstudos() {
     }
 
     vazioHistoricoEl?.classList.add('hidden');
-    if (sessaoEl?.classList.contains('hidden') && resumoFinalEl?.classList.contains('hidden')) {
+    if (!isFocusModeActive()) {
+      headerEl?.classList.remove('hidden');
       configuradorEl?.classList.remove('hidden');
     }
     renderDisciplinasChips();
@@ -273,6 +410,16 @@ function bootstrapEstudos() {
     return '';
   }
 
+  function resolveDifficultyBadgeClass(dif, extraClasses = '') {
+    let base = 'badge badge-neutral tabular-nums';
+    if (dif === 'alta') {
+      base = 'badge badge-danger tabular-nums';
+    } else if (dif === 'media') {
+      base = 'badge badge-warning tabular-nums';
+    }
+    return extraClasses ? `${base} ${extraClasses}` : base;
+  }
+
   function updateSessionProgress() {
     const total = currentDeck.length;
     const pos = Math.min(currentIndex + 1, total);
@@ -290,33 +437,40 @@ function bootstrapEstudos() {
     }
   }
 
-  function renderCurrentCard() {
+  function renderCurrentCard(animateEntrance = false) {
     const card = currentDeck[currentIndex];
     if (!card) return;
 
-    isBackRevealed = false;
     isTransitioningCard = false;
+    setFaceAccessibilityState(false, true);
 
-    versoEl?.classList.add('hidden');
-    versoEl?.classList.remove('flashcard-back-reveal');
-    cardRevelarWrap?.classList.remove('hidden');
-
-    if (cardDisciplinaBadge) {
-      cardDisciplinaBadge.textContent = `${card.licenca} • ${card.materia}`;
+    if (animateEntrance) {
+      triggerEnterAnimation(flashcardSceneEl, 'flashcard-card-enter');
     }
 
+    const disciplinaLabel = `${card.licenca} • ${card.materia}`;
+    if (hudDisciplinaLabel) {
+      hudDisciplinaLabel.textContent = disciplinaLabel;
+    }
+    if (cardDisciplinaBadge) {
+      cardDisciplinaBadge.textContent = disciplinaLabel;
+    }
+    if (versoDisciplinaBadge) {
+      versoDisciplinaBadge.textContent = disciplinaLabel;
+    }
+
+    const erros = Number(card.estatistica?.erros || 0);
+    const tent = Number(card.estatistica?.tentativas || 0);
+    const dif = card.estatistica?.dificuldade || 'media';
+    const historicoText = `Errou ${erros} de ${tent}`;
+
+    if (hudHistoricoBadge) {
+      hudHistoricoBadge.textContent = historicoText;
+      hudHistoricoBadge.className = resolveDifficultyBadgeClass(dif);
+    }
     if (cardHistoricoBadge) {
-      const erros = Number(card.estatistica?.erros || 0);
-      const tent = Number(card.estatistica?.tentativas || 0);
-      const dif = card.estatistica?.dificuldade || 'media';
-      cardHistoricoBadge.textContent = `Errou ${erros} de ${tent}`;
-      if (dif === 'alta') {
-        cardHistoricoBadge.className = 'badge badge-danger tabular-nums';
-      } else if (dif === 'media') {
-        cardHistoricoBadge.className = 'badge badge-warning tabular-nums';
-      } else {
-        cardHistoricoBadge.className = 'badge badge-neutral tabular-nums';
-      }
+      cardHistoricoBadge.textContent = historicoText;
+      cardHistoricoBadge.className = resolveDifficultyBadgeClass(dif, 'sm:hidden');
     }
 
     if (cardRevisaoBadge) {
@@ -349,7 +503,7 @@ function bootstrapEstudos() {
       }
     }
 
-    // Prepara o conteúdo do verso (permanece oculto até o aluno revelar)
+    // Conteúdo do verso pronto para rotação 3D imediata
     if (cardCorretaLetra) {
       cardCorretaLetra.textContent = card.alternativa_correta?.letra || 'A';
     }
@@ -390,16 +544,23 @@ function bootstrapEstudos() {
     }
 
     updateSessionProgress();
+    if (animateEntrance && cardEnunciadoEl) {
+      cardEnunciadoEl.focus({ preventScroll: true });
+    }
   }
 
-  function revealAnswer() {
+  function flipToBack() {
     if (isBackRevealed || !currentDeck[currentIndex]) return;
-    isBackRevealed = true;
-    cardRevelarWrap?.classList.add('hidden');
-    if (versoEl) {
-      versoEl.classList.remove('hidden');
-      versoEl.classList.add('flashcard-back-reveal');
-    }
+    setFaceAccessibilityState(true, false);
+    triggerEnterAnimation(cardAvaliacaoWrap, 'page-enter');
+    versoHeadingEl?.focus({ preventScroll: true });
+  }
+
+  function flipToFront() {
+    if (!isBackRevealed || !currentDeck[currentIndex]) return;
+    setFaceAccessibilityState(false, false);
+    triggerEnterAnimation(cardRevelarWrap, 'page-enter');
+    cardEnunciadoEl?.focus({ preventScroll: true });
   }
 
   function startDeckSession(cards, avisoMessage = '') {
@@ -411,19 +572,27 @@ function bootstrapEstudos() {
       erro: [],
     };
 
+    // Modo Foco: oculta boas-vindas/KPIs do topo e o configurador de baralho
+    headerEl?.classList.add('hidden');
     configuradorEl?.classList.add('hidden');
     resumoFinalEl?.classList.add('hidden');
     sessaoEl?.classList.remove('hidden');
+    triggerEnterAnimation(sessaoEl, 'page-enter');
 
+    syncNavigationGuard();
     renderFeedbackBanner(sessaoAvisoEl, avisoMessage || '', 'info');
-    renderCurrentCard();
+    renderCurrentCard(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function renderEndOfDeckSummary() {
+    clearFlipSettleTimer();
     sessaoEl?.classList.add('hidden');
+    headerEl?.classList.add('hidden');
     configuradorEl?.classList.add('hidden');
     resumoFinalEl?.classList.remove('hidden');
+    triggerEnterAnimation(resumoFinalEl, 'page-enter');
+    syncNavigationGuard();
 
     const countDominei = sessionResults.dominei.length;
     const countDificil = sessionResults.dificil.length;
@@ -501,11 +670,12 @@ function bootstrapEstudos() {
       sessionResults.erro.push(updatedCard);
     }
 
+    syncNavigationGuard();
     persistReviewInBackground(card.questao_id, resultado);
 
     if (currentIndex + 1 < currentDeck.length) {
       currentIndex += 1;
-      renderCurrentCard();
+      renderCurrentCard(true);
     } else {
       if (progressoBarraEl) progressoBarraEl.style.width = '100%';
       if (progressoPctEl) progressoPctEl.textContent = '100%';
@@ -560,12 +730,30 @@ function bootstrapEstudos() {
     }
   }
 
-  async function returnToConfigurator() {
+  async function returnToConfigurator(skipConfirm = false) {
+    if (!skipConfirm && isSessionInProgressWithAnswers()) {
+      const confirmed = await confirmAction({
+        title: 'Voltar às configurações do baralho?',
+        message:
+          'As avaliações já registradas nesta rodada foram salvas, mas as cartas restantes serão descartadas.',
+        confirmText: 'Voltar às configurações',
+        cancelText: 'Continuar estudo',
+        variant: 'warning',
+      });
+      if (!confirmed) return;
+    }
+
+    clearFlipSettleTimer();
     sessaoEl?.classList.add('hidden');
     resumoFinalEl?.classList.add('hidden');
     vazioFiltroEl?.classList.add('hidden');
     renderFeedbackBanner(configFeedbackEl, '');
+
+    headerEl?.classList.remove('hidden');
     configuradorEl?.classList.remove('hidden');
+    triggerEnterAnimation(headerEl, 'page-enter');
+    triggerEnterAnimation(configuradorEl, 'page-enter');
+    syncNavigationGuard();
 
     try {
       await refreshSummary(selectedJanela);
@@ -618,19 +806,22 @@ function bootstrapEstudos() {
   });
 
   btnGerar?.addEventListener('click', handleGenerateDeck);
-  btnMostrarResposta?.addEventListener('click', revealAnswer);
+  btnMostrarResposta?.addEventListener('click', flipToBack);
+  btnVoltarFrente?.addEventListener('click', flipToFront);
+
   frenteEl?.addEventListener('click', (event) => {
     if (isBackRevealed) return;
     if (event.target.closest('button, a, img')) return;
-    revealAnswer();
+    flipToBack();
   });
 
   btnEvalErro?.addEventListener('click', () => handleEvaluateCard('erro'));
   btnEvalDificil?.addEventListener('click', () => handleEvaluateCard('dificil'));
   btnEvalDominei?.addEventListener('click', () => handleEvaluateCard('dominei'));
 
-  btnTrocarFiltros?.addEventListener('click', returnToConfigurator);
-  btnNovoBaralho?.addEventListener('click', returnToConfigurator);
+  btnTrocarFiltros?.addEventListener('click', () => returnToConfigurator(false));
+  btnVoltarConfigVerso?.addEventListener('click', () => returnToConfigurator(false));
+  btnNovoBaralho?.addEventListener('click', () => returnToConfigurator(true));
 
   btnRevisarErros?.addEventListener('click', () => {
     if (sessionResults.erro.length === 0) return;
@@ -642,7 +833,7 @@ function bootstrapEstudos() {
     startDeckSession(retryCards, aviso);
   });
 
-  // Atalhos de teclado: Escape fecha Lightbox; Espaço revela o verso da carta ativa
+  // Atalhos de teclado: Escape fecha Lightbox; Espaço vira a carta quando estiver na Frente
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && isLightboxOpen()) {
       event.preventDefault();
@@ -652,6 +843,7 @@ function bootstrapEstudos() {
 
     if (isLightboxOpen()) return;
     if (document.getElementById('aa-theme-modal')) return;
+    if (document.getElementById('aero-confirm-title')) return;
     if (!sessaoEl || sessaoEl.classList.contains('hidden')) return;
 
     const tag = event.target?.tagName?.toLowerCase() || '';
@@ -659,7 +851,7 @@ function bootstrapEstudos() {
 
     if ((event.code === 'Space' || event.key === ' ') && !isBackRevealed) {
       event.preventDefault();
-      revealAnswer();
+      flipToBack();
     }
   });
 
@@ -683,6 +875,7 @@ function bootstrapEstudos() {
       }
       loadingEl?.classList.add('hidden');
       mainEl?.classList.remove('hidden');
+      headerEl?.classList.remove('hidden');
       configuradorEl?.classList.remove('hidden');
       renderFeedbackBanner(
         configFeedbackEl,
