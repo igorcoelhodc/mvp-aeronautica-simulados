@@ -842,7 +842,9 @@ function bootstrapEstudos() {
     }
 
     if (isLightboxOpen()) return;
-    if (document.getElementById('aa-theme-modal')) return;
+    if (document.getElementById('theme-selector-modal')) return;
+    if (document.getElementById('aa-novidades-modal')) return;
+    if (document.getElementById('aa-spotlight-root')) return;
     if (document.getElementById('aero-confirm-title')) return;
     if (!sessaoEl || sessaoEl.classList.contains('hidden')) return;
 
@@ -856,6 +858,9 @@ function bootstrapEstudos() {
   });
 
   async function initEstudos() {
+    const initialParams = new URLSearchParams(window.location.search);
+    const initialCatId = (initialParams.get('categoria_id') || '').trim().toLowerCase();
+
     try {
       const me = await apiRequest('/auth/me', { method: 'GET' });
       if (!me?.usuario) {
@@ -864,10 +869,26 @@ function bootstrapEstudos() {
       }
 
       initNavbar(me.usuario);
-      await refreshSummary(selectedJanela);
+      const summary = await refreshSummary(selectedJanela);
+
+      if (initialCatId && Array.isArray(summary?.disciplinas)) {
+        const matched = summary.disciplinas.find(
+          (d) => String(d.categoria_id || '').toLowerCase() === initialCatId
+        );
+        if (matched) {
+          selectedCategorias.clear();
+          selectedCategorias.add(matched.categoria_id);
+          renderDisciplinasChips();
+        }
+      }
 
       loadingEl?.classList.add('hidden');
       mainEl?.classList.remove('hidden');
+      window.dispatchEvent(
+        new CustomEvent('aa:page-ready', {
+          detail: { page: 'estudos', usuario: me.usuario },
+        })
+      );
     } catch (err) {
       if (err?.status === 401) {
         window.location.href = './login.html';

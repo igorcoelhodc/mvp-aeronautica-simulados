@@ -3,8 +3,10 @@ package auth
 import (
 	"encoding/json"
 	"errors"
+	"io"
 	"net/http"
 	"net/mail"
+	"regexp"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -40,19 +42,37 @@ func NewHandler(
 	}
 }
 
+type OnboardingState struct {
+	NovidadeVista string   `json:"novidade_vista"`
+	ToursVistos   []string `json:"tours_vistos"`
+}
+
+type OnboardingStateInput struct {
+	NovidadeVista *string   `json:"novidade_vista"`
+	ToursVistos   *[]string `json:"tours_vistos"`
+}
+
 type UserResponse struct {
-	ID            string    `json:"id"`
-	Nome          string    `json:"nome"`
-	Email         string    `json:"email"`
-	Perfil        string    `json:"perfil"`
-	Ativo         bool      `json:"ativo"`
-	TemaPreferido string    `json:"tema_preferido"`
-	CriadoEm      time.Time `json:"criado_em"`
+	ID               string          `json:"id"`
+	Nome             string          `json:"nome"`
+	Email            string          `json:"email"`
+	Perfil           string          `json:"perfil"`
+	Ativo            bool            `json:"ativo"`
+	TemaPreferido    string          `json:"tema_preferido"`
+	OnboardingEstado OnboardingState `json:"onboarding_estado"`
+	CriadoEm         time.Time       `json:"criado_em"`
 }
 
 const (
 	currentTermsVersion = "2026-12"
 	DefaultTheme        = "padrao"
+	maxNovidadeVistaLen = 32
+	maxToursVistosCount = 20
+)
+
+var (
+	novidadeVistaRegex = regexp.MustCompile(`^[a-zA-Z0-9._-]{1,32}$`)
+	tourSlugRegex      = regexp.MustCompile(`^[a-zA-Z0-9_]{1,48}$`)
 )
 
 // IsValidTheme valida estritamente o slug de tema contra a allowlist fechada.
@@ -65,8 +85,83 @@ func IsValidTheme(slug string) bool {
 	}
 }
 
+// ValidateOnboardingInput valida estritamente os campos opcionais de onboarding_estado.
+func ValidateOnboardingInput(in *OnboardingStateInput) (*string, []string, bool, error) {
+	if in == nil {
+		return nil, nil, false, nil
+	}
+	if in.NovidadeVista == nil && in.ToursVistos == nil {
+		return nil, nil, false, errors.New("Informe ao menos um campo em onboarding_estado.")
+	}
+
+	var novidadePtr *string
+	if in.NovidadeVista != nil {
+		nv := strings.TrimSpace(*in.NovidadeVista)
+		if len(nv) > maxNovidadeVistaLen || (nv != "" && !novidadeVistaRegex.MatchString(nv)) {
+			return nil, nil, false, errors.New("Versão de novidade inválida.")
+		}
+		novidadePtr = &nv
+	}
+
+	tours := make([]string, 0)
+	if in.ToursVistos != nil {
+		if len(*in.ToursVistos) > maxToursVistosCount {
+			return nil, nil, false, errors.New("Quantidade de tours vistos excede o limite permitido.")
+		}
+		seen := make(map[string]struct{}, len(*in.ToursVistos))
+		for _, raw := range *in.ToursVistos {
+			slug := strings.TrimSpace(raw)
+			if !tourSlugRegex.MatchString(slug) {
+				return nil, nil, false, errors.New("Identificador de tour inválido.")
+			}
+			if _, exists := seen[slug]; exists {
+				continue
+			}
+			seen[slug] = struct{}{}
+			tours = append(tours, slug)
+		}
+	}
+
+	return novidadePtr, tours, true, nil
+}
+
+func parseOnboardingState(rawJSON string) OnboardingState {
+	out := OnboardingState{
+		NovidadeVista: "",
+		ToursVistos:   make([]string, 0),
+	}
+	trimmed := strings.TrimSpace(rawJSON)
+	if trimmed == "" || trimmed == "{}" {
+		return out
+	}
+
+	var parsed struct {
+		NovidadeVista string   `json:"novidade_vista"`
+		ToursVistos   []string `json:"tours_vistos"`
+	}
+	if err := json.Unmarshal([]byte(trimmed), &parsed); err != nil {
+		return out
+	}
+
+	if len(parsed.NovidadeVista) <= maxNovidadeVistaLen &&
+		(parsed.NovidadeVista == "" || novidadeVistaRegex.MatchString(parsed.NovidadeVista)) {
+		out.NovidadeVista = parsed.NovidadeVista
+	}
+
+	for _, slug := range parsed.ToursVistos {
+		if len(out.ToursVistos) >= maxToursVistosCount {
+			break
+		}
+		if tourSlugRegex.MatchString(slug) {
+			out.ToursVistos = append(out.ToursVistos, slug)
+		}
+	}
+	return out
+}
+
 type preferenciasRequest struct {
-	TemaPreferido string `json:"tema_preferido"`
+	TemaPreferido    *string               `json:"tema_preferido"`
+	OnboardingEstado *OnboardingStateInput `json:"onboarding_estado"`
 }
 
 type registerRequest struct {
@@ -151,6 +246,8 @@ func (h *Handler) Register(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "Erro ao criar conta.")
 		return
 	}
+	user.TemaPreferido = DefaultTheme
+	user.OnboardingEstado = parseOnboardingState("{}")
 
 	writeJSON(w, http.StatusCreated, map[string]any{
 		"usuario":              user,
@@ -185,14 +282,29 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 	var user UserResponse
 	var senhaHash string
+	var rawOnboarding string
 	var tokenVersion int
 	err := h.pool.QueryRow(
 		r.Context(),
-		`SELECT id::text, nome, email, senha_hash, perfil, ativo, COALESCE(tema_preferido, 'padrao'), token_version, criado_em
+		`SELECT id::text, nome, email, senha_hash, perfil, ativo,
+		        COALESCE(tema_preferido, 'padrao'),
+		        COALESCE(onboarding_estado, '{}'::jsonb)::text,
+		        token_version, criado_em
 		 FROM usuarios
 		 WHERE email = $1`,
 		email,
-	).Scan(&user.ID, &user.Nome, &user.Email, &senhaHash, &user.Perfil, &user.Ativo, &user.TemaPreferido, &tokenVersion, &user.CriadoEm)
+	).Scan(
+		&user.ID,
+		&user.Nome,
+		&user.Email,
+		&senhaHash,
+		&user.Perfil,
+		&user.Ativo,
+		&user.TemaPreferido,
+		&rawOnboarding,
+		&tokenVersion,
+		&user.CriadoEm,
+	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			// Tempo constante: executa verificação Argon2id contra hash dummy pelo mesmo semáforo
@@ -226,6 +338,8 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	user.OnboardingEstado = parseOnboardingState(rawOnboarding)
+
 	token, err := h.tokens.Generate(user.ID, user.Email, user.Perfil, tokenVersion)
 	if err != nil {
 		writeJSONError(w, http.StatusInternalServerError, "Erro ao gerar sessão de acesso.")
@@ -254,13 +368,26 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var user UserResponse
+	var rawOnboarding string
 	err := h.pool.QueryRow(
 		r.Context(),
-		`SELECT id::text, nome, email, perfil, ativo, COALESCE(tema_preferido, 'padrao'), criado_em
+		`SELECT id::text, nome, email, perfil, ativo,
+		        COALESCE(tema_preferido, 'padrao'),
+		        COALESCE(onboarding_estado, '{}'::jsonb)::text,
+		        criado_em
 		 FROM usuarios
 		 WHERE id = $1::uuid`,
 		claims.Subject,
-	).Scan(&user.ID, &user.Nome, &user.Email, &user.Perfil, &user.Ativo, &user.TemaPreferido, &user.CriadoEm)
+	).Scan(
+		&user.ID,
+		&user.Nome,
+		&user.Email,
+		&user.Perfil,
+		&user.Ativo,
+		&user.TemaPreferido,
+		&rawOnboarding,
+		&user.CriadoEm,
+	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			writeJSONError(w, http.StatusUnauthorized, "Usuário não encontrado.")
@@ -269,6 +396,8 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 		writeJSONError(w, http.StatusInternalServerError, "Erro ao consultar usuário autenticado.")
 		return
 	}
+
+	user.OnboardingEstado = parseOnboardingState(rawOnboarding)
 
 	writeJSON(w, http.StatusOK, map[string]any{
 		"usuario": user,
@@ -383,7 +512,7 @@ func (h *Handler) AlterarSenha(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
-// UpdatePreferencias atualiza preferências visuais do usuário autenticado (qualquer perfil).
+// UpdatePreferencias atualiza tema_preferido e/ou onboarding_estado do usuário autenticado de forma atômica.
 func (h *Handler) UpdatePreferencias(w http.ResponseWriter, r *http.Request) {
 	claims, ok := ClaimsFromContext(r.Context())
 	if !ok {
@@ -394,38 +523,97 @@ func (h *Handler) UpdatePreferencias(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
 
 	var req preferenciasRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "Corpo JSON inválido.")
+		return
+	}
+	if err := dec.Decode(&struct{}{}); err != io.EOF {
 		writeJSONError(w, http.StatusBadRequest, "Corpo JSON inválido.")
 		return
 	}
 
-	tema := strings.TrimSpace(req.TemaPreferido)
-	if !IsValidTheme(tema) {
-		writeJSONError(w, http.StatusBadRequest, "Tema inválido.")
+	if req.TemaPreferido == nil && req.OnboardingEstado == nil {
+		writeJSONError(w, http.StatusBadRequest, "Informe ao menos uma preferência para atualizar.")
 		return
 	}
 
+	var temaPtr *string
+	if req.TemaPreferido != nil {
+		tema := strings.TrimSpace(*req.TemaPreferido)
+		if !IsValidTheme(tema) {
+			writeJSONError(w, http.StatusBadRequest, "Tema inválido.")
+			return
+		}
+		temaPtr = &tema
+	}
+
+	novidadePtr, toursVistos, hasOnboarding, err := ValidateOnboardingInput(req.OnboardingEstado)
+	if err != nil {
+		writeJSONError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if toursVistos == nil {
+		toursVistos = []string{}
+	}
+
 	var updatedTheme string
-	err := h.pool.QueryRow(
+	var rawUpdatedOnboarding string
+	err = h.pool.QueryRow(
 		r.Context(),
-		`UPDATE usuarios
-		 SET tema_preferido = $1
-		 WHERE id = $2::uuid
-		 RETURNING tema_preferido`,
-		tema,
+		`UPDATE public.usuarios
+		 SET tema_preferido = COALESCE($1, tema_preferido),
+		     onboarding_estado = CASE
+		         WHEN $2::boolean = FALSE THEN COALESCE(onboarding_estado, '{}'::jsonb)
+		         ELSE jsonb_build_object(
+		             'novidade_vista',
+		             COALESCE($3::text, onboarding_estado->>'novidade_vista', ''),
+		             'tours_vistos',
+		             COALESCE(
+		                 (
+		                     SELECT jsonb_agg(elem ORDER BY elem)
+		                     FROM (
+		                         SELECT DISTINCT elem
+		                         FROM (
+		                             SELECT jsonb_array_elements_text(
+		                                 CASE
+		                                     WHEN jsonb_typeof(onboarding_estado->'tours_vistos') = 'array'
+		                                         THEN onboarding_estado->'tours_vistos'
+		                                     ELSE '[]'::jsonb
+		                                 END
+		                             ) AS elem
+		                             UNION ALL
+		                             SELECT UNNEST($4::text[]) AS elem
+		                         ) combined
+		                         WHERE elem <> ''
+		                         LIMIT 20
+		                     ) deduped
+		                 ),
+		                 '[]'::jsonb
+		             )
+		         )
+		     END
+		 WHERE id = $5::uuid
+		 RETURNING COALESCE(tema_preferido, 'padrao'), COALESCE(onboarding_estado, '{}'::jsonb)::text`,
+		temaPtr,
+		hasOnboarding,
+		novidadePtr,
+		toursVistos,
 		claims.Subject,
-	).Scan(&updatedTheme)
+	).Scan(&updatedTheme, &rawUpdatedOnboarding)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			writeJSONError(w, http.StatusUnauthorized, "Usuário não encontrado.")
 			return
 		}
-		writeJSONError(w, http.StatusInternalServerError, "Erro ao salvar preferência de tema.")
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao salvar preferências da conta.")
 		return
 	}
 
-	writeJSON(w, http.StatusOK, map[string]string{
-		"tema_preferido": updatedTheme,
+	writeJSON(w, http.StatusOK, map[string]any{
+		"tema_preferido":    updatedTheme,
+		"onboarding_estado": parseOnboardingState(rawUpdatedOnboarding),
 	})
 }
 

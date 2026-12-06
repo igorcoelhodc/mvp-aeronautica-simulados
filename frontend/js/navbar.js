@@ -207,7 +207,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     desktopLinks.appendChild(
       createNavLink(
         './dashboard.html',
-        'Dashboard',
+        'Painel',
         'gauge',
         activePage === 'dashboard' || activePage === 'simulado',
         false
@@ -249,6 +249,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     themeBtn.type = 'button';
     themeBtn.className = 'btn btn-secondary btn-sm !rounded-full';
     themeBtn.setAttribute('aria-label', 'Aparência');
+    themeBtn.dataset.tour = 'menu-aparencia';
     themeBtn.append(createIcon('palette', 'w-4 h-4'), document.createTextNode('Aparência'));
     themeBtn.addEventListener('click', () => openThemeModal());
 
@@ -319,7 +320,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     mobileMenuInner.appendChild(
       createNavLink(
         './dashboard.html',
-        'Dashboard',
+        'Painel',
         'gauge',
         activePage === 'dashboard' || activePage === 'simulado',
         true,
@@ -349,6 +350,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     const mobileThemeBtn = document.createElement('button');
     mobileThemeBtn.type = 'button';
     mobileThemeBtn.className = 'btn btn-ghost btn-sm w-full justify-start text-carbon';
+    mobileThemeBtn.dataset.tour = 'menu-aparencia';
     mobileThemeBtn.append(createIcon('palette', 'w-4 h-4 shrink-0'), document.createTextNode('Aparência'));
     mobileThemeBtn.addEventListener('click', () => {
       closeMobileMenu();
@@ -550,6 +552,17 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   activeScrollHandler();
 }
 
+function publishAuthUser(usuario) {
+  window.__aaAuthUser = usuario || null;
+  if (usuario) {
+    window.dispatchEvent(
+      new CustomEvent('aa:user-ready', {
+        detail: { usuario },
+      })
+    );
+  }
+}
+
 export async function initNavbar(preloadedUser = undefined) {
   const mountEl = document.getElementById('app-navbar');
   if (!mountEl) return;
@@ -560,6 +573,7 @@ export async function initNavbar(preloadedUser = undefined) {
   if (preloadedUser !== undefined) {
     syncThemeFromUser(preloadedUser);
     buildNavbarDOM(mountEl, activePage, preloadedUser);
+    publishAuthUser(preloadedUser);
     return;
   }
 
@@ -571,13 +585,16 @@ export async function initNavbar(preloadedUser = undefined) {
     if (data?.usuario) {
       syncThemeFromUser(data.usuario);
       buildNavbarDOM(mountEl, activePage, data.usuario);
+      publishAuthUser(data.usuario);
     } else {
       syncThemeFromUser(null);
       buildNavbarDOM(mountEl, activePage, null);
+      publishAuthUser(null);
     }
   } catch {
     syncThemeFromUser(null);
     buildNavbarDOM(mountEl, activePage, null);
+    publishAuthUser(null);
   }
 }
 
