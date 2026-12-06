@@ -36,7 +36,7 @@ export function createMirroredPagination({
         : 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-carbon/8 min-w-0';
 
     const infoEl = document.createElement('p');
-    infoEl.className = 'text-xs sm:text-sm font-medium text-carbon/70';
+    infoEl.className = 'text-xs sm:text-sm font-medium text-carbon/70 tabular-nums';
 
     const controls = document.createElement('div');
     controls.className = 'flex flex-wrap items-center gap-2 min-w-0';

@@ -7,7 +7,7 @@ import {
   renderFeedbackBanner,
   showToast,
 } from './icons.js';
-import { initNavbar, setBeforeNavigateGuard } from './navbar.js';
+import { initNavbar, setBeforeNavigateGuard, setBottomNavVisible } from './navbar.js';
 import { createMirroredPagination } from './pagination.js';
 
 function isSafeUploadUrl(url) {
@@ -416,6 +416,7 @@ function bootstrapSimulado() {
     stopTimer();
     disableExamNavigationGuard();
     clearLocalRespostas();
+    setBottomNavVisible(true);
 
     modoExecucao?.classList.add('hidden');
     examHudBar?.classList.add('hidden');
@@ -439,14 +440,14 @@ function bootstrapSimulado() {
 
     if (resultadoTituloEl) {
       resultadoTituloEl.textContent = aprovado
-        ? 'Parabéns! Você atingiu a nota de aprovação.'
-        : 'Você ainda não chegou aos 70%, mas cada revisão aproxima você da aprovação.';
+        ? 'Aprovado no simulado.'
+        : 'Abaixo dos 70%.';
     }
 
     if (resultadoSubtituloEl) {
       resultadoSubtituloEl.textContent = aprovado
-        ? 'Você superou os 70% exigidos pela ANAC. Leia os comentários abaixo para fixar os detalhes.'
-        : 'O mínimo para aprovação é 70%. Veja abaixo onde errou e revise as explicações.';
+        ? 'Você atingiu os 70% exigidos pela banca.'
+        : 'Revise os erros no gabarito.';
     }
 
     if (resultadoPercentualEl) {
@@ -489,11 +490,11 @@ function bootstrapSimulado() {
 
       const emptyTitle = document.createElement('p');
       emptyTitle.className = 'font-poppins font-semibold text-sm sm:text-base text-carbon';
-      emptyTitle.textContent = 'Nenhuma questão neste filtro';
+      emptyTitle.textContent = 'Nada encontrado para este filtro.';
 
       const emptySub = document.createElement('p');
       emptySub.className = 'text-xs sm:text-sm text-carbon/60';
-      emptySub.textContent = 'Mude o filtro acima para ver as outras questões do simulado.';
+      emptySub.textContent = 'Troque o filtro acima para ver as outras questões.';
 
       emptyBox.append(emptyTitle, emptySub);
       gabaritoDetalhesEl.appendChild(emptyBox);
@@ -634,7 +635,7 @@ function bootstrapSimulado() {
         'inline-flex items-center gap-1.5 font-poppins font-bold text-xs uppercase tracking-wide text-sky-900';
       comHeader.append(
         createIcon('book-open', 'w-4 h-4'),
-        document.createTextNode('Explicação da resposta')
+        document.createTextNode('Comentário')
       );
 
       const comBody = document.createElement('p');
@@ -664,14 +665,14 @@ function bootstrapSimulado() {
         emBranco > 0
           ? `Você ainda tem ${emBranco} ${
               emBranco === 1 ? 'questão em branco' : 'questões em branco'
-            } (elas contam como incorretas). Quer finalizar e corrigir agora?`
-          : 'Tudo respondido! Quer finalizar agora e ver seu gabarito comentado?';
+            } (elas contam como incorretas). Deseja encerrar e corrigir agora?`
+          : 'Todas as questões foram respondidas. Deseja encerrar e corrigir agora?';
 
       const confirmed = await confirmAction({
-        title: emBranco > 0 ? 'Finalizar com questões em branco?' : 'Finalizar simulado?',
+        title: emBranco > 0 ? 'Corrigir com questões em branco?' : 'Corrigir prova?',
         message: msg,
-        confirmText: 'Finalizar e corrigir',
-        cancelText: 'Continuar revisando',
+        confirmText: 'Corrigir prova',
+        cancelText: 'Voltar',
         variant: emBranco > 0 ? 'warning' : 'primary',
       });
 
@@ -680,10 +681,10 @@ function bootstrapSimulado() {
       }
     } else {
       showAviso(
-        'Tempo limite de 30 minutos encerrado! Seu simulado foi enviado para correção automática.',
+        'Tempo encerrado. A prova foi enviada para correção.',
         'warning'
       );
-      showToast('Tempo encerrado. Corrigindo seu simulado...', 'warning');
+      showToast('Tempo encerrado. Corrigindo prova...', 'warning');
     }
 
     isFinalizing = true;
@@ -699,12 +700,12 @@ function bootstrapSimulado() {
 
       simuladoAtual = data.simulado;
       renderResultado(data.simulado, data.revisao || []);
-      showToast('Simulado corrigido com sucesso!', 'success');
+      showToast('Prova corrigida.', 'success');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       isFinalizing = false;
       if (btnFinalizar) btnFinalizar.disabled = false;
-      if (btnFinalizarLabel) btnFinalizarLabel.textContent = 'Finalizar e Corrigir';
+      if (btnFinalizarLabel) btnFinalizarLabel.textContent = 'Corrigir prova';
       showAviso(err.message || 'Não foi possível finalizar o simulado. Tente novamente.', 'error');
     }
   }

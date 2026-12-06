@@ -202,9 +202,9 @@ function bootstrapAuth() {
           setMode('login');
           const pendingMsg =
             data?.message ||
-            'Conta criada! Seu cadastro aguarda liberação pela equipe para acessar os simulados.';
+            'Conta criada. Aguarde a liberação pela equipe para entrar.';
           setFeedback(pendingMsg, 'info');
-          showToast('Conta criada! Aguardando liberação pela equipe.', 'success');
+          showToast('Conta criada. Aguardando liberação.', 'success');
           return;
         }
 
@@ -214,7 +214,7 @@ function bootstrapAuth() {
         if (usuario?.perfil === 'ADMIN' || usuario?.perfil === 'INSTRUTOR') {
           showSession(usuario);
           initNavbar(usuario);
-          showToast(`Bem-vindo, ${usuario.nome.split(' ')[0]}!`, 'success');
+          showToast(`Olá, ${usuario.nome.split(' ')[0]}.`, 'success');
         } else {
           window.location.href = './dashboard.html';
         }

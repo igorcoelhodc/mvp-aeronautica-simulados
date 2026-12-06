@@ -318,12 +318,12 @@ function bootstrapDashboard() {
 
       const title = document.createElement('p');
       title.className = 'font-poppins font-semibold text-base text-carbon';
-      title.textContent = 'Você ainda não fez nenhum simulado';
+      title.textContent = 'Nenhum simulado por aqui ainda.';
 
       const sub = document.createElement('p');
       sub.className = 'text-sm text-carbon/60 max-w-md mx-auto';
       sub.textContent =
-        'Escolha uma licença e uma matéria acima para começar sua primeira prova.';
+        'Escolha uma licença e uma matéria acima para começar.';
 
       emptyBox.append(iconWrap, title, sub);
       historicoContainer.appendChild(emptyBox);
@@ -430,7 +430,7 @@ function bootstrapDashboard() {
         );
       } else {
         actionLink.className = 'btn btn-accent btn-sm !py-2.5 !px-4';
-        actionLink.append(createIcon('play', 'w-4 h-4'), document.createTextNode('Continuar prova'));
+        actionLink.append(createIcon('play', 'w-4 h-4'), document.createTextNode('Continuar'));
       }
 
       right.appendChild(actionLink);

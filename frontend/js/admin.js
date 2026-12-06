@@ -1129,7 +1129,7 @@ function bootstrapAdminPage() {
       });
       novoInstrutorForm.reset();
       alunosPagination.reset();
-      showToast('Instrutor cadastrado com sucesso!', 'success');
+      showToast('Instrutor cadastrado.', 'success');
       await loadAlunos();
     } catch (err) {
       showFeedback(instrutorFeedback, err.message || 'Erro ao cadastrar instrutor.');
@@ -1688,8 +1688,8 @@ function bootstrapAdminPage() {
           method: 'POST',
           body: JSON.stringify(payload),
         });
-        showFeedback(questaoFeedback, 'Questão cadastrada com sucesso!', 'success');
-        showToast('Questão salva no banco!', 'success');
+        showFeedback(questaoFeedback, 'Questão cadastrada.', 'success');
+        showToast('Questão salva.', 'success');
       }
 
       resetQuestaoFormMode();

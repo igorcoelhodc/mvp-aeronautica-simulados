@@ -59,7 +59,7 @@ export function initFooter() {
   const desc = document.createElement('p');
   desc.className = 'text-white/60 text-sm max-w-md leading-relaxed';
   desc.textContent =
-    'Treinamento técnico de alta precisão para futuros pilotos e mecânicos de manutenção aeronáutica, alinhado ao padrão oficial das bancas ANAC.';
+    'Simulados preparatórios para provas teóricas da ANAC (PP, PC, PLA, IFR e MMA).';
 
   brandCol.append(brandLink, desc);
 

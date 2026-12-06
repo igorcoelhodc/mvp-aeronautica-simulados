@@ -2,9 +2,16 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1E88E5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AA Simulados">
     <title>Simulado | Aeronáutica Simulados</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 
     <!-- Fontes, Tailwind CSS e Tema Locais (Zero CDN) -->
     <link rel="stylesheet" href="./css/fonts.css">
@@ -83,12 +90,12 @@
     </div>
 
     <!-- Conteúdo Principal -->
-    <main id="simulado-main" class="hidden relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-6 page-enter">
+    <main id="simulado-main" class="hidden relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-24 pb-24 md:pb-16 space-y-6 page-enter">
 
         <!-- HUD Superior Limpo (Progresso + Cronômetro) -->
-        <div id="exam-hud-bar" class="hidden sticky top-[68px] sm:top-[72px] z-30 glass-strong rounded-2xl px-4 sm:px-6 py-3 border border-white/85 flex flex-wrap items-center justify-between gap-3">
+        <div id="exam-hud-bar" class="hidden sticky top-[68px] sm:top-[72px] z-30 glass-strong rounded-2xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <span id="progress-badge" class="badge badge-primary !text-xs sm:!text-sm !px-3.5 !py-1">
+                <span id="progress-badge" class="badge badge-primary !text-xs sm:!text-sm !px-3.5 !py-1 tabular-nums">
                     Questão 1 de 20
                 </span>
                 <span id="simulado-banca" class="hidden sm:inline-block text-xs font-medium text-carbon/65 truncate max-w-[260px]">
@@ -101,7 +108,7 @@
                     <div class="h-2 w-full bg-slate-200/80 rounded-full overflow-hidden">
                         <div id="progress-bar" class="h-full bg-gradient-to-r from-primary to-secondary w-0 rounded-full transition-all duration-300"></div>
                     </div>
-                    <span id="progress-percent" class="text-xs font-poppins font-bold text-primary whitespace-nowrap">0%</span>
+                    <span id="progress-percent" class="text-xs font-poppins font-bold text-primary whitespace-nowrap tabular-nums">0%</span>
                 </div>
 
                 <div id="timer-box" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-carbon/12 text-carbon font-poppins font-bold text-sm shadow-xs transition-all duration-300">
@@ -150,7 +157,7 @@
                             <circle cx="12" cy="12" r="10"></circle>
                             <path d="m9 12 2 2 4-4"></path>
                         </svg>
-                        <span id="btn-finalizar-label">Finalizar e corrigir</span>
+                        <span id="btn-finalizar-label">Corrigir prova</span>
                     </button>
                 </div>
             </section>
@@ -158,8 +165,8 @@
             <!-- Mapa de Questões -->
             <section class="glass rounded-3xl sm:rounded-[1.75rem] p-4 sm:p-6 border border-white/75 space-y-3.5 min-w-0">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="font-poppins font-semibold text-carbon uppercase tracking-wide">Questões da prova</span>
-                    <span id="respondidas-resumo" class="font-medium text-carbon/65">0 de 0 respondidas</span>
+                    <span class="font-poppins font-semibold text-carbon uppercase tracking-wide">Questões</span>
+                    <span id="respondidas-resumo" class="font-medium text-carbon/65 tabular-nums">0 de 0 respondidas</span>
                 </div>
                 <div id="questoes-nav" class="flex flex-wrap gap-2"></div>
             </section>
@@ -181,8 +188,8 @@
 
                 <div class="flex items-center justify-between md:justify-end gap-5 pt-3 md:pt-0 border-t md:border-t-0 border-carbon/10 shrink-0">
                     <div class="text-left md:text-center px-4 py-2.5 rounded-2xl bg-white/85 border border-carbon/8">
-                        <div id="resultado-percentual" class="font-poppins font-extrabold text-3xl sm:text-4xl text-primary leading-none">0%</div>
-                        <div id="resultado-acertos" class="text-xs font-medium text-carbon/65 mt-1">0 de 0 acertos</div>
+                        <div id="resultado-percentual" class="font-poppins font-extrabold text-3xl sm:text-4xl text-primary leading-none tabular-nums">0%</div>
+                        <div id="resultado-acertos" class="text-xs font-medium text-carbon/65 mt-1 tabular-nums">0 de 0 acertos</div>
                     </div>
                     <a href="./dashboard.html" class="btn btn-accent !py-3.5 !px-6">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -207,8 +214,7 @@
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Gabarito comentado</h2>
-                            <p class="text-xs sm:text-sm text-carbon/65">Compare suas respostas com o gabarito oficial e leia a explicação de cada questão.</p>
+                            <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Gabarito</h2>
                         </div>
                     </div>
 
@@ -249,6 +255,7 @@
     <!-- Rodapé Padronizado -->
     <footer id="app-footer"></footer>
 
+    <script type="module" src="./js/pwa.js"></script>
     <script type="module" src="./js/navbar.js"></script>
     <script type="module" src="./js/footer.js"></script>
     <script type="module" src="./js/simulado.js"></script>

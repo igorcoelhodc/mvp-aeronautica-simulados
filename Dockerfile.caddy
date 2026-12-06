@@ -42,7 +42,8 @@ RUN mkdir -p /out && \
     rm -f /out/tailwind.config.js /out/js/tailwind-config.js /out/css/tailwind.input.css && \
     for f in /out/*.html; do minify -o "$f" "$f"; done && \
     for f in /out/css/*.css; do minify -o "$f" "$f"; done && \
-    for f in /out/js/*.js; do minify -o "$f" "$f"; done
+    for f in /out/js/*.js; do minify -o "$f" "$f"; done && \
+    minify -o /out/sw.js /out/sw.js
 
 # Estágio 3: Imagem final Caddy minimalista servindo /srv/frontend já compilado e minificado
 FROM caddy:2-alpine

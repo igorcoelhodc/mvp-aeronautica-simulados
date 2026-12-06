@@ -2,10 +2,19 @@
 
 import { apiRequest, logoutSession } from './api.js';
 import { createIcon } from './icons.js';
+import { onInstallAvailabilityChange, triggerPwaInstall } from './pwa.js';
 import { initTelemetry } from './telemetry.js';
 
 let beforeNavigateGuard = null;
 let activeScrollHandler = null;
+let bottomNavHiddenOverride = null;
+
+export function setBottomNavVisible(visible) {
+  bottomNavHiddenOverride = !visible;
+  const bottomNav = document.getElementById('app-bottom-nav');
+  if (!bottomNav) return;
+  bottomNav.classList.toggle('hidden', !visible);
+}
 
 /**
  * Permite que páginas como simulado.html registrem uma confirmação antes de sair.
@@ -305,6 +314,19 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   }
 
   if (isAuthenticated) {
+    const mobileInstallBtn = document.createElement('button');
+    mobileInstallBtn.type = 'button';
+    mobileInstallBtn.className = 'btn btn-ghost btn-sm w-full justify-start text-primary hidden';
+    mobileInstallBtn.append(createIcon('airplane', 'w-4 h-4 shrink-0'), document.createTextNode('Instalar aplicativo'));
+    mobileInstallBtn.addEventListener('click', async () => {
+      closeMobileMenu();
+      await triggerPwaInstall();
+    });
+    onInstallAvailabilityChange((available) => {
+      mobileInstallBtn.classList.toggle('hidden', !available);
+    });
+    mobileMenuInner.appendChild(mobileInstallBtn);
+
     const mobileUserRow = document.createElement('div');
     mobileUserRow.className =
       'mt-2 pt-3 border-t border-carbon/10 flex items-center justify-between gap-2.5 min-w-0 max-w-full box-border';
@@ -363,6 +385,70 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
   nav.append(inner, mobileMenu);
   mountEl.replaceChildren(nav);
+
+  // Bottom Navigation fixa no mobile (< md) para áreas autenticadas da aplicação
+  const existingBottomNav = document.getElementById('app-bottom-nav');
+  if (existingBottomNav) existingBottomNav.remove();
+
+  const shouldRenderBottomNav =
+    isAuthenticated && (activePage === 'dashboard' || activePage === 'admin' || activePage === 'simulado');
+
+  if (shouldRenderBottomNav) {
+    const bottomNav = document.createElement('nav');
+    bottomNav.id = 'app-bottom-nav';
+    bottomNav.setAttribute('aria-label', 'Navegação rápida');
+
+    const startHidden =
+      bottomNavHiddenOverride !== null ? bottomNavHiddenOverride : activePage === 'simulado';
+
+    bottomNav.className = `md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200 shadow-lg${
+      startHidden ? ' hidden' : ''
+    }`;
+    bottomNav.style.paddingBottom = 'env(safe-area-inset-bottom)';
+
+    const grid = document.createElement('div');
+    grid.className = 'grid grid-cols-3 h-16 max-w-lg mx-auto px-2';
+
+    const createBottomTab = (href, label, iconName, isActive) => {
+      const tab = document.createElement('a');
+      tab.href = href;
+      tab.className = `flex flex-col items-center justify-center gap-1 min-h-[44px] rounded-lg text-[11px] font-poppins font-semibold transition-colors ${
+        isActive ? 'text-primary' : 'text-carbon/65 hover:text-primary'
+      }`;
+      if (isActive) tab.setAttribute('aria-current', 'page');
+
+      const icon = createIcon(iconName, 'w-5 h-5 shrink-0');
+      const text = document.createElement('span');
+      text.className = 'truncate max-w-full';
+      text.textContent = label;
+      tab.append(icon, text);
+      bindGuardedLink(tab);
+      return tab;
+    };
+
+    grid.appendChild(createBottomTab('./index.html', 'Início', 'home', false));
+    grid.appendChild(
+      createBottomTab(
+        './dashboard.html',
+        'Painel',
+        'gauge',
+        activePage === 'dashboard' || activePage === 'simulado'
+      )
+    );
+
+    if (isCurador) {
+      grid.appendChild(
+        createBottomTab('./admin.html', isAdmin ? 'Admin' : 'Questões', 'shield', activePage === 'admin')
+      );
+    } else {
+      grid.appendChild(
+        createBottomTab('./dashboard.html#historico-lista', 'Histórico', 'chart', false)
+      );
+    }
+
+    bottomNav.appendChild(grid);
+    document.body.appendChild(bottomNav);
+  }
 
   // Efeito fluido ao rolar a página (sem acumular listeners)
   if (activeScrollHandler) {

@@ -16,19 +16,19 @@
   --color-accent-soft: rgba(255, 109, 0, 0.11);
   --color-accent-border: rgba(255, 109, 0, 0.28);
 
-  --color-cloud: #FAFAFA;
+  --color-cloud: #F8FAFC;
   --color-carbon: #2C3E50;
   --color-carbon-muted: #54667A;
   --color-carbon-subtle: #78899B;
 
   /* Superfícies e Bordas */
   --surface-white: #FFFFFF;
-  --surface-glass: rgba(255, 255, 255, 0.78);
-  --surface-glass-strong: rgba(255, 255, 255, 0.92);
-  --surface-muted: #F3F6FA;
-  --border-subtle: rgba(44, 62, 80, 0.1);
-  --border-strong: rgba(44, 62, 80, 0.18);
-  --border-glass: rgba(255, 255, 255, 0.65);
+  --surface-glass: #FFFFFF;
+  --surface-glass-strong: #FFFFFF;
+  --surface-muted: #F1F5F9;
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --border-glass: #E2E8F0;
 
   /* Estados Semânticos */
   --color-success: #059669;
@@ -57,17 +57,17 @@
   --radius-pill: 9999px;
 
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 4px 12px rgba(44, 62, 80, 0.06);
-  --shadow-glass: 0 10px 30px -6px rgba(30, 136, 229, 0.1), 0 4px 12px -2px rgba(44, 62, 80, 0.04);
-  --shadow-elevated: 0 18px 40px -10px rgba(30, 136, 229, 0.16), 0 6px 16px -4px rgba(44, 62, 80, 0.06);
-  --shadow-glow-accent: 0 10px 26px -4px rgba(255, 109, 0, 0.36);
-  --shadow-glow-primary: 0 10px 26px -4px rgba(30, 136, 229, 0.3);
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+  --shadow-glass: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+  --shadow-glow-accent: 0 8px 20px -4px rgba(255, 109, 0, 0.3);
+  --shadow-glow-primary: 0 8px 20px -4px rgba(30, 136, 229, 0.24);
 
   /* Curvas e Tempos */
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 160ms;
-  --duration-base: 260ms;
-  --duration-slow: 420ms;
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 250ms;
 }
 
 html,
@@ -84,11 +84,6 @@ html {
 
 body {
   background-color: var(--color-cloud);
-  background-image:
-    radial-gradient(circle at 12% 8%, rgba(30, 136, 229, 0.06) 0%, transparent 38%),
-    radial-gradient(circle at 88% 18%, rgba(0, 229, 255, 0.06) 0%, transparent 34%),
-    linear-gradient(to bottom, #FAFAFA 0%, #F4F8FC 100%);
-  background-attachment: fixed;
   color: var(--color-carbon);
   margin: 0;
   text-rendering: optimizeLegibility;
@@ -115,28 +110,22 @@ body {
   -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 35%, transparent 100%);
 }
 
-/* Superfícies Glassmorphism Refinadas */
+/* Superfícies Sólidas e Nítidas */
 .glass {
   background: var(--surface-glass);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid var(--border-glass);
   box-shadow: var(--shadow-glass);
 }
 
 .glass-strong {
   background: var(--surface-glass-strong);
-  backdrop-filter: blur(16px) saturate(150%);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--border-glass);
   box-shadow: var(--shadow-glass);
 }
 
 .glass-dark {
-  background: rgba(30, 136, 229, 0.055);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(30, 136, 229, 0.18);
+  background: #F1F5F9;
+  border: 1px solid #CBD5E1;
 }
 
 .surface-card {
@@ -596,8 +585,8 @@ body {
 }
 
 .admin-card:hover {
-  transform: translateY(-3px);
-  background: rgba(255, 255, 255, 0.9);
+  transform: translateY(-2px);
+  background: #FFFFFF;
   border-color: rgba(30, 136, 229, 0.28);
   box-shadow: var(--shadow-elevated);
 }
@@ -666,11 +655,11 @@ body {
 }
 
 .modal-backdrop-anim {
-  animation: modalBackdropIn 180ms ease-out both;
+  animation: modalBackdropIn 160ms var(--ease-fluid) both;
 }
 
 .modal-panel-anim {
-  animation: modalPanelIn 240ms var(--ease-fluid) both;
+  animation: modalPanelIn 220ms var(--ease-fluid) both;
 }
 
 /* Sistema de Toasts Flutuantes */
@@ -854,12 +843,7 @@ body {
 }
 
 .blob {
-  position: absolute;
-  filter: blur(90px);
-  z-index: -2;
-  opacity: 0.38;
-  border-radius: 50%;
-  pointer-events: none;
+  display: none;
 }
 
 /* Respeito estrito a prefers-reduced-motion */

@@ -2,9 +2,16 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1E88E5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="AA Simulados">
     <title>Painel Administrativo | Aeronáutica Simulados</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
 
     <!-- Chart.js Local (Métricas em Tempo Real) -->
     <script src="./vendor/chart.umd.min.js"></script>
@@ -70,18 +77,11 @@
     </div>
 
     <!-- Conteúdo Principal (exibido somente após confirmação de perfil ADMIN em /api/auth/me) -->
-    <main id="admin-content" class="hidden relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-8 page-enter">
+    <main id="admin-content" class="hidden relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-24 pb-24 md:pb-16 space-y-8 page-enter">
 
         <!-- Cabeçalho -->
         <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div class="space-y-2">
-                <span class="badge badge-primary">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
-                        <path d="m9 12 2 2 4-4"></path>
-                    </svg>
-                    Curadoria e Gestão Administrativa
-                </span>
                 <h1 class="font-poppins font-extrabold text-3xl md:text-4xl text-carbon tracking-tight">
                     Painel <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-[#00ACC1]">Administrativo</span>
                 </h1>
@@ -113,7 +113,7 @@
                     </div>
                     <div>
                         <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Categorias</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Criar e consultar combinações de licença + matéria.</p>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Licenças e matérias.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="categorias" class="md:hidden"></div>
@@ -139,7 +139,7 @@
                     </div>
                     <div>
                         <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Nova questão</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Cadastre ou edite questões comentadas com imagens.</p>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Cadastrar ou editar questão.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="nova-questao" class="md:hidden"></div>
@@ -164,8 +164,8 @@
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Banco de questões</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Filtre, revise, edite ou altere o status das questões.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Questões</h2>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Filtrar, editar e ativar.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="banco-questoes" class="md:hidden"></div>
@@ -192,7 +192,7 @@
                     </div>
                     <div>
                         <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Usuários</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Libere cadastros, gerencie instrutores e redefina senhas.</p>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Acessos, instrutores e senhas.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="alunos" class="md:hidden"></div>
@@ -220,7 +220,7 @@
                     </div>
                     <div>
                         <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Métricas</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Acessos ao vivo, dispositivos, regiões e páginas.</p>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Acessos e páginas.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="metricas" class="md:hidden"></div>
@@ -236,8 +236,7 @@
                     <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path>
                 </svg>
             </div>
-            <p class="font-poppins font-semibold text-sm text-carbon">Escolha uma opção acima para começar</p>
-            <p class="text-xs text-carbon/60">Clique em um dos cards para abrir as ferramentas.</p>
+            <p class="font-poppins font-semibold text-sm text-carbon">Selecione um painel acima.</p>
         </div>
 
         <!-- Container Desktop para o painel expandido (em mobile o painel é movido para o slot logo abaixo do card) -->
@@ -254,8 +253,7 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Categorias (Licença + Matéria)</h2>
-                    <p class="text-xs sm:text-sm text-carbon/65">Crie novas combinações de licença ANAC e matéria para classificar o banco de questões.</p>
+                    <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Categorias</h2>
                 </div>
             </div>
 
@@ -538,8 +536,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Banco de questões</h2>
-                        <p class="text-xs sm:text-sm text-carbon/65">Filtre, edite, reative ou desative questões (o histórico de provas é preservado).</p>
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Questões</h2>
                     </div>
                 </div>
                 <span id="questoes-count-badge" class="badge badge-primary">0 questões</span>
@@ -613,8 +610,7 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Usuários e instrutores</h2>
-                        <p class="text-xs sm:text-sm text-carbon/65">Busque contas, libere novos acessos, gerencie instrutores ou redefina senhas.</p>
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Usuários</h2>
                     </div>
                 </div>
                 <span id="alunos-count-badge" class="badge badge-success">0 alunos</span>
@@ -688,7 +684,7 @@
                     <input id="instrutor-senha" type="password" required minlength="8" placeholder="Mín. 8 chars" class="input-field !py-2.5">
                 </div>
                 <div class="md:col-span-2">
-                    <button id="btn-criar-instrutor" type="submit" class="btn btn-accent w-full !py-2.5">Cadastrar instrutor</button>
+                    <button id="btn-criar-instrutor" type="submit" class="btn btn-accent w-full !py-2.5">Salvar</button>
                 </div>
                 <div id="instrutor-feedback" role="alert" class="hidden md:col-span-12"></div>
             </form>
@@ -932,6 +928,7 @@
     <!-- Rodapé Padronizado -->
     <footer id="app-footer"></footer>
 
+    <script type="module" src="./js/pwa.js"></script>
     <script type="module" src="./js/navbar.js"></script>
     <script type="module" src="./js/footer.js"></script>
     <script type="module" src="./js/admin.js"></script>
