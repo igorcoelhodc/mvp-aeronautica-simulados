@@ -22,8 +22,16 @@ export function initFooter() {
   const mountEl = document.getElementById('app-footer');
   if (!mountEl) return;
 
+  const path = window.location.pathname.toLowerCase();
+  const isAppShell =
+    path.endsWith('/dashboard.html') ||
+    path.endsWith('/simulado.html') ||
+    path.endsWith('/admin.html');
+
   mountEl.className =
-    'w-full bg-[#1E2B38] text-white pt-14 pb-8 border-t border-white/10 relative z-20 mt-auto';
+    `w-full bg-[#1E2B38] text-white pt-14 pb-8 border-t border-white/10 relative z-20 mt-auto${
+      isAppShell ? ' footer-app-shell' : ''
+    }`;
 
   const container = document.createElement('div');
   container.className = 'max-w-7xl mx-auto px-4 sm:px-6';

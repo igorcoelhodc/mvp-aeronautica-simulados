@@ -385,6 +385,29 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     mobileUserRow.append(userMeta, mobileLogoutBtn);
     mobileMenuInner.appendChild(mobileUserRow);
+
+    const mobileLegalRow = document.createElement('div');
+    mobileLegalRow.className =
+      'pt-2 flex items-center justify-center gap-4 text-xs text-carbon/60';
+
+    const termosLink = document.createElement('a');
+    termosLink.href = './termos.html';
+    termosLink.className = 'hover:text-primary transition-colors py-1';
+    termosLink.textContent = 'Termos';
+    bindGuardedLink(termosLink, closeMobileMenu);
+
+    const sep = document.createElement('span');
+    sep.setAttribute('aria-hidden', 'true');
+    sep.textContent = '•';
+
+    const privLink = document.createElement('a');
+    privLink.href = './privacidade.html';
+    privLink.className = 'hover:text-primary transition-colors py-1';
+    privLink.textContent = 'Privacidade';
+    bindGuardedLink(privLink, closeMobileMenu);
+
+    mobileLegalRow.append(termosLink, sep, privLink);
+    mobileMenuInner.appendChild(mobileLegalRow);
   } else {
     const mobileAuthLink = document.createElement('a');
     mobileAuthLink.href = './login.html';
