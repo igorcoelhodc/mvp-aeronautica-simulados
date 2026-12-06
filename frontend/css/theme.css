@@ -1832,6 +1832,148 @@ html[data-theme="noturna"] .study-chip:not(.study-chip-active):hover:not(:disabl
   color: var(--color-success);
 }
 
+/* ==========================================================================
+   MODAL DE NOVIDADES E SPOTLIGHT CONTEXTUAL (Fatia 22 — tour.js)
+   ========================================================================== */
+
+.aa-novidades-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 135;
+  background-color: rgba(15, 23, 42, 0.66);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.aa-novidades-panel {
+  width: 100%;
+  max-width: 32rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: var(--border-width) solid var(--border-color);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-elevated);
+  padding: 1.5rem;
+}
+
+.aa-novidades-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.aa-novidades-icon-primary {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.aa-novidades-icon-accent {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent);
+  border: 1px solid var(--color-accent-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.aa-spotlight-root {
+  position: fixed;
+  inset: 0;
+  z-index: 134;
+  pointer-events: none;
+}
+
+@keyframes aaSpotlightPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 0 9999px rgba(15, 23, 42, 0.64),
+      0 0 0 3px var(--color-primary);
+  }
+  50% {
+    box-shadow:
+      0 0 0 9999px rgba(15, 23, 42, 0.64),
+      0 0 0 6px var(--color-primary-border);
+  }
+}
+
+.aa-spotlight-ring {
+  position: fixed;
+  z-index: 134;
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+  box-shadow:
+    0 0 0 9999px rgba(15, 23, 42, 0.64),
+    0 0 0 3px var(--color-primary);
+  animation: aaSpotlightPulse 2.4s ease-in-out infinite;
+  transition:
+    top var(--duration-base) var(--ease-fluid),
+    left var(--duration-base) var(--ease-fluid),
+    width var(--duration-base) var(--ease-fluid),
+    height var(--duration-base) var(--ease-fluid);
+}
+
+.aa-spotlight-popover {
+  position: fixed;
+  z-index: 136;
+  pointer-events: auto;
+  box-sizing: border-box;
+  width: min(22rem, calc(100vw - 24px));
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: var(--border-width) solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-elevated);
+  padding: 1.125rem 1.25rem;
+  transition:
+    opacity var(--duration-fast) ease,
+    transform var(--duration-base) var(--ease-fluid);
+}
+
+html[data-theme="noturna"] .aa-novidades-panel,
+html[data-theme="noturna"] .aa-spotlight-popover {
+  background-color: var(--surface-elevated);
+  border-color: var(--border-strong);
+}
+
+.aa-no-motion .aa-spotlight-ring,
+.aa-no-motion .aa-spotlight-popover {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa-spotlight-ring {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .aa-spotlight-popover {
+    transition: none !important;
+  }
+}
+
 /* Ocultar rodapé no Mobile e no PWA instalado nas áreas logadas */
 @media (max-width: 767px) {
   .footer-app-shell {

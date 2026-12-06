@@ -49,6 +49,7 @@ function bootstrapSimulado() {
   const resultadoSubtituloEl = document.getElementById('resultado-subtitulo');
   const resultadoPercentualEl = document.getElementById('resultado-percentual');
   const resultadoAcertosEl = document.getElementById('resultado-acertos');
+  const btnResultadoFlashcards = document.getElementById('btn-resultado-flashcards');
   const gabaritoSecaoEl = document.getElementById('gabarito-secao');
   const gabaritoDetalhesEl = document.getElementById('gabarito-detalhes');
   const gabaritoFiltroStatus = document.getElementById('gabarito-filtro-status');
@@ -445,15 +446,28 @@ function bootstrapSimulado() {
     }
 
     if (resultadoSubtituloEl) {
-      resultadoSubtituloEl.textContent = aprovado
-        ? 'Você atingiu os 70% exigidos pela banca.'
-        : 'Revise os erros no gabarito.';
+      if (aprovado && acertos >= total && total > 0) {
+        resultadoSubtituloEl.textContent =
+          'Prova gabaritada acima dos 70% exigidos pela banca.';
+      } else if (aprovado) {
+        resultadoSubtituloEl.textContent =
+          'Você atingiu os 70% exigidos pela banca. Revise os erros restantes no gabarito ou pratique nos flashcards.';
+      } else {
+        resultadoSubtituloEl.textContent =
+          'Revise o gabarito comentado abaixo e pratique seus erros em flashcards antes da próxima tentativa.';
+      }
+    }
+
+    if (btnResultadoFlashcards) {
+      btnResultadoFlashcards.href = simulado.categoria_id
+        ? `./estudos.html?categoria_id=${encodeURIComponent(simulado.categoria_id)}`
+        : './estudos.html';
     }
 
     if (resultadoPercentualEl) {
       resultadoPercentualEl.textContent = formatPercent(simulado.nota_percentual);
-      resultadoPercentualEl.className = `font-poppins font-extrabold text-3xl sm:text-4xl leading-none ${
-        aprovado ? 'text-emerald-600' : 'text-accent'
+      resultadoPercentualEl.className = `font-poppins font-extrabold text-3xl sm:text-4xl leading-none tabular-nums ${
+        aprovado ? 'study-stat-dominei' : 'text-accent'
       }`;
     }
 

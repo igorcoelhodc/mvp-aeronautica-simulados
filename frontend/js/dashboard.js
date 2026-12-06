@@ -52,6 +52,7 @@ function bootstrapDashboard() {
   const resumoPaginationTop = document.getElementById('resumo-pagination-top');
   const resumoPaginationBottom = document.getElementById('resumo-pagination-bottom');
   const historicoSecaoEl = document.getElementById('historico');
+  const btnHistoricoFlashcards = document.getElementById('btn-historico-flashcards');
   const historicoCountEl = document.getElementById('historico-count');
   const historicoContainer = document.getElementById('historico-container');
   const historicoPaginationTop = document.getElementById('historico-pagination-top');
@@ -217,6 +218,17 @@ function bootstrapDashboard() {
       return;
     }
 
+    // Identifica a matéria de menor aproveitamento abaixo de 85% para destaque metodológico
+    let lowestKey = '';
+    let lowestMedia = Infinity;
+    resumoFiltradoAtual.forEach((entry) => {
+      const m = Number(entry.media_percentual || 0);
+      if (m < lowestMedia) {
+        lowestMedia = m;
+        lowestKey = `${entry.licenca}::${entry.materia}`;
+      }
+    });
+
     const { page, pageSize } = resumoPagination.getState();
     const total = resumoFiltradoAtual.length;
     const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -230,9 +242,14 @@ function bootstrapDashboard() {
       const media = Number(item.media_percentual || 0);
       const atingiuMeta = media >= 70;
       const faixaMedia = media >= 50 && media < 70;
+      const itemKey = `${item.licenca}::${item.materia}`;
+      const isPrioritySubject = itemKey === lowestKey && media < 85;
 
       const card = document.createElement('div');
-      card.className = 'surface-card p-4 sm:p-5 space-y-3.5 min-w-0';
+      card.className = 'surface-card p-4 sm:p-5 space-y-3.5 min-w-0 flex flex-col justify-between';
+
+      const topBlock = document.createElement('div');
+      topBlock.className = 'space-y-3.5 min-w-0';
 
       const top = document.createElement('div');
       top.className = 'flex items-start justify-between gap-3';
@@ -240,19 +257,30 @@ function bootstrapDashboard() {
       const info = document.createElement('div');
       info.className = 'space-y-1 min-w-0';
 
+      const badgesRow = document.createElement('div');
+      badgesRow.className = 'flex flex-wrap items-center gap-1.5';
+
       const licBadge = document.createElement('span');
       licBadge.className = 'badge badge-primary';
       licBadge.textContent = item.licenca;
+      badgesRow.appendChild(licBadge);
+
+      if (isPrioritySubject && !atingiuMeta) {
+        const focusBadge = document.createElement('span');
+        focusBadge.className = 'badge badge-warning';
+        focusBadge.textContent = 'Priorizar revisão';
+        badgesRow.appendChild(focusBadge);
+      }
 
       const matTitle = document.createElement('h3');
       matTitle.className = 'font-poppins font-semibold text-sm text-carbon leading-snug';
       matTitle.textContent = item.materia;
 
-      info.append(licBadge, matTitle);
+      info.append(badgesRow, matTitle);
 
       const mediaEl = document.createElement('span');
-      mediaEl.className = `font-poppins font-extrabold text-lg shrink-0 ${
-        atingiuMeta ? 'text-emerald-600' : faixaMedia ? 'text-amber-600' : 'text-red-600'
+      mediaEl.className = `font-poppins font-extrabold text-lg shrink-0 tabular-nums ${
+        atingiuMeta ? 'study-stat-dominei' : faixaMedia ? 'study-stat-dificil' : 'study-stat-erro'
       }`;
       mediaEl.textContent = formatPercent(media);
 
@@ -280,13 +308,36 @@ function bootstrapDashboard() {
       }`;
       metaText.append(leftSpan, rightSpan);
 
-      card.append(top, barWrap, metaText);
+      topBlock.append(top, barWrap, metaText);
+      card.appendChild(topBlock);
+
+      if (!atingiuMeta || isPrioritySubject) {
+        const studyHref = item.categoria_id
+          ? `./estudos.html?categoria_id=${encodeURIComponent(item.categoria_id)}`
+          : './estudos.html';
+        const studyLink = document.createElement('a');
+        studyLink.href = studyHref;
+        studyLink.className =
+          'btn btn-secondary btn-sm w-full min-h-[44px] justify-center !text-xs mt-1';
+        studyLink.append(
+          createIcon('book-open', 'w-3.5 h-3.5 text-primary shrink-0'),
+          document.createTextNode(
+            !atingiuMeta ? 'Treinar erros em Flashcards' : 'Reforçar nos Flashcards'
+          )
+        );
+        card.appendChild(studyLink);
+      }
+
       resumoCategoriasGrid.appendChild(card);
     });
   }
 
   function renderHistorico(simulados) {
     todosSimulados = simulados || [];
+    const hasFinalizados = todosSimulados.some((s) => s.status === 'FINALIZADO');
+    if (btnHistoricoFlashcards) {
+      btnHistoricoFlashcards.classList.toggle('hidden', !hasFinalizados);
+    }
     historicoPagination.reset();
     renderHistoricoPage();
   }
@@ -318,12 +369,12 @@ function bootstrapDashboard() {
 
       const title = document.createElement('p');
       title.className = 'font-poppins font-semibold text-base text-carbon';
-      title.textContent = 'Nenhum simulado por aqui ainda.';
+      title.textContent = 'Nenhum simulado realizado ainda.';
 
       const sub = document.createElement('p');
       sub.className = 'text-sm text-carbon/60 max-w-md mx-auto';
       sub.textContent =
-        'Escolha uma licença e uma matéria acima para começar.';
+        'Selecione uma licença e matéria acima para fazer seu primeiro diagnóstico.';
 
       emptyBox.append(iconWrap, title, sub);
       historicoContainer.appendChild(emptyBox);
@@ -343,6 +394,7 @@ function bootstrapDashboard() {
       const isFinalizado = sim.status === 'FINALIZADO';
       const isAprovado = Boolean(sim.aprovado);
       const pct = Number(sim.nota_percentual ?? 0);
+      const hadErrors = isFinalizado && Number(sim.acertos ?? 0) < Number(sim.total_questoes ?? 0);
 
       const card = document.createElement('article');
       card.className =
@@ -400,15 +452,15 @@ function bootstrapDashboard() {
 
       const right = document.createElement('div');
       right.className =
-        'flex items-center justify-between md:justify-end gap-4 pt-2 md:pt-0 border-t md:border-t-0 border-carbon/8 shrink-0';
+        'flex flex-wrap items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-carbon/8 shrink-0';
 
       if (isFinalizado) {
         const scorePill = document.createElement('div');
-        scorePill.className = 'text-left md:text-right';
+        scorePill.className = 'text-left md:text-right mr-1';
 
         const notaEl = document.createElement('div');
-        notaEl.className = `font-poppins font-extrabold text-xl sm:text-2xl leading-none ${
-          isAprovado ? 'text-emerald-600' : pct >= 50 ? 'text-amber-600' : 'text-red-600'
+        notaEl.className = `font-poppins font-extrabold text-xl sm:text-2xl leading-none tabular-nums ${
+          isAprovado ? 'study-stat-dominei' : pct >= 50 ? 'study-stat-dificil' : 'study-stat-erro'
         }`;
         notaEl.textContent = formatPercent(pct);
 
@@ -420,20 +472,38 @@ function bootstrapDashboard() {
         right.appendChild(scorePill);
       }
 
+      const actionsGroup = document.createElement('div');
+      actionsGroup.className = 'flex flex-wrap items-center gap-2';
+
+      if (hadErrors) {
+        const flashLink = document.createElement('a');
+        flashLink.href = sim.categoria_id
+          ? `./estudos.html?categoria_id=${encodeURIComponent(sim.categoria_id)}`
+          : './estudos.html';
+        flashLink.className = 'btn btn-ghost btn-sm min-h-[44px] !px-3';
+        flashLink.title = 'Revisar erros desta matéria em Flashcards';
+        flashLink.append(
+          createIcon('layers', 'w-4 h-4 text-primary'),
+          document.createTextNode('Flashcards')
+        );
+        actionsGroup.appendChild(flashLink);
+      }
+
       const actionLink = document.createElement('a');
       actionLink.href = `./simulado.html?id=${encodeURIComponent(sim.id)}`;
       if (isFinalizado) {
-        actionLink.className = 'btn btn-secondary btn-sm !py-2.5 !px-4';
+        actionLink.className = 'btn btn-secondary btn-sm min-h-[44px] !px-4';
         actionLink.append(
           createIcon('book-open', 'w-4 h-4 text-primary'),
           document.createTextNode('Ver gabarito')
         );
       } else {
-        actionLink.className = 'btn btn-accent btn-sm !py-2.5 !px-4';
+        actionLink.className = 'btn btn-accent btn-sm min-h-[44px] !px-4';
         actionLink.append(createIcon('play', 'w-4 h-4'), document.createTextNode('Continuar'));
       }
 
-      right.appendChild(actionLink);
+      actionsGroup.appendChild(actionLink);
+      right.appendChild(actionsGroup);
       card.append(left, right);
       historicoContainer.appendChild(card);
     });
@@ -589,6 +659,7 @@ function bootstrapDashboard() {
       const key = `${sim.categoria_licenca}::${sim.categoria_materia}`;
       if (!map.has(key)) {
         map.set(key, {
+          categoria_id: sim.categoria_id || '',
           licenca: sim.categoria_licenca,
           materia: sim.categoria_materia,
           total_simulados: 0,
@@ -597,6 +668,9 @@ function bootstrapDashboard() {
         });
       }
       const entry = map.get(key);
+      if (!entry.categoria_id && sim.categoria_id) {
+        entry.categoria_id = sim.categoria_id;
+      }
       entry.total_simulados += 1;
       if (sim.aprovado) entry.aprovacoes += 1;
       entry.soma_notas += Number(sim.nota_percentual ?? 0);
@@ -604,6 +678,7 @@ function bootstrapDashboard() {
 
     return Array.from(map.values())
       .map((entry) => ({
+        categoria_id: entry.categoria_id,
         licenca: entry.licenca,
         materia: entry.materia,
         total_simulados: entry.total_simulados,
@@ -896,6 +971,11 @@ function bootstrapDashboard() {
 
       loadingEl?.classList.add('hidden');
       contentEl?.classList.remove('hidden');
+      window.dispatchEvent(
+        new CustomEvent('aa:page-ready', {
+          detail: { page: 'dashboard', usuario },
+        })
+      );
     } catch {
       window.location.href = './login.html';
     }

@@ -333,6 +333,7 @@ export function openThemeModal() {
         // Ignora caso o foco anterior tenha sido removido
       }
     }
+    window.dispatchEvent(new CustomEvent('aa:theme-modal-closed'));
   };
 
   const onKeyDown = (event) => {
@@ -355,3 +356,7 @@ export function openThemeModal() {
   document.body.appendChild(backdrop);
   closeBtn.focus();
 }
+
+window.addEventListener('aa:open-theme-modal', () => {
+  openThemeModal();
+});
