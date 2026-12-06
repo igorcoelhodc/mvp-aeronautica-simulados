@@ -13,6 +13,7 @@ import (
 	"aeronautica-simulados/backend/internal/curadoria"
 	"aeronautica-simulados/backend/internal/ratelimit"
 	"aeronautica-simulados/backend/internal/simulado"
+	"aeronautica-simulados/backend/internal/study"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -93,6 +94,9 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 	curadoriaHandler := curadoria.NewHandler(pool, cfg.UploadsDir)
 	simuladoHandler := simulado.NewHandler(pool)
 	analyticsHandler := analytics.NewHandler(pool, tokens, cfg.AnalyticsIPSalt, cfg.TrustCloudflareHeaders)
+	studyRepo := study.NewPostgresRepository(pool)
+	studyService := study.NewService(studyRepo)
+	studyHandler := study.NewHandler(studyService)
 
 	r.Route("/api", func(r chi.Router) {
 		r.Get("/health", healthHandler(pool.Ping))
@@ -121,6 +125,14 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 			r.Get("/", simuladoHandler.List)
 			r.Get("/{id}", simuladoHandler.GetByID)
 			r.Post("/{id}/finalizar", simuladoHandler.Finalize)
+		})
+
+		r.Route("/estudos", func(r chi.Router) {
+			r.Use(auth.RequireAuth(tokens, pool, cfg.CookieSecure))
+
+			r.Get("/resumo", studyHandler.GetResumo)
+			r.Post("/flashcards/gerar", studyHandler.GerarFlashcards)
+			r.Post("/revisoes", studyHandler.SalvarRevisao)
 		})
 
 		r.Route("/admin", func(r chi.Router) {

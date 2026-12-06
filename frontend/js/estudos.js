@@ -1,0 +1,702 @@
+// estudos.js — Aba de Estudos com Flashcards (Active Recall) baseados no histórico de simulados
+
+import { apiRequest } from './api.js';
+import { createIcon, renderFeedbackBanner, showToast } from './icons.js';
+import { initNavbar } from './navbar.js';
+
+function isSafeUploadUrl(url) {
+  return typeof url === 'string' && url.startsWith('/uploads/');
+}
+
+function bootstrapEstudos() {
+  const loadingEl = document.getElementById('estudos-loading');
+  const mainEl = document.getElementById('estudos-main');
+
+  // KPIs
+  const statSimuladosEl = document.getElementById('stat-estudos-simulados');
+  const statErrosEl = document.getElementById('stat-estudos-erros');
+  const statRevisoesEl = document.getElementById('stat-estudos-revisoes');
+
+  // Seções principais
+  const vazioHistoricoEl = document.getElementById('estudos-vazio-historico');
+  const configuradorEl = document.getElementById('estudos-configurador');
+  const sessaoEl = document.getElementById('estudos-sessao');
+  const resumoFinalEl = document.getElementById('estudos-resumo-final');
+
+  // Controles do configurador
+  const janelaChipsEl = document.getElementById('filtro-janela-chips');
+  const disciplinasChipsEl = document.getElementById('filtro-disciplinas-chips');
+  const disciplinasResumoEl = document.getElementById('filtro-disciplinas-resumo');
+  const quantidadeChipsEl = document.getElementById('filtro-quantidade-chips');
+  const dificuldadeChipsEl = document.getElementById('filtro-dificuldade-chips');
+  const chipCountAltaEl = document.getElementById('chip-count-alta');
+  const chipCountMediaEl = document.getElementById('chip-count-media');
+  const chipCountBaixaEl = document.getElementById('chip-count-baixa');
+  const configFeedbackEl = document.getElementById('estudos-config-feedback');
+  const vazioFiltroEl = document.getElementById('estudos-vazio-filtro');
+  const vazioFiltroMsgEl = document.getElementById('estudos-vazio-filtro-msg');
+  const btnGerar = document.getElementById('btn-gerar-baralho');
+  const btnGerarLabel = document.getElementById('btn-gerar-baralho-label');
+
+  // Sessão de Flashcards
+  const sessaoAvisoEl = document.getElementById('sessao-aviso');
+  const progressoTextoEl = document.getElementById('flashcard-progresso-texto');
+  const progressoBarraEl = document.getElementById('flashcard-progresso-barra');
+  const progressoPctEl = document.getElementById('flashcard-progresso-pct');
+  const btnTrocarFiltros = document.getElementById('btn-trocar-filtros');
+
+  const frenteEl = document.getElementById('flashcard-frente');
+  const cardDisciplinaBadge = document.getElementById('card-disciplina-badge');
+  const cardRevisaoBadge = document.getElementById('card-revisao-badge');
+  const cardHistoricoBadge = document.getElementById('card-historico-badge');
+  const cardEnunciadoEl = document.getElementById('card-enunciado');
+  const cardEnunciadoImgEl = document.getElementById('card-enunciado-imagem');
+  const cardRevelarWrap = document.getElementById('card-revelar-wrap');
+  const btnMostrarResposta = document.getElementById('btn-mostrar-resposta');
+
+  const versoEl = document.getElementById('flashcard-verso');
+  const cardCorretaLetra = document.getElementById('card-correta-letra');
+  const cardCorretaTexto = document.getElementById('card-correta-texto');
+  const cardCorretaImgEl = document.getElementById('card-correta-imagem');
+  const cardComentarioTexto = document.getElementById('card-comentario-texto');
+  const cardComentarioImgEl = document.getElementById('card-comentario-imagem');
+  const btnEvalErro = document.getElementById('btn-eval-erro');
+  const btnEvalDificil = document.getElementById('btn-eval-dificil');
+  const btnEvalDominei = document.getElementById('btn-eval-dominei');
+
+  // Resumo final
+  const resumoSubtituloEl = document.getElementById('resumo-final-subtitulo');
+  const resumoCountDominei = document.getElementById('resumo-count-dominei');
+  const resumoCountDificil = document.getElementById('resumo-count-dificil');
+  const resumoCountErro = document.getElementById('resumo-count-erro');
+  const btnRevisarErros = document.getElementById('btn-revisar-erros');
+  const btnRevisarErrosLabel = document.getElementById('btn-revisar-erros-label');
+  const btnNovoBaralho = document.getElementById('btn-novo-baralho');
+
+  // Lightbox
+  const lightboxEl = document.getElementById('image-lightbox');
+  const lightboxImg = document.getElementById('lightbox-img');
+  const lightboxCaption = document.getElementById('lightbox-caption');
+  const lightboxCloseBtn = document.getElementById('lightbox-close');
+
+  // Estado local
+  let selectedJanela = 5;
+  let selectedQuantidade = 10;
+  let selectedDificuldade = 'mista';
+  const selectedCategorias = new Set();
+  let disciplinasDisponiveis = [];
+  let totalRevisoesLocal = 0;
+
+  let currentDeck = [];
+  let currentIndex = 0;
+  let isBackRevealed = false;
+  let isGenerating = false;
+  let isTransitioningCard = false;
+  let sessionResults = {
+    dominei: [],
+    dificil: [],
+    erro: [],
+  };
+
+  function openLightbox(url, caption) {
+    if (!isSafeUploadUrl(url) || !lightboxEl || !lightboxImg) return;
+    lightboxImg.src = url;
+    lightboxImg.alt = caption || 'Imagem ampliada da questão';
+    if (lightboxCaption) {
+      lightboxCaption.textContent = caption
+        ? `${caption} • Clique fora ou pressione Esc para fechar`
+        : 'Clique fora ou pressione Esc para fechar';
+    }
+    lightboxEl.classList.remove('hidden');
+    lightboxEl.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    if (!lightboxEl || !lightboxImg) return;
+    lightboxEl.classList.add('hidden');
+    lightboxEl.classList.remove('flex');
+    lightboxImg.removeAttribute('src');
+    document.body.style.overflow = '';
+  }
+
+  function isLightboxOpen() {
+    return Boolean(lightboxEl && !lightboxEl.classList.contains('hidden'));
+  }
+
+  lightboxCloseBtn?.addEventListener('click', closeLightbox);
+  lightboxEl?.addEventListener('click', (event) => {
+    if (event.target === lightboxEl) {
+      closeLightbox();
+    }
+  });
+
+  function createSafeZoomableImage(url, altText, maxHeightClass = 'max-h-72') {
+    if (!isSafeUploadUrl(url)) return null;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'relative inline-block max-w-full group mt-1';
+
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = altText;
+    img.loading = 'lazy';
+    img.className = `${maxHeightClass} w-auto max-w-full aero-chart-img object-contain cursor-zoom-in transition-transform duration-200 group-hover:scale-[1.01]`;
+
+    const zoomBadge = document.createElement('span');
+    zoomBadge.className =
+      'pointer-events-none absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full aero-zoom-pill text-[11px] font-poppins font-medium inline-flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity';
+    zoomBadge.append(createIcon('zoom-in', 'w-3.5 h-3.5'), document.createTextNode('Ampliar'));
+
+    img.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openLightbox(url, altText);
+    });
+
+    wrapper.append(img, zoomBadge);
+    return wrapper;
+  }
+
+  function setActiveChipInGroup(containerEl, attrName, activeValue) {
+    if (!containerEl) return;
+    const buttons = containerEl.querySelectorAll(`button[${attrName}]`);
+    buttons.forEach((btn) => {
+      const isMatch = btn.getAttribute(attrName) === String(activeValue);
+      btn.classList.toggle('study-chip-active', isMatch);
+      btn.setAttribute('aria-pressed', String(isMatch));
+    });
+  }
+
+  function updateDisciplinasResumo() {
+    if (!disciplinasResumoEl) return;
+    if (selectedCategorias.size === 0) {
+      disciplinasResumoEl.textContent = 'Todas selecionadas';
+      return;
+    }
+    const count = selectedCategorias.size;
+    disciplinasResumoEl.textContent =
+      count === 1 ? '1 matéria selecionada' : `${count} matérias selecionadas`;
+  }
+
+  function renderDisciplinasChips() {
+    if (!disciplinasChipsEl) return;
+    disciplinasChipsEl.replaceChildren();
+
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    const allActive = selectedCategorias.size === 0;
+    allBtn.className = allActive ? 'study-chip study-chip-active' : 'study-chip';
+    allBtn.setAttribute('aria-pressed', String(allActive));
+    allBtn.textContent = 'Todas';
+    allBtn.addEventListener('click', () => {
+      selectedCategorias.clear();
+      vazioFiltroEl?.classList.add('hidden');
+      renderFeedbackBanner(configFeedbackEl, '');
+      renderDisciplinasChips();
+      updateDisciplinasResumo();
+    });
+    disciplinasChipsEl.appendChild(allBtn);
+
+    disciplinasDisponiveis.forEach((disc) => {
+      const isSelected = selectedCategorias.has(disc.categoria_id);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = isSelected ? 'study-chip study-chip-active' : 'study-chip';
+      chip.setAttribute('aria-pressed', String(isSelected));
+      chip.textContent = `${disc.licenca} • ${disc.materia}`;
+
+      chip.addEventListener('click', () => {
+        if (selectedCategorias.has(disc.categoria_id)) {
+          selectedCategorias.delete(disc.categoria_id);
+        } else {
+          selectedCategorias.add(disc.categoria_id);
+        }
+        vazioFiltroEl?.classList.add('hidden');
+        renderFeedbackBanner(configFeedbackEl, '');
+        renderDisciplinasChips();
+        updateDisciplinasResumo();
+      });
+
+      disciplinasChipsEl.appendChild(chip);
+    });
+
+    updateDisciplinasResumo();
+  }
+
+  function applySummaryToUI(summary) {
+    const finalizados = Number(summary?.total_simulados_finalizados || 0);
+    const contagem = summary?.contagem_dificuldade || { alta: 0, media: 0, baixa: 0, total: 0 };
+    totalRevisoesLocal = Number(summary?.total_revisoes || 0);
+
+    if (statSimuladosEl) statSimuladosEl.textContent = String(finalizados);
+    if (statErrosEl) statErrosEl.textContent = String(contagem.total || 0);
+    if (statRevisoesEl) statRevisoesEl.textContent = String(totalRevisoesLocal);
+
+    if (chipCountAltaEl) chipCountAltaEl.textContent = String(contagem.alta || 0);
+    if (chipCountMediaEl) chipCountMediaEl.textContent = String(contagem.media || 0);
+    if (chipCountBaixaEl) chipCountBaixaEl.textContent = String(contagem.baixa || 0);
+
+    disciplinasDisponiveis = Array.isArray(summary?.disciplinas) ? summary.disciplinas : [];
+    const validIds = new Set(disciplinasDisponiveis.map((d) => d.categoria_id));
+    Array.from(selectedCategorias).forEach((id) => {
+      if (!validIds.has(id)) selectedCategorias.delete(id);
+    });
+
+    if (finalizados === 0) {
+      vazioHistoricoEl?.classList.remove('hidden');
+      configuradorEl?.classList.add('hidden');
+      sessaoEl?.classList.add('hidden');
+      resumoFinalEl?.classList.add('hidden');
+      return;
+    }
+
+    vazioHistoricoEl?.classList.add('hidden');
+    if (sessaoEl?.classList.contains('hidden') && resumoFinalEl?.classList.contains('hidden')) {
+      configuradorEl?.classList.remove('hidden');
+    }
+    renderDisciplinasChips();
+  }
+
+  async function refreshSummary(windowParam = selectedJanela) {
+    const data = await apiRequest(
+      `/estudos/resumo?ultimos_simulados=${encodeURIComponent(windowParam)}`,
+      { method: 'GET' }
+    );
+    applySummaryToUI(data);
+    return data;
+  }
+
+  function formatReviewLabel(ultimoResultado) {
+    if (ultimoResultado === 'erro') return 'Revisão anterior: ainda erro';
+    if (ultimoResultado === 'dificil') return 'Revisão anterior: com esforço';
+    if (ultimoResultado === 'dominei') return 'Revisão anterior: dominei';
+    return '';
+  }
+
+  function updateSessionProgress() {
+    const total = currentDeck.length;
+    const pos = Math.min(currentIndex + 1, total);
+    const completed = currentIndex;
+    const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+    if (progressoTextoEl) {
+      progressoTextoEl.textContent = `Carta ${pos} de ${total}`;
+    }
+    if (progressoBarraEl) {
+      progressoBarraEl.style.width = `${pct}%`;
+    }
+    if (progressoPctEl) {
+      progressoPctEl.textContent = `${pct}%`;
+    }
+  }
+
+  function renderCurrentCard() {
+    const card = currentDeck[currentIndex];
+    if (!card) return;
+
+    isBackRevealed = false;
+    isTransitioningCard = false;
+
+    versoEl?.classList.add('hidden');
+    versoEl?.classList.remove('flashcard-back-reveal');
+    cardRevelarWrap?.classList.remove('hidden');
+
+    if (cardDisciplinaBadge) {
+      cardDisciplinaBadge.textContent = `${card.licenca} • ${card.materia}`;
+    }
+
+    if (cardHistoricoBadge) {
+      const erros = Number(card.estatistica?.erros || 0);
+      const tent = Number(card.estatistica?.tentativas || 0);
+      const dif = card.estatistica?.dificuldade || 'media';
+      cardHistoricoBadge.textContent = `Errou ${erros} de ${tent}`;
+      if (dif === 'alta') {
+        cardHistoricoBadge.className = 'badge badge-danger tabular-nums';
+      } else if (dif === 'media') {
+        cardHistoricoBadge.className = 'badge badge-warning tabular-nums';
+      } else {
+        cardHistoricoBadge.className = 'badge badge-neutral tabular-nums';
+      }
+    }
+
+    if (cardRevisaoBadge) {
+      const revLabel = formatReviewLabel(card.revisao?.ultimo_resultado);
+      if (revLabel) {
+        cardRevisaoBadge.textContent = revLabel;
+        cardRevisaoBadge.classList.remove('hidden');
+      } else {
+        cardRevisaoBadge.textContent = '';
+        cardRevisaoBadge.classList.add('hidden');
+      }
+    }
+
+    if (cardEnunciadoEl) {
+      cardEnunciadoEl.textContent = card.enunciado || '';
+    }
+
+    if (cardEnunciadoImgEl) {
+      cardEnunciadoImgEl.replaceChildren();
+      const imgNode = createSafeZoomableImage(
+        card.enunciado_imagem_url,
+        `Carta ou figura da questão ${currentIndex + 1}`,
+        'max-h-80'
+      );
+      if (imgNode) {
+        cardEnunciadoImgEl.appendChild(imgNode);
+        cardEnunciadoImgEl.classList.remove('hidden');
+      } else {
+        cardEnunciadoImgEl.classList.add('hidden');
+      }
+    }
+
+    // Prepara o conteúdo do verso (permanece oculto até o aluno revelar)
+    if (cardCorretaLetra) {
+      cardCorretaLetra.textContent = card.alternativa_correta?.letra || 'A';
+    }
+    if (cardCorretaTexto) {
+      cardCorretaTexto.textContent = card.alternativa_correta?.texto || '';
+    }
+    if (cardCorretaImgEl) {
+      cardCorretaImgEl.replaceChildren();
+      const altImg = createSafeZoomableImage(
+        card.alternativa_correta?.imagem_url,
+        `Imagem da alternativa correta (${card.alternativa_correta?.letra || ''})`,
+        'max-h-48'
+      );
+      if (altImg) {
+        cardCorretaImgEl.appendChild(altImg);
+        cardCorretaImgEl.classList.remove('hidden');
+      } else {
+        cardCorretaImgEl.classList.add('hidden');
+      }
+    }
+
+    if (cardComentarioTexto) {
+      cardComentarioTexto.textContent = card.comentario || '';
+    }
+    if (cardComentarioImgEl) {
+      cardComentarioImgEl.replaceChildren();
+      const comImg = createSafeZoomableImage(
+        card.comentario_imagem_url,
+        `Imagem do comentário técnico (Carta ${currentIndex + 1})`,
+        'max-h-72'
+      );
+      if (comImg) {
+        cardComentarioImgEl.appendChild(comImg);
+        cardComentarioImgEl.classList.remove('hidden');
+      } else {
+        cardComentarioImgEl.classList.add('hidden');
+      }
+    }
+
+    updateSessionProgress();
+  }
+
+  function revealAnswer() {
+    if (isBackRevealed || !currentDeck[currentIndex]) return;
+    isBackRevealed = true;
+    cardRevelarWrap?.classList.add('hidden');
+    if (versoEl) {
+      versoEl.classList.remove('hidden');
+      versoEl.classList.add('flashcard-back-reveal');
+    }
+  }
+
+  function startDeckSession(cards, avisoMessage = '') {
+    currentDeck = Array.isArray(cards) ? cards.slice() : [];
+    currentIndex = 0;
+    sessionResults = {
+      dominei: [],
+      dificil: [],
+      erro: [],
+    };
+
+    configuradorEl?.classList.add('hidden');
+    resumoFinalEl?.classList.add('hidden');
+    sessaoEl?.classList.remove('hidden');
+
+    renderFeedbackBanner(sessaoAvisoEl, avisoMessage || '', 'info');
+    renderCurrentCard();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function renderEndOfDeckSummary() {
+    sessaoEl?.classList.add('hidden');
+    configuradorEl?.classList.add('hidden');
+    resumoFinalEl?.classList.remove('hidden');
+
+    const countDominei = sessionResults.dominei.length;
+    const countDificil = sessionResults.dificil.length;
+    const countErro = sessionResults.erro.length;
+    const total = countDominei + countDificil + countErro;
+
+    if (resumoCountDominei) resumoCountDominei.textContent = String(countDominei);
+    if (resumoCountDificil) resumoCountDificil.textContent = String(countDificil);
+    if (resumoCountErro) resumoCountErro.textContent = String(countErro);
+
+    if (resumoSubtituloEl) {
+      resumoSubtituloEl.textContent =
+        total === 1
+          ? 'Você concluiu 1 carta nesta rodada.'
+          : `Você concluiu ${total} cartas nesta rodada.`;
+    }
+
+    if (btnRevisarErros) {
+      if (countErro > 0) {
+        btnRevisarErros.classList.remove('hidden');
+        if (btnRevisarErrosLabel) {
+          btnRevisarErrosLabel.textContent =
+            countErro === 1
+              ? 'Revisar a que ainda erro (1)'
+              : `Revisar as que ainda erro (${countErro})`;
+        }
+      } else {
+        btnRevisarErros.classList.add('hidden');
+      }
+    }
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function persistReviewInBackground(questaoId, resultado) {
+    apiRequest('/estudos/revisoes', {
+      method: 'POST',
+      body: JSON.stringify({
+        questao_id: questaoId,
+        resultado,
+      }),
+    })
+      .then(() => {
+        totalRevisoesLocal += 1;
+        if (statRevisoesEl) {
+          statRevisoesEl.textContent = String(totalRevisoesLocal);
+        }
+      })
+      .catch(() => {
+        showToast('Não foi possível salvar a revisão desta carta agora.', 'warning');
+      });
+  }
+
+  function handleEvaluateCard(resultado) {
+    if (!isBackRevealed || isTransitioningCard) return;
+    const card = currentDeck[currentIndex];
+    if (!card) return;
+
+    isTransitioningCard = true;
+
+    const updatedCard = {
+      ...card,
+      revisao: {
+        ...(card.revisao || {}),
+        ultimo_resultado: resultado,
+        total_revisoes: Number(card.revisao?.total_revisoes || 0) + 1,
+      },
+    };
+
+    if (resultado === 'dominei') {
+      sessionResults.dominei.push(updatedCard);
+    } else if (resultado === 'dificil') {
+      sessionResults.dificil.push(updatedCard);
+    } else {
+      sessionResults.erro.push(updatedCard);
+    }
+
+    persistReviewInBackground(card.questao_id, resultado);
+
+    if (currentIndex + 1 < currentDeck.length) {
+      currentIndex += 1;
+      renderCurrentCard();
+    } else {
+      if (progressoBarraEl) progressoBarraEl.style.width = '100%';
+      if (progressoPctEl) progressoPctEl.textContent = '100%';
+      renderEndOfDeckSummary();
+    }
+  }
+
+  async function handleGenerateDeck() {
+    if (isGenerating) return;
+    isGenerating = true;
+    renderFeedbackBanner(configFeedbackEl, '');
+    vazioFiltroEl?.classList.add('hidden');
+
+    if (btnGerar) btnGerar.disabled = true;
+    if (btnGerarLabel) btnGerarLabel.textContent = 'Montando baralho...';
+
+    try {
+      const payload = {
+        ultimos_simulados: selectedJanela,
+        categoria_ids: Array.from(selectedCategorias),
+        quantidade: selectedQuantidade,
+        dificuldade: selectedDificuldade,
+      };
+
+      const resp = await apiRequest('/estudos/flashcards/gerar', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+
+      const cartas = Array.isArray(resp?.cartas) ? resp.cartas : [];
+      if (cartas.length === 0) {
+        if (vazioFiltroMsgEl) {
+          vazioFiltroMsgEl.textContent =
+            resp?.aviso ||
+            'Nenhuma questão com erro encontrada para este filtro. Tente ampliar a janela ou mudar a dificuldade.';
+        }
+        vazioFiltroEl?.classList.remove('hidden');
+        return;
+      }
+
+      startDeckSession(cartas, resp?.aviso || '');
+    } catch (err) {
+      renderFeedbackBanner(
+        configFeedbackEl,
+        err.message || 'Erro ao gerar o baralho de flashcards.',
+        'error'
+      );
+    } finally {
+      isGenerating = false;
+      if (btnGerar) btnGerar.disabled = false;
+      if (btnGerarLabel) btnGerarLabel.textContent = 'Gerar baralho';
+    }
+  }
+
+  async function returnToConfigurator() {
+    sessaoEl?.classList.add('hidden');
+    resumoFinalEl?.classList.add('hidden');
+    vazioFiltroEl?.classList.add('hidden');
+    renderFeedbackBanner(configFeedbackEl, '');
+    configuradorEl?.classList.remove('hidden');
+
+    try {
+      await refreshSummary(selectedJanela);
+    } catch {
+      // Mantém último resumo em tela caso haja oscilação momentânea
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Eventos dos chips de configuração
+  janelaChipsEl?.addEventListener('click', async (event) => {
+    const btn = event.target.closest('button[data-janela]');
+    if (!btn) return;
+    const nextWindow = Number(btn.getAttribute('data-janela'));
+    if (Number.isNaN(nextWindow) || nextWindow === selectedJanela) return;
+
+    selectedJanela = nextWindow;
+    setActiveChipInGroup(janelaChipsEl, 'data-janela', selectedJanela);
+    vazioFiltroEl?.classList.add('hidden');
+    renderFeedbackBanner(configFeedbackEl, '');
+
+    try {
+      await refreshSummary(selectedJanela);
+    } catch (err) {
+      renderFeedbackBanner(
+        configFeedbackEl,
+        err.message || 'Não foi possível atualizar a contagem desta janela.',
+        'warning'
+      );
+    }
+  });
+
+  quantidadeChipsEl?.addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-quantidade]');
+    if (!btn) return;
+    const nextQty = Number(btn.getAttribute('data-quantidade'));
+    if (!nextQty) return;
+    selectedQuantidade = nextQty;
+    setActiveChipInGroup(quantidadeChipsEl, 'data-quantidade', selectedQuantidade);
+  });
+
+  dificuldadeChipsEl?.addEventListener('click', (event) => {
+    const btn = event.target.closest('button[data-dificuldade]');
+    if (!btn) return;
+    const nextDif = btn.getAttribute('data-dificuldade');
+    if (!nextDif) return;
+    selectedDificuldade = nextDif;
+    setActiveChipInGroup(dificuldadeChipsEl, 'data-dificuldade', selectedDificuldade);
+    vazioFiltroEl?.classList.add('hidden');
+  });
+
+  btnGerar?.addEventListener('click', handleGenerateDeck);
+  btnMostrarResposta?.addEventListener('click', revealAnswer);
+  frenteEl?.addEventListener('click', (event) => {
+    if (isBackRevealed) return;
+    if (event.target.closest('button, a, img')) return;
+    revealAnswer();
+  });
+
+  btnEvalErro?.addEventListener('click', () => handleEvaluateCard('erro'));
+  btnEvalDificil?.addEventListener('click', () => handleEvaluateCard('dificil'));
+  btnEvalDominei?.addEventListener('click', () => handleEvaluateCard('dominei'));
+
+  btnTrocarFiltros?.addEventListener('click', returnToConfigurator);
+  btnNovoBaralho?.addEventListener('click', returnToConfigurator);
+
+  btnRevisarErros?.addEventListener('click', () => {
+    if (sessionResults.erro.length === 0) return;
+    const retryCards = sessionResults.erro.slice();
+    const aviso =
+      retryCards.length === 1
+        ? 'Mini-rodada focada na questão marcada como Ainda erro.'
+        : `Mini-rodada focada nas ${retryCards.length} questões marcadas como Ainda erro.`;
+    startDeckSession(retryCards, aviso);
+  });
+
+  // Atalhos de teclado: Escape fecha Lightbox; Espaço revela o verso da carta ativa
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && isLightboxOpen()) {
+      event.preventDefault();
+      closeLightbox();
+      return;
+    }
+
+    if (isLightboxOpen()) return;
+    if (document.getElementById('aa-theme-modal')) return;
+    if (!sessaoEl || sessaoEl.classList.contains('hidden')) return;
+
+    const tag = event.target?.tagName?.toLowerCase() || '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+    if ((event.code === 'Space' || event.key === ' ') && !isBackRevealed) {
+      event.preventDefault();
+      revealAnswer();
+    }
+  });
+
+  async function initEstudos() {
+    try {
+      const me = await apiRequest('/auth/me', { method: 'GET' });
+      if (!me?.usuario) {
+        window.location.href = './login.html';
+        return;
+      }
+
+      initNavbar(me.usuario);
+      await refreshSummary(selectedJanela);
+
+      loadingEl?.classList.add('hidden');
+      mainEl?.classList.remove('hidden');
+    } catch (err) {
+      if (err?.status === 401) {
+        window.location.href = './login.html';
+        return;
+      }
+      loadingEl?.classList.add('hidden');
+      mainEl?.classList.remove('hidden');
+      configuradorEl?.classList.remove('hidden');
+      renderFeedbackBanner(
+        configFeedbackEl,
+        err?.message || 'Erro ao carregar o resumo de estudos.',
+        'error'
+      );
+    }
+  }
+
+  initEstudos();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootstrapEstudos);
+} else {
+  bootstrapEstudos();
+}
