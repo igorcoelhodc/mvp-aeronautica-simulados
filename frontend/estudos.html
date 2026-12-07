@@ -207,7 +207,7 @@
 
             <div class="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-theme">
                 <p class="text-xs text-theme-muted">
-                    Questões marcadas como <strong class="text-theme-primary">Ainda erro</strong> ganham prioridade nas próximas rodadas.
+                    Questões marcadas como <strong class="text-theme-primary">Erro</strong> ganham prioridade nas próximas rodadas.
                 </p>
                 <button id="btn-gerar-baralho" type="button" class="btn btn-accent min-h-[44px] !px-6 shrink-0">
                     <span id="btn-gerar-baralho-label">Gerar baralho</span>
@@ -218,8 +218,8 @@
             </div>
         </section>
 
-        <!-- Sessão Interativa de Flashcards (Modo Foco + 3D Flip) -->
-        <section id="estudos-sessao" class="hidden space-y-5 min-w-0">
+        <!-- Sessão Interativa de Flashcards (Modo Foco + Pilha 3D) -->
+        <section id="estudos-sessao" class="hidden space-y-4 min-w-0">
 
             <!-- HUD Superior Compacto (mesmo padrão visual de simulado.html) -->
             <div id="study-hud-bar" class="sticky top-[68px] sm:top-[72px] z-30 glass-strong rounded-2xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -244,134 +244,159 @@
 
             <div id="sessao-aviso" role="status" class="hidden"></div>
 
-            <!-- Cena 3D do Cartão -->
-            <div id="flashcard-scene" class="flashcard-3d-scene">
-                <article id="flashcard-card" data-tour="estudos-card" class="flashcard-3d-inner">
+            <!-- Pilha Visual + Cena 3D do Cartão -->
+            <div id="flashcard-stack" class="flashcard-stack-wrap">
+                <div id="flashcard-scene" class="flashcard-3d-scene">
+                    <article id="flashcard-card" data-tour="estudos-card" class="flashcard-3d-inner">
 
-                    <!-- Face: Frente do Cartão -->
-                    <div id="flashcard-frente" aria-hidden="false" class="flashcard-face flashcard-face-front p-5 sm:p-9 space-y-5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span id="card-disciplina-badge" class="badge badge-primary"></span>
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span id="card-revisao-badge" class="hidden badge badge-neutral"></span>
-                                <span id="card-historico-badge" class="sm:hidden badge badge-warning tabular-nums"></span>
-                            </div>
-                        </div>
-
-                        <h2 id="card-enunciado" tabindex="-1" class="font-inter font-semibold text-base sm:text-xl text-theme-primary leading-[1.65] break-words focus:outline-none"></h2>
-
-                        <div id="card-enunciado-imagem" class="hidden"></div>
-
-                        <div class="pt-3 border-t border-theme flex items-center justify-between gap-2 text-xs text-theme-muted">
-                            <span>Formule a resposta mentalmente antes de virar.</span>
-                            <span class="hidden sm:inline-flex items-center gap-1 font-medium text-primary">
-                                <span>Toque ou Espaço</span>
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Face: Verso do Cartão (Gabarito + Comentário Técnico) -->
-                    <div id="flashcard-verso" aria-hidden="true" class="flashcard-face flashcard-face-back flashcard-face-inactive flashcard-face-hidden p-5 sm:p-9 space-y-5">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span id="verso-disciplina-badge" class="badge badge-primary"></span>
-                            <span class="badge badge-success">Gabarito comentado</span>
-                        </div>
-
-                        <!-- Alternativa Correta em Destaque -->
-                        <div class="space-y-2">
-                            <span id="flashcard-verso-heading" tabindex="-1" class="block text-xs font-poppins font-bold uppercase tracking-wide study-stat-dominei focus:outline-none">
-                                Alternativa correta
-                            </span>
-                            <div class="p-4 rounded-xl border-2 questao-option-correct text-theme-primary font-medium space-y-3 min-w-0">
-                                <div class="flex items-start gap-3">
-                                    <span id="card-correta-letra" class="w-7 h-7 rounded-lg study-correct-letter font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">A</span>
-                                    <span id="card-correta-texto" class="flex-1 text-sm sm:text-base leading-relaxed break-words"></span>
+                        <!-- Face: Frente do Cartão -->
+                        <div id="flashcard-frente" aria-hidden="false" class="flashcard-face flashcard-face-front p-5 sm:p-9 space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="card-disciplina-badge" class="badge badge-primary"></span>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span id="card-revisao-badge" class="hidden badge badge-neutral"></span>
+                                    <span id="card-historico-badge" class="sm:hidden badge badge-warning tabular-nums"></span>
                                 </div>
-                                <div id="card-correta-imagem" class="hidden"></div>
+                            </div>
+
+                            <h2 id="card-enunciado" tabindex="-1" class="font-inter font-semibold text-base sm:text-xl text-theme-primary leading-[1.65] break-words focus:outline-none"></h2>
+
+                            <div id="card-enunciado-imagem" class="hidden"></div>
+
+                            <div class="pt-3 border-t border-theme flex items-center justify-between gap-2 text-xs text-theme-muted">
+                                <span>Formule a resposta mentalmente antes de virar.</span>
+                                <span class="hidden sm:inline-flex items-center gap-1 font-medium text-primary">
+                                    <span>Espaço: virar • ← →: navegar</span>
+                                </span>
                             </div>
                         </div>
 
-                        <!-- Comentário Técnico -->
-                        <div class="p-4 gabarito-comentario-box text-xs sm:text-sm leading-relaxed space-y-2 min-w-0 break-words">
-                            <div class="inline-flex items-center gap-1.5 font-poppins font-bold text-xs uppercase tracking-wide text-primary">
-                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                                </svg>
-                                <span>Comentário técnico</span>
+                        <!-- Face: Verso do Cartão (Gabarito + Comentário Técnico) -->
+                        <div id="flashcard-verso" aria-hidden="true" class="flashcard-face flashcard-face-back flashcard-face-inactive flashcard-face-hidden p-5 sm:p-9 space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="verso-disciplina-badge" class="badge badge-primary"></span>
+                                <span class="badge badge-success">Gabarito comentado</span>
                             </div>
-                            <p id="card-comentario-texto" class="text-theme-primary leading-relaxed break-words"></p>
-                            <div id="card-comentario-imagem" class="hidden"></div>
-                        </div>
-                    </div>
 
-                </article>
+                            <!-- Alternativa Correta em Destaque -->
+                            <div class="space-y-2">
+                                <span id="flashcard-verso-heading" tabindex="-1" class="block text-xs font-poppins font-bold uppercase tracking-wide study-stat-dominei focus:outline-none">
+                                    Alternativa correta
+                                </span>
+                                <div class="p-4 rounded-xl border-2 questao-option-correct text-theme-primary font-medium space-y-3 min-w-0">
+                                    <div class="flex items-start gap-3">
+                                        <span id="card-correta-letra" class="w-7 h-7 rounded-lg study-correct-letter font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">A</span>
+                                        <span id="card-correta-texto" class="flex-1 text-sm sm:text-base leading-relaxed break-words"></span>
+                                    </div>
+                                    <div id="card-correta-imagem" class="hidden"></div>
+                                </div>
+                            </div>
+
+                            <!-- Comentário Técnico -->
+                            <div class="p-4 gabarito-comentario-box text-xs sm:text-sm leading-relaxed space-y-2 min-w-0 break-words">
+                                <div class="inline-flex items-center gap-1.5 font-poppins font-bold text-xs uppercase tracking-wide text-primary">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                                    </svg>
+                                    <span>Comentário técnico</span>
+                                </div>
+                                <p id="card-comentario-texto" class="text-theme-primary leading-relaxed break-words"></p>
+                                <div id="card-comentario-imagem" class="hidden"></div>
+                            </div>
+                        </div>
+
+                    </article>
+                </div>
             </div>
 
-            <!-- Ações Abaixo do Cartão: Estado Frente -->
-            <div id="card-revelar-wrap" class="space-y-3">
-                <button id="btn-mostrar-resposta" type="button" class="btn btn-primary min-h-[48px] w-full !text-sm sm:!text-base">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
-                        <path d="M21 3v5h-5"></path>
-                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
-                        <path d="M8 16H3v5"></path>
+            <!-- Autoavaliação em Linha (Visível no Verso) -->
+            <div id="card-avaliacao-wrap" class="hidden space-y-2">
+                <div class="study-eval-row" role="group" aria-label="Autoavaliação da carta">
+                    <button id="btn-eval-erro" type="button" data-resultado="erro" class="study-eval-btn study-eval-erro min-h-[44px] whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="m15 9-6 6"></path>
+                            <path d="m9 9 6 6"></path>
+                        </svg>
+                        <span>Erro</span>
+                    </button>
+                    <button id="btn-eval-dificil" type="button" data-resultado="dificil" class="study-eval-btn study-eval-dificil min-h-[44px] whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+                            <path d="M12 9v4"></path>
+                            <path d="M12 17h.01"></path>
+                        </svg>
+                        <span>Difícil</span>
+                    </button>
+                    <button id="btn-eval-dominei" type="button" data-resultado="dominei" class="study-eval-btn study-eval-dominei min-h-[44px] whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="m9 12 2 2 4-4"></path>
+                        </svg>
+                        <span>Dominei</span>
+                    </button>
+                </div>
+                <button id="btn-voltar-config-verso" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button>
+            </div>
+
+            <!-- Navegação / Giro da Carta em Linha -->
+            <div class="study-controls-bar" role="group" aria-label="Navegação e giro da pilha">
+                <button id="btn-carta-anterior" type="button" class="btn btn-secondary min-h-[44px] whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m15 18-6-6 6-6"></path>
                     </svg>
-                    <span>Virar cartão</span>
-                    <span class="hidden md:inline-block text-xs opacity-80 font-mono ml-1">[Espaço]</span>
+                    <span>Anterior</span>
                 </button>
 
-                <div class="flex justify-center">
-                    <button id="btn-trocar-filtros" type="button" class="btn btn-ghost min-h-[44px]">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m12 19-7-7 7-7"></path>
-                            <path d="M19 12H5"></path>
-                        </svg>
-                        <span>Voltar às configurações</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Ações Abaixo do Cartão: Estado Verso (Autoavaliação + Navegação Discreta) -->
-            <div id="card-avaliacao-wrap" class="hidden space-y-3.5">
-                <p class="text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted text-center">
-                    Como foi sua lembrança nesta questão?
-                </p>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                    <button id="btn-eval-erro" type="button" data-resultado="erro" class="study-eval-btn study-eval-erro">
-                        <span>Ainda erro</span>
-                        <span class="text-[11px] font-inter font-normal opacity-85">Priorizar revisão</span>
-                    </button>
-                    <button id="btn-eval-dificil" type="button" data-resultado="dificil" class="study-eval-btn study-eval-dificil">
-                        <span>Lembrei com esforço</span>
-                        <span class="text-[11px] font-inter font-normal opacity-85">Manter no radar</span>
-                    </button>
-                    <button id="btn-eval-dominei" type="button" data-resultado="dominei" class="study-eval-btn study-eval-dominei">
-                        <span>Dominei</span>
-                        <span class="text-[11px] font-inter font-normal opacity-85">Reduzir frequência</span>
-                    </button>
-                </div>
-
-                <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4">
-                    <button id="btn-voltar-frente" type="button" class="btn btn-secondary btn-sm min-h-[44px] w-full sm:w-auto">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <span id="card-revelar-wrap" class="inline-flex">
+                    <button id="btn-mostrar-resposta" type="button" class="btn btn-primary min-h-[44px] whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
                             <path d="M21 3v5h-5"></path>
                             <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
                             <path d="M8 16H3v5"></path>
                         </svg>
-                        <span>Voltar à frente</span>
+                        <span>Virar</span>
                     </button>
+                </span>
 
-                    <button id="btn-voltar-config-verso" type="button" class="btn btn-ghost btn-sm min-h-[44px] w-full sm:w-auto">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m12 19-7-7 7-7"></path>
-                            <path d="M19 12H5"></path>
-                        </svg>
-                        <span>Voltar às configurações</span>
-                    </button>
-                </div>
+                <button id="btn-voltar-frente" type="button" class="hidden btn btn-primary min-h-[44px] whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                        <path d="M21 3v5h-5"></path>
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                        <path d="M8 16H3v5"></path>
+                    </svg>
+                    <span>Frente</span>
+                </button>
+
+                <button id="btn-carta-proxima" type="button" class="btn btn-secondary min-h-[44px] whitespace-nowrap">
+                    <span>Próxima</span>
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                </button>
+
+                <button id="btn-concluir-rodada" type="button" class="hidden btn btn-accent min-h-[44px] whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                    <span>Resumo</span>
+                </button>
+            </div>
+
+            <!-- Ação Secundária Discreta Abaixo -->
+            <div class="flex justify-center">
+                <button id="btn-trocar-filtros" type="button" class="btn btn-ghost btn-sm min-h-[44px] whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path>
+                        <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path>
+                        <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path>
+                    </svg>
+                    <span>Configurar</span>
+                </button>
             </div>
 
         </section>
@@ -391,11 +416,11 @@
                 </div>
                 <div class="surface-card surface-elevated p-4 text-center">
                     <div id="resumo-count-dificil" class="font-poppins font-extrabold text-2xl sm:text-3xl study-stat-dificil tabular-nums">0</div>
-                    <div class="text-xs font-medium text-theme-muted mt-1">Com esforço</div>
+                    <div class="text-xs font-medium text-theme-muted mt-1">Difícil</div>
                 </div>
                 <div class="surface-card surface-elevated p-4 text-center">
                     <div id="resumo-count-erro" class="font-poppins font-extrabold text-2xl sm:text-3xl study-stat-erro tabular-nums">0</div>
-                    <div class="text-xs font-medium text-theme-muted mt-1">Ainda erro</div>
+                    <div class="text-xs font-medium text-theme-muted mt-1">Erro</div>
                 </div>
             </div>
 
@@ -407,7 +432,7 @@
                         <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
                         <path d="M8 16H3v5"></path>
                     </svg>
-                    <span id="btn-revisar-erros-label">Revisar as que ainda erro</span>
+                    <span id="btn-revisar-erros-label">Revisar erros</span>
                 </button>
                 <button id="btn-novo-baralho" type="button" class="btn btn-primary min-h-[44px] !px-6 w-full sm:w-auto">
                     <span>Gerar novo baralho</span>
