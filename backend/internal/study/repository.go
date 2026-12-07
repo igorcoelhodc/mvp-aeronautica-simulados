@@ -228,9 +228,9 @@ func (r *PostgresRepository) UpsertReview(ctx context.Context, usuarioID string,
 		VALUES (
 		    $1::uuid,
 		    $2::uuid,
-		    $3::varchar(16),
+		    $3,
 		    1,
-		    CASE WHEN $3::varchar(16) = 'dominei' THEN 1 ELSE 0 END,
+		    CASE WHEN $3 = 'dominei' THEN 1 ELSE 0 END,
 		    NOW()
 		)
 		ON CONFLICT (usuario_id, questao_id) DO UPDATE
