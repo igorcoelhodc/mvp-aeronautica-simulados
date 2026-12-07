@@ -10,11 +10,6 @@ import {
 import { initNavbar, setBeforeNavigateGuard } from './navbar.js';
 
 const FLIP_SETTLE_MS = 430;
-const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const VALID_RESULTADOS = new Set(['erro', 'dificil', 'dominei']);
-const MAX_PENDING_QUEUE = 100;
-const MAX_ITEM_ATTEMPTS = 5;
-const SYNC_TOAST_COOLDOWN_MS = 18000;
 
 function isSafeUploadUrl(url) {
   return typeof url === 'string' && url.startsWith('/uploads/');
@@ -59,7 +54,7 @@ function bootstrapEstudos() {
   const btnGerar = document.getElementById('btn-gerar-baralho');
   const btnGerarLabel = document.getElementById('btn-gerar-baralho-label');
 
-  // Sessão de Flashcards (HUD + Pilha 3D + Controles em linha)
+  // Sessão de Flashcards (HUD + Cartão 3D + Ações abaixo do cartão)
   const sessaoAvisoEl = document.getElementById('sessao-aviso');
   const progressoTextoEl = document.getElementById('flashcard-progresso-texto');
   const hudDisciplinaLabel = document.getElementById('hud-disciplina-label');
@@ -67,7 +62,6 @@ function bootstrapEstudos() {
   const progressoPctEl = document.getElementById('flashcard-progresso-pct');
   const hudHistoricoBadge = document.getElementById('hud-historico-badge');
 
-  const flashcardStackEl = document.getElementById('flashcard-stack');
   const flashcardSceneEl = document.getElementById('flashcard-scene');
   const flashcardCardEl = document.getElementById('flashcard-card');
   const frenteEl = document.getElementById('flashcard-frente');
@@ -89,9 +83,6 @@ function bootstrapEstudos() {
   const cardRevelarWrap = document.getElementById('card-revelar-wrap');
   const btnMostrarResposta = document.getElementById('btn-mostrar-resposta');
   const btnTrocarFiltros = document.getElementById('btn-trocar-filtros');
-  const btnCartaAnterior = document.getElementById('btn-carta-anterior');
-  const btnCartaProxima = document.getElementById('btn-carta-proxima');
-  const btnConcluirRodada = document.getElementById('btn-concluir-rodada');
 
   const cardAvaliacaoWrap = document.getElementById('card-avaliacao-wrap');
   const btnEvalErro = document.getElementById('btn-eval-erro');
@@ -116,7 +107,6 @@ function bootstrapEstudos() {
   const lightboxCloseBtn = document.getElementById('lightbox-close');
 
   // Estado local
-  let currentUserId = '';
   let selectedJanela = 5;
   let selectedQuantidade = 10;
   let selectedDificuldade = 'mista';
@@ -129,164 +119,12 @@ function bootstrapEstudos() {
   let isBackRevealed = false;
   let isGenerating = false;
   let isTransitioningCard = false;
-  let isFlushingPending = false;
-  let lastSyncWarningAt = 0;
   let flipSettleTimer = null;
-  let sessionEvaluations = new Map();
-
-  function getPendingQueueKey() {
-    return `aa_pending_revisoes_${currentUserId || 'anon'}`;
-  }
-
-  function readPendingQueue() {
-    try {
-      const raw = localStorage.getItem(getPendingQueueKey());
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter(
-        (item) =>
-          item &&
-          typeof item.questao_id === 'string' &&
-          UUID_RE.test(item.questao_id) &&
-          VALID_RESULTADOS.has(item.resultado)
-      );
-    } catch {
-      return [];
-    }
-  }
-
-  function writePendingQueue(items) {
-    try {
-      const key = getPendingQueueKey();
-      if (!Array.isArray(items) || items.length === 0) {
-        localStorage.removeItem(key);
-        return;
-      }
-      localStorage.setItem(key, JSON.stringify(items.slice(-MAX_PENDING_QUEUE)));
-    } catch {
-      // Ignora indisponibilidade de storage em navegação privada estrita
-    }
-  }
-
-  function enqueuePendingReview(questaoId, resultado) {
-    const queue = readPendingQueue();
-    const existingIdx = queue.findIndex((item) => item.questao_id === questaoId);
-    const prevAttempts = existingIdx >= 0 ? Number(queue[existingIdx].attempts || 0) : 0;
-    if (existingIdx >= 0) {
-      queue.splice(existingIdx, 1);
-    }
-    queue.push({
-      questao_id: questaoId,
-      resultado,
-      attempts: prevAttempts,
-      updated_at: new Date().toISOString(),
-    });
-    writePendingQueue(queue);
-  }
-
-  function removePendingReview(questaoId) {
-    const queue = readPendingQueue();
-    const filtered = queue.filter((item) => item.questao_id !== questaoId);
-    if (filtered.length !== queue.length) {
-      writePendingQueue(filtered);
-    }
-  }
-
-  function notifyPendingReviewOnce() {
-    const now = Date.now();
-    if (now - lastSyncWarningAt < SYNC_TOAST_COOLDOWN_MS) return;
-    lastSyncWarningAt = now;
-    showToast(
-      'Revisão guardada localmente; a sincronização será retomada em seguida.',
-      'warning',
-      3400
-    );
-  }
-
-  async function sendReviewRequest(questaoId, resultado) {
-    return apiRequest('/estudos/revisoes', {
-      method: 'POST',
-      body: JSON.stringify({
-        questao_id: questaoId,
-        resultado,
-      }),
-    });
-  }
-
-  async function flushPendingReviews() {
-    if (isFlushingPending || !currentUserId) return;
-    const queue = readPendingQueue();
-    if (queue.length === 0) return;
-
-    isFlushingPending = true;
-    const remaining = [];
-
-    try {
-      for (let i = 0; i < queue.length; i += 1) {
-        const item = queue[i];
-        try {
-          await sendReviewRequest(item.questao_id, item.resultado);
-          totalRevisoesLocal += 1;
-        } catch (err) {
-          const status = err?.status ?? null;
-          console.warn('[Estudos] Reenvio de revisão pendente falhou:', {
-            status,
-            message: err?.message || String(err),
-            error: err?.data?.error || null,
-            questao_id: item.questao_id,
-            resultado: item.resultado,
-          });
-
-          const nextAttempts = Number(item.attempts || 0) + 1;
-          const isPermanentClientError =
-            status === 400 ||
-            status === 404 ||
-            (status !== null && status >= 400 && status < 500 && nextAttempts >= MAX_ITEM_ATTEMPTS);
-
-          if (!isPermanentClientError) {
-            remaining.push({ ...item, attempts: nextAttempts });
-          }
-          for (let j = i + 1; j < queue.length; j += 1) {
-            remaining.push(queue[j]);
-          }
-          break;
-        }
-      }
-
-      writePendingQueue(remaining);
-      if (statRevisoesEl) {
-        statRevisoesEl.textContent = String(totalRevisoesLocal);
-      }
-    } finally {
-      isFlushingPending = false;
-    }
-  }
-
-  function getSessionBreakdown() {
-    const dominei = [];
-    const dificil = [];
-    const erro = [];
-
-    currentDeck.forEach((card) => {
-      const entry = sessionEvaluations.get(card.questao_id);
-      if (!entry) return;
-      if (entry.resultado === 'dominei') {
-        dominei.push(entry.card);
-      } else if (entry.resultado === 'dificil') {
-        dificil.push(entry.card);
-      } else if (entry.resultado === 'erro') {
-        erro.push(entry.card);
-      }
-    });
-
-    return {
-      dominei,
-      dificil,
-      erro,
-      total: dominei.length + dificil.length + erro.length,
-    };
-  }
+  let sessionResults = {
+    dominei: [],
+    dificil: [],
+    erro: [],
+  };
 
   function isFocusModeActive() {
     const sessaoVisible = Boolean(sessaoEl && !sessaoEl.classList.contains('hidden'));
@@ -297,7 +135,11 @@ function bootstrapEstudos() {
   function isSessionInProgressWithAnswers() {
     const sessaoVisible = Boolean(sessaoEl && !sessaoEl.classList.contains('hidden'));
     if (!sessaoVisible) return false;
-    return sessionEvaluations.size > 0;
+    const answered =
+      sessionResults.dominei.length +
+      sessionResults.dificil.length +
+      sessionResults.erro.length;
+    return answered > 0;
   }
 
   function syncNavigationGuard() {
@@ -307,7 +149,7 @@ function bootstrapEstudos() {
         return confirmAction({
           title: 'Sair da sessão de flashcards?',
           message:
-            'As avaliações registradas já foram guardadas, mas a rodada atual será encerrada.',
+            'As cartas já avaliadas foram salvas no seu histórico, mas o restante deste baralho será encerrado.',
           confirmText: 'Sair da sessão',
           cancelText: 'Continuar estudo',
           variant: 'warning',
@@ -348,7 +190,6 @@ function bootstrapEstudos() {
       flashcardCardEl.classList.add('is-flipped');
 
       cardRevelarWrap?.classList.add('hidden');
-      btnVoltarFrente?.classList.remove('hidden');
       cardAvaliacaoWrap?.classList.remove('hidden');
 
       if (immediate) {
@@ -373,7 +214,6 @@ function bootstrapEstudos() {
       flashcardCardEl.classList.remove('is-flipped');
 
       cardAvaliacaoWrap?.classList.add('hidden');
-      btnVoltarFrente?.classList.add('hidden');
       cardRevelarWrap?.classList.remove('hidden');
 
       if (immediate) {
@@ -563,11 +403,10 @@ function bootstrapEstudos() {
     return data;
   }
 
-  function formatReviewLabel(ultimoResultado, isCurrentSession = false) {
-    const prefix = isCurrentSession ? 'Avaliada' : 'Anterior';
-    if (ultimoResultado === 'erro') return `${prefix}: Erro`;
-    if (ultimoResultado === 'dificil') return `${prefix}: Difícil`;
-    if (ultimoResultado === 'dominei') return `${prefix}: Dominei`;
+  function formatReviewLabel(ultimoResultado) {
+    if (ultimoResultado === 'erro') return 'Revisão anterior: ainda erro';
+    if (ultimoResultado === 'dificil') return 'Revisão anterior: com esforço';
+    if (ultimoResultado === 'dominei') return 'Revisão anterior: dominei';
     return '';
   }
 
@@ -581,42 +420,10 @@ function bootstrapEstudos() {
     return extraClasses ? `${base} ${extraClasses}` : base;
   }
 
-  function updateStackAndControls() {
-    const total = currentDeck.length;
-    const remainingBehind = Math.max(0, total - 1 - currentIndex);
-
-    flashcardStackEl?.classList.toggle('has-stack-1', remainingBehind >= 1);
-    flashcardStackEl?.classList.toggle('has-stack-2', remainingBehind >= 2);
-
-    if (btnCartaAnterior) {
-      btnCartaAnterior.disabled = currentIndex <= 0;
-    }
-    if (btnCartaProxima) {
-      btnCartaProxima.disabled = currentIndex >= total - 1;
-    }
-    if (btnConcluirRodada) {
-      const canFinish = total > 0 && currentIndex === total - 1 && sessionEvaluations.size > 0;
-      btnConcluirRodada.classList.toggle('hidden', !canFinish);
-    }
-
-    const activeCard = currentDeck[currentIndex];
-    const currentEval = activeCard ? sessionEvaluations.get(activeCard.questao_id)?.resultado || '' : '';
-    [
-      [btnEvalErro, 'erro'],
-      [btnEvalDificil, 'dificil'],
-      [btnEvalDominei, 'dominei'],
-    ].forEach(([btnEl, val]) => {
-      if (!btnEl) return;
-      const selected = currentEval === val;
-      btnEl.classList.toggle('is-selected', selected);
-      btnEl.setAttribute('aria-pressed', String(selected));
-    });
-  }
-
   function updateSessionProgress() {
     const total = currentDeck.length;
     const pos = Math.min(currentIndex + 1, total);
-    const completed = sessionEvaluations.size;
+    const completed = currentIndex;
     const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
 
     if (progressoTextoEl) {
@@ -628,7 +435,6 @@ function bootstrapEstudos() {
     if (progressoPctEl) {
       progressoPctEl.textContent = `${pct}%`;
     }
-    updateStackAndControls();
   }
 
   function renderCurrentCard(animateEntrance = false) {
@@ -668,10 +474,7 @@ function bootstrapEstudos() {
     }
 
     if (cardRevisaoBadge) {
-      const sessionEntry = sessionEvaluations.get(card.questao_id);
-      const revLabel = sessionEntry
-        ? formatReviewLabel(sessionEntry.resultado, true)
-        : formatReviewLabel(card.revisao?.ultimo_resultado, false);
+      const revLabel = formatReviewLabel(card.revisao?.ultimo_resultado);
       if (revLabel) {
         cardRevisaoBadge.textContent = revLabel;
         cardRevisaoBadge.classList.remove('hidden');
@@ -760,27 +563,14 @@ function bootstrapEstudos() {
     cardEnunciadoEl?.focus({ preventScroll: true });
   }
 
-  function goToCard(targetIndex) {
-    if (isTransitioningCard) return;
-    if (targetIndex < 0 || targetIndex >= currentDeck.length || targetIndex === currentIndex) {
-      return;
-    }
-    currentIndex = targetIndex;
-    renderCurrentCard(true);
-  }
-
-  function goToPreviousCard() {
-    goToCard(currentIndex - 1);
-  }
-
-  function goToNextCard() {
-    goToCard(currentIndex + 1);
-  }
-
   function startDeckSession(cards, avisoMessage = '') {
     currentDeck = Array.isArray(cards) ? cards.slice() : [];
     currentIndex = 0;
-    sessionEvaluations = new Map();
+    sessionResults = {
+      dominei: [],
+      dificil: [],
+      erro: [],
+    };
 
     // Modo Foco: oculta boas-vindas/KPIs do topo e o configurador de baralho
     headerEl?.classList.add('hidden');
@@ -804,11 +594,10 @@ function bootstrapEstudos() {
     triggerEnterAnimation(resumoFinalEl, 'page-enter');
     syncNavigationGuard();
 
-    const breakdown = getSessionBreakdown();
-    const countDominei = breakdown.dominei.length;
-    const countDificil = breakdown.dificil.length;
-    const countErro = breakdown.erro.length;
-    const total = breakdown.total;
+    const countDominei = sessionResults.dominei.length;
+    const countDificil = sessionResults.dificil.length;
+    const countErro = sessionResults.erro.length;
+    const total = countDominei + countDificil + countErro;
 
     if (resumoCountDominei) resumoCountDominei.textContent = String(countDominei);
     if (resumoCountDificil) resumoCountDificil.textContent = String(countDificil);
@@ -817,8 +606,8 @@ function bootstrapEstudos() {
     if (resumoSubtituloEl) {
       resumoSubtituloEl.textContent =
         total === 1
-          ? 'Você avaliou 1 carta nesta rodada.'
-          : `Você avaliou ${total} cartas nesta rodada.`;
+          ? 'Você concluiu 1 carta nesta rodada.'
+          : `Você concluiu ${total} cartas nesta rodada.`;
     }
 
     if (btnRevisarErros) {
@@ -826,7 +615,9 @@ function bootstrapEstudos() {
         btnRevisarErros.classList.remove('hidden');
         if (btnRevisarErrosLabel) {
           btnRevisarErrosLabel.textContent =
-            countErro === 1 ? 'Revisar erro (1)' : `Revisar erros (${countErro})`;
+            countErro === 1
+              ? 'Revisar a que ainda erro (1)'
+              : `Revisar as que ainda erro (${countErro})`;
         }
       } else {
         btnRevisarErros.classList.add('hidden');
@@ -836,41 +627,22 @@ function bootstrapEstudos() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function persistReviewInBackground(questaoId, resultado, countAsNewReview = true) {
-    const normalizedId = String(questaoId || '').trim().toLowerCase();
-    if (!UUID_RE.test(normalizedId) || !VALID_RESULTADOS.has(resultado)) {
-      console.warn('[Estudos] Payload inválido para POST /api/estudos/revisoes:', {
+  function persistReviewInBackground(questaoId, resultado) {
+    apiRequest('/estudos/revisoes', {
+      method: 'POST',
+      body: JSON.stringify({
         questao_id: questaoId,
         resultado,
-      });
-      return;
-    }
-
-    sendReviewRequest(normalizedId, resultado)
+      }),
+    })
       .then(() => {
-        removePendingReview(normalizedId);
-        if (countAsNewReview) {
-          totalRevisoesLocal += 1;
-          if (statRevisoesEl) {
-            statRevisoesEl.textContent = String(totalRevisoesLocal);
-          }
+        totalRevisoesLocal += 1;
+        if (statRevisoesEl) {
+          statRevisoesEl.textContent = String(totalRevisoesLocal);
         }
-        void flushPendingReviews();
       })
-      .catch((err) => {
-        const status = err?.status ?? null;
-        console.warn('[Estudos] Falha em POST /api/estudos/revisoes:', {
-          status,
-          message: err?.message || String(err),
-          error: err?.data?.error || null,
-          data: err?.data ?? null,
-          payload: { questao_id: normalizedId, resultado },
-        });
-
-        if (status !== 400) {
-          enqueuePendingReview(normalizedId, resultado);
-        }
-        notifyPendingReviewOnce();
+      .catch(() => {
+        showToast('Não foi possível salvar a revisão desta carta agora.', 'warning');
       });
   }
 
@@ -880,29 +652,33 @@ function bootstrapEstudos() {
     if (!card) return;
 
     isTransitioningCard = true;
-    const wasAlreadyEvaluated = sessionEvaluations.has(card.questao_id);
 
     const updatedCard = {
       ...card,
       revisao: {
         ...(card.revisao || {}),
         ultimo_resultado: resultado,
-        total_revisoes:
-          Number(card.revisao?.total_revisoes || 0) + (wasAlreadyEvaluated ? 0 : 1),
+        total_revisoes: Number(card.revisao?.total_revisoes || 0) + 1,
       },
     };
 
-    currentDeck[currentIndex] = updatedCard;
-    sessionEvaluations.set(card.questao_id, { resultado, card: updatedCard });
+    if (resultado === 'dominei') {
+      sessionResults.dominei.push(updatedCard);
+    } else if (resultado === 'dificil') {
+      sessionResults.dificil.push(updatedCard);
+    } else {
+      sessionResults.erro.push(updatedCard);
+    }
 
     syncNavigationGuard();
-    persistReviewInBackground(card.questao_id, resultado, !wasAlreadyEvaluated);
+    persistReviewInBackground(card.questao_id, resultado);
 
     if (currentIndex + 1 < currentDeck.length) {
       currentIndex += 1;
       renderCurrentCard(true);
     } else {
-      updateSessionProgress();
+      if (progressoBarraEl) progressoBarraEl.style.width = '100%';
+      if (progressoPctEl) progressoPctEl.textContent = '100%';
       renderEndOfDeckSummary();
     }
   }
@@ -959,8 +735,8 @@ function bootstrapEstudos() {
       const confirmed = await confirmAction({
         title: 'Voltar às configurações do baralho?',
         message:
-          'As avaliações registradas nesta rodada já foram guardadas, mas o baralho atual será encerrado.',
-        confirmText: 'Configurar baralho',
+          'As avaliações já registradas nesta rodada foram salvas, mas as cartas restantes serão descartadas.',
+        confirmText: 'Voltar às configurações',
         cancelText: 'Continuar estudo',
         variant: 'warning',
       });
@@ -980,7 +756,6 @@ function bootstrapEstudos() {
     syncNavigationGuard();
 
     try {
-      await flushPendingReviews();
       await refreshSummary(selectedJanela);
     } catch {
       // Mantém último resumo em tela caso haja oscilação momentânea
@@ -1033,9 +808,6 @@ function bootstrapEstudos() {
   btnGerar?.addEventListener('click', handleGenerateDeck);
   btnMostrarResposta?.addEventListener('click', flipToBack);
   btnVoltarFrente?.addEventListener('click', flipToFront);
-  btnCartaAnterior?.addEventListener('click', goToPreviousCard);
-  btnCartaProxima?.addEventListener('click', goToNextCard);
-  btnConcluirRodada?.addEventListener('click', renderEndOfDeckSummary);
 
   frenteEl?.addEventListener('click', (event) => {
     if (isBackRevealed) return;
@@ -1052,20 +824,16 @@ function bootstrapEstudos() {
   btnNovoBaralho?.addEventListener('click', () => returnToConfigurator(true));
 
   btnRevisarErros?.addEventListener('click', () => {
-    const retryCards = getSessionBreakdown().erro;
-    if (retryCards.length === 0) return;
+    if (sessionResults.erro.length === 0) return;
+    const retryCards = sessionResults.erro.slice();
     const aviso =
       retryCards.length === 1
-        ? 'Mini-rodada focada na questão marcada como Erro.'
-        : `Mini-rodada focada nas ${retryCards.length} questões marcadas como Erro.`;
+        ? 'Mini-rodada focada na questão marcada como Ainda erro.'
+        : `Mini-rodada focada nas ${retryCards.length} questões marcadas como Ainda erro.`;
     startDeckSession(retryCards, aviso);
   });
 
-  window.addEventListener('online', () => {
-    void flushPendingReviews();
-  });
-
-  // Atalhos de teclado: Escape fecha Lightbox; Espaço alterna frente/verso; ← / → navegam na pilha
+  // Atalhos de teclado: Escape fecha Lightbox; Espaço vira a carta quando estiver na Frente
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && isLightboxOpen()) {
       event.preventDefault();
@@ -1083,25 +851,9 @@ function bootstrapEstudos() {
     const tag = event.target?.tagName?.toLowerCase() || '';
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
-    if (event.key === 'ArrowLeft') {
+    if ((event.code === 'Space' || event.key === ' ') && !isBackRevealed) {
       event.preventDefault();
-      goToPreviousCard();
-      return;
-    }
-
-    if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      goToNextCard();
-      return;
-    }
-
-    if ((event.code === 'Space' || event.key === ' ') && tag !== 'button' && tag !== 'a') {
-      event.preventDefault();
-      if (isBackRevealed) {
-        flipToFront();
-      } else {
-        flipToBack();
-      }
+      flipToBack();
     }
   });
 
@@ -1116,9 +868,7 @@ function bootstrapEstudos() {
         return;
       }
 
-      currentUserId = String(me.usuario.id || '').trim().toLowerCase();
       initNavbar(me.usuario);
-      void flushPendingReviews();
       const summary = await refreshSummary(selectedJanela);
 
       if (initialCatId && Array.isArray(summary?.disciplinas)) {
