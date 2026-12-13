@@ -48,12 +48,16 @@ func (r *PostgresRepository) GetUserSummaryStats(ctx context.Context, usuarioID 
 		`SELECT c.id::text,
 		        c.licenca,
 		        c.materia,
+		        c.curso_id::text,
+		        cur.nome,
+		        cur.tipo,
 		        COUNT(s.id)::int AS total_simulados
 		   FROM public.simulados s
 		   JOIN public.categorias c ON c.id = s.categoria_id
+		   LEFT JOIN public.cursos cur ON cur.id = c.curso_id
 		  WHERE s.usuario_id = $1::uuid
 		    AND s.status = 'FINALIZADO'
-		  GROUP BY c.id, c.licenca, c.materia
+		  GROUP BY c.id, c.licenca, c.materia, c.curso_id, cur.nome, cur.tipo
 		  ORDER BY c.licenca ASC, c.materia ASC`,
 		usuarioID,
 	)
@@ -64,7 +68,7 @@ func (r *PostgresRepository) GetUserSummaryStats(ctx context.Context, usuarioID 
 
 	for rows.Next() {
 		var d DisciplineSummary
-		if err := rows.Scan(&d.CategoriaID, &d.Licenca, &d.Materia, &d.TotalSimulados); err != nil {
+		if err := rows.Scan(&d.CategoriaID, &d.Licenca, &d.Materia, &d.CursoID, &d.CursoNome, &d.CursoTipo, &d.TotalSimulados); err != nil {
 			return SummaryRawStats{}, err
 		}
 		stats.Disciplinas = append(stats.Disciplinas, d)
@@ -133,6 +137,7 @@ func (r *PostgresRepository) ListQuestionCandidates(
 		       END AS alternativa_correta_imagem_url,
 		       q.comentario,
 		       q.comentario_imagem_url,
+		       q.referencia,
 		       aq.tentativas,
 		       aq.erros,
 		       aq.historico_recente,
@@ -171,6 +176,7 @@ func (r *PostgresRepository) ListQuestionCandidates(
 			&c.AlternativaCorretaImagemURL,
 			&c.Comentario,
 			&c.ComentarioImagemURL,
+			&c.Referencia,
 			&c.Tentativas,
 			&c.Erros,
 			&c.HistoricoRecente,

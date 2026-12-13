@@ -99,8 +99,24 @@ function bootstrapAdminPage() {
   const cardCountAlunos = document.getElementById('card-count-alunos');
   const cardOnlineNum = document.getElementById('card-online-num');
 
-  // Categorias
+  // Cursos e Categorias
+  const cursoForm = document.getElementById('curso-form');
+  const cursoIdInput = document.getElementById('curso-id');
+  const cursoTipoInput = document.getElementById('curso-tipo');
+  const cursoCodigoInput = document.getElementById('curso-codigo');
+  const cursoNomeInput = document.getElementById('curso-nome');
+  const cursoFabricanteInput = document.getElementById('curso-fabricante');
+  const cursoOrdemInput = document.getElementById('curso-ordem');
+  const cursoAtivoInput = document.getElementById('curso-ativo');
+  const cursoSubmitBtn = document.getElementById('curso-submit-btn');
+  const cursoSubmitLabel = document.getElementById('curso-submit-label');
+  const cursoCancelBtn = document.getElementById('curso-cancel-btn');
+  const cursoFeedback = document.getElementById('curso-feedback');
+  const cursosAdminList = document.getElementById('cursos-admin-list');
+  let todosCursos = [];
+
   const categoriaForm = document.getElementById('categoria-form');
+  const catCursoSelect = document.getElementById('cat-curso-id');
   const catLicencaInput = document.getElementById('cat-licenca');
   const catMateriaInput = document.getElementById('cat-materia');
   const catSubmitBtn = document.getElementById('cat-submit-btn');
@@ -120,6 +136,7 @@ function bootstrapAdminPage() {
   const altCInput = document.getElementById('alternativa_c');
   const altDInput = document.getElementById('alternativa_d');
   const comentarioInput = document.getElementById('comentario');
+  const questaoReferenciaInput = document.getElementById('questao-referencia');
   const questaoCancelBtn = document.getElementById('questao-cancel-btn');
   const questaoResetBtn = document.getElementById('questao-reset-btn');
   const questaoSubmitBtn = document.getElementById('questao-submit-btn');
@@ -483,6 +500,7 @@ function bootstrapAdminPage() {
     questaoForm?.reset();
     resetAllImageFields();
     if (questaoIdInput) questaoIdInput.value = '';
+    if (questaoReferenciaInput) questaoReferenciaInput.value = '';
     if (questaoFormTitle) questaoFormTitle.textContent = 'Cadastrar Questão Comentada';
     if (questaoSubmitLabel) questaoSubmitLabel.textContent = 'Salvar Questão';
     if (cardBadgeQuestao) cardBadgeQuestao.textContent = 'Cadastrar';
@@ -502,6 +520,7 @@ function bootstrapAdminPage() {
     if (altCInput) altCInput.value = questao.alternativa_c;
     if (altDInput) altDInput.value = questao.alternativa_d;
     if (comentarioInput) comentarioInput.value = questao.comentario;
+    if (questaoReferenciaInput) questaoReferenciaInput.value = questao.referencia || '';
 
     IMAGE_FIELD_KEYS.forEach((key) => {
       setImageFieldValue(key, questao[key] || null);
@@ -536,6 +555,162 @@ function bootstrapAdminPage() {
     img.loading = 'lazy';
     img.className = `${sizeClass} w-auto max-w-full rounded-xl border border-carbon/12 bg-white p-1 mt-2.5 object-contain shadow-xs`;
     return img;
+  }
+
+  function formatCursoTipoLabel(tipo) {
+    if (tipo === 'BANCA_ANAC') return 'Banca ANAC';
+    if (tipo === 'GROUND_SCHOOL') return 'Ground School';
+    if (tipo === 'OPERACIONAL') return 'Operacional';
+    return tipo || 'Curso';
+  }
+
+  function renderCursosSelects() {
+    if (catCursoSelect) {
+      const currentVal = catCursoSelect.value;
+      catCursoSelect.replaceChildren();
+      const noneOpt = document.createElement('option');
+      noneOpt.value = '';
+      noneOpt.textContent = 'Sem curso vinculado';
+      catCursoSelect.appendChild(noneOpt);
+
+      todosCursos.forEach((curso) => {
+        const opt = document.createElement('option');
+        opt.value = curso.id;
+        const suffix = curso.ativo ? '' : ' (Inativo)';
+        opt.textContent = `[${curso.codigo}] ${curso.nome}${suffix}`;
+        catCursoSelect.appendChild(opt);
+      });
+      if (currentVal && Array.from(catCursoSelect.options).some((o) => o.value === currentVal)) {
+        catCursoSelect.value = currentVal;
+      }
+    }
+  }
+
+  function resetCursoFormMode() {
+    cursoForm?.reset();
+    if (cursoIdInput) cursoIdInput.value = '';
+    if (cursoOrdemInput) cursoOrdemInput.value = '0';
+    if (cursoAtivoInput) cursoAtivoInput.checked = true;
+    if (cursoSubmitLabel) cursoSubmitLabel.textContent = 'Novo Curso';
+    cursoCancelBtn?.classList.add('hidden');
+  }
+
+  function enterCursoEditMode(curso) {
+    if (!curso) return;
+    if (cursoIdInput) cursoIdInput.value = curso.id || '';
+    if (cursoTipoInput) cursoTipoInput.value = curso.tipo || 'BANCA_ANAC';
+    if (cursoCodigoInput) cursoCodigoInput.value = curso.codigo || '';
+    if (cursoNomeInput) cursoNomeInput.value = curso.nome || '';
+    if (cursoFabricanteInput) cursoFabricanteInput.value = curso.fabricante || '';
+    if (cursoOrdemInput) cursoOrdemInput.value = String(curso.ordem ?? 0);
+    if (cursoAtivoInput) cursoAtivoInput.checked = Boolean(curso.ativo);
+    if (cursoSubmitLabel) cursoSubmitLabel.textContent = 'Atualizar Curso';
+    cursoCancelBtn?.classList.remove('hidden');
+    showFeedback(cursoFeedback, '');
+    cursoNomeInput?.focus();
+  }
+
+  function renderCursosAdmin(cursos) {
+    todosCursos = Array.isArray(cursos) ? cursos : [];
+    renderCursosSelects();
+
+    if (!cursosAdminList) return;
+    cursosAdminList.replaceChildren();
+
+    if (!todosCursos.length) {
+      const empty = document.createElement('p');
+      empty.className = 'text-xs text-carbon/60 md:col-span-2';
+      empty.textContent = 'Nenhum curso cadastrado ainda.';
+      cursosAdminList.appendChild(empty);
+      return;
+    }
+
+    todosCursos.forEach((curso) => {
+      const card = document.createElement('div');
+      card.className = 'surface-elevated border border-theme rounded-xl p-3 flex items-start justify-between gap-3';
+
+      const info = document.createElement('div');
+      info.className = 'min-w-0 space-y-1';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'flex flex-wrap items-center gap-1.5';
+
+      const tipoBadge = document.createElement('span');
+      tipoBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-poppins font-semibold bg-primary/10 text-primary';
+      tipoBadge.textContent = formatCursoTipoLabel(curso.tipo);
+
+      const codeBadge = document.createElement('span');
+      codeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-poppins font-bold border border-theme text-carbon/80';
+      codeBadge.textContent = curso.codigo;
+
+      if (!curso.ativo) {
+        const inactiveBadge = document.createElement('span');
+        inactiveBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-poppins font-semibold status-badge-danger';
+        inactiveBadge.textContent = 'Inativo';
+        topRow.append(tipoBadge, codeBadge, inactiveBadge);
+      } else {
+        topRow.append(tipoBadge, codeBadge);
+      }
+
+      const title = document.createElement('p');
+      title.className = 'text-sm font-poppins font-semibold text-carbon truncate';
+      title.textContent = curso.nome;
+
+      const meta = document.createElement('p');
+      meta.className = 'text-[11px] text-carbon/60';
+      const fabTxt = curso.fabricante ? `${curso.fabricante} • ` : '';
+      meta.textContent = `${fabTxt}${Number(curso.total_categorias ?? 0)} matéria(s) • ${Number(curso.total_questoes ?? 0)} questões`;
+
+      info.append(topRow, title, meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'flex items-center gap-1.5 shrink-0';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn btn-secondary !py-1.5 !px-2.5 !text-xs !rounded-lg min-h-[36px]';
+      editBtn.textContent = 'Editar';
+      editBtn.addEventListener('click', () => enterCursoEditMode(curso));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-danger-soft !py-1.5 !px-2.5 !text-xs !rounded-lg min-h-[36px]';
+      delBtn.textContent = 'Excluir';
+      delBtn.addEventListener('click', async () => {
+        const confirmed = await confirmAction({
+          title: 'Excluir curso',
+          message: `Deseja excluir o curso "${curso.nome}"? Cursos com categorias vinculadas não podem ser excluídos.`,
+          confirmLabel: 'Excluir',
+          danger: true,
+        });
+        if (!confirmed) return;
+        try {
+          delBtn.disabled = true;
+          await apiRequest(`/admin/cursos/${curso.id}`, { method: 'DELETE' });
+          showToast('Curso excluído.', 'success');
+          if (cursoIdInput?.value === curso.id) resetCursoFormMode();
+          await Promise.all([loadCursos(), loadCategorias()]);
+        } catch (err) {
+          showFeedback(cursoFeedback, err.message || 'Não foi possível excluir o curso.', 'error');
+        } finally {
+          delBtn.disabled = false;
+        }
+      });
+
+      actions.append(editBtn, delBtn);
+      card.append(info, actions);
+      cursosAdminList.appendChild(card);
+    });
+  }
+
+  async function loadCursos() {
+    try {
+      const data = await apiRequest('/admin/cursos');
+      renderCursosAdmin(data?.cursos || []);
+      renderCategoriasChipsPage();
+    } catch (err) {
+      showFeedback(cursoFeedback, err.message || 'Erro ao carregar cursos.', 'error');
+    }
   }
 
   // Renderização de Categorias
@@ -605,9 +780,9 @@ function bootstrapAdminPage() {
     categoriasPagination.update({ page: safePage, pageSize, total, totalPages });
 
     slice.forEach((cat) => {
-      const chip = document.createElement('span');
+      const chip = document.createElement('div');
       chip.className =
-        'inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-carbon/10 shadow-xs text-carbon font-medium';
+        'inline-flex flex-wrap items-center gap-1.5 px-3.5 py-2 rounded-2xl surface-elevated border border-theme shadow-xs text-carbon font-medium';
 
       const lic = document.createElement('strong');
       lic.className = 'text-primary font-poppins font-bold';
@@ -619,10 +794,53 @@ function bootstrapAdminPage() {
       const qtd = Number(cat.total_questoes_ativas ?? 0);
       const countPill = document.createElement('span');
       countPill.className =
-        'ml-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary font-poppins font-semibold text-[11px]';
+        'px-2 py-0.5 rounded-full bg-primary/10 text-primary font-poppins font-semibold text-[11px] tabular-nums';
       countPill.textContent = String(qtd);
 
-      chip.append(lic, mat, countPill);
+      const cursoBadge = document.createElement('span');
+      cursoBadge.className = 'px-2 py-0.5 rounded-full surface-muted border border-theme text-[11px] text-carbon/75';
+      cursoBadge.textContent = cat.curso_nome || 'Sem curso';
+
+      const linkSelect = document.createElement('select');
+      linkSelect.className = 'input-field !py-1 !px-2 !text-[11px] !w-auto min-h-[32px]';
+      linkSelect.setAttribute('aria-label', `Vincular curso para ${cat.licenca} - ${cat.materia}`);
+
+      const noneOpt = document.createElement('option');
+      noneOpt.value = '';
+      noneOpt.textContent = 'Sem curso';
+      linkSelect.appendChild(noneOpt);
+
+      todosCursos.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = c.codigo;
+        linkSelect.appendChild(opt);
+      });
+      linkSelect.value = cat.curso_id || '';
+
+      linkSelect.addEventListener('change', async () => {
+        const nextCursoID = linkSelect.value || null;
+        try {
+          linkSelect.disabled = true;
+          await apiRequest(`/admin/categorias/${cat.id}`, {
+            method: 'PUT',
+            body: JSON.stringify({
+              licenca: cat.licenca,
+              materia: cat.materia,
+              curso_id: nextCursoID,
+            }),
+          });
+          showToast('Vínculo de curso atualizado.', 'success');
+          await Promise.all([loadCategorias(), loadCursos()]);
+        } catch (err) {
+          linkSelect.value = cat.curso_id || '';
+          showFeedback(categoriaFeedback, err.message || 'Erro ao vincular curso à categoria.', 'error');
+        } finally {
+          linkSelect.disabled = false;
+        }
+      });
+
+      chip.append(lic, mat, countPill, cursoBadge, linkSelect);
       categoriasChips.appendChild(chip);
     });
   }
@@ -787,6 +1005,13 @@ function bootstrapAdminPage() {
       comLabel.textContent = 'Comentário:';
       comText.append(comLabel, document.createTextNode(q.comentario));
       comentarioBox.appendChild(comText);
+
+      if (q.referencia && String(q.referencia).trim()) {
+        const refText = document.createElement('p');
+        refText.className = 'text-[11px] text-carbon/65 mt-1.5 font-medium';
+        refText.textContent = `Referência: ${String(q.referencia).trim()}`;
+        comentarioBox.appendChild(refText);
+      }
 
       const comThumb = createAdminThumb(q.comentario_imagem_url, 'Imagem do comentário', 'max-h-36');
       if (comThumb) comentarioBox.appendChild(comThumb);
@@ -1654,6 +1879,7 @@ function bootstrapAdminPage() {
           gabarito: q.gabarito,
           comentario: q.comentario,
           comentario_imagem_url: q.comentario_imagem_url || null,
+          referencia: q.referencia || '',
           ativa: true,
         }),
       });
@@ -1665,12 +1891,69 @@ function bootstrapAdminPage() {
     }
   }
 
+  cursoCancelBtn?.addEventListener('click', () => {
+    resetCursoFormMode();
+    showFeedback(cursoFeedback, '');
+  });
+
+  cursoForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    showFeedback(cursoFeedback, '');
+
+    const editId = cursoIdInput?.value.trim() || '';
+    const tipo = cursoTipoInput?.value.trim() || 'BANCA_ANAC';
+    const codigo = (cursoCodigoInput?.value.trim() || '').toUpperCase();
+    const nome = cursoNomeInput?.value.trim() || '';
+    const fabricante = cursoFabricanteInput?.value.trim() || '';
+    const ordem = Number.parseInt(cursoOrdemInput?.value || '0', 10);
+    const ativo = Boolean(cursoAtivoInput?.checked ?? true);
+
+    if (codigo.length < 2 || nome.length < 2) {
+      showFeedback(cursoFeedback, 'Informe um código e um nome válidos para o curso.');
+      return;
+    }
+
+    if (cursoSubmitBtn) cursoSubmitBtn.disabled = true;
+    try {
+      const payload = {
+        tipo,
+        codigo,
+        nome,
+        fabricante,
+        ordem: Number.isNaN(ordem) ? 0 : ordem,
+        ativo,
+      };
+      if (editId) {
+        await apiRequest(`/admin/cursos/${encodeURIComponent(editId)}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+        showFeedback(cursoFeedback, 'Curso atualizado com sucesso!', 'success');
+        showToast('Curso atualizado!', 'success');
+      } else {
+        await apiRequest('/admin/cursos', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+        showFeedback(cursoFeedback, 'Curso cadastrado com sucesso!', 'success');
+        showToast('Novo curso adicionado!', 'success');
+      }
+      resetCursoFormMode();
+      await Promise.all([loadCursos(), loadCategorias()]);
+    } catch (err) {
+      showFeedback(cursoFeedback, err.message || 'Erro ao salvar curso.');
+    } finally {
+      if (cursoSubmitBtn) cursoSubmitBtn.disabled = false;
+    }
+  });
+
   categoriaForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
     showFeedback(categoriaFeedback, '');
 
     const licenca = catLicencaInput?.value.trim() || '';
     const materia = catMateriaInput?.value.trim() || '';
+    const cursoId = catCursoSelect?.value.trim() || null;
 
     if (!licenca || materia.length < 2) {
       showFeedback(categoriaFeedback, 'Informe uma licença e uma matéria válida.');
@@ -1681,12 +1964,12 @@ function bootstrapAdminPage() {
     try {
       await apiRequest('/admin/categorias', {
         method: 'POST',
-        body: JSON.stringify({ licenca, materia }),
+        body: JSON.stringify({ licenca, materia, curso_id: cursoId }),
       });
       if (catMateriaInput) catMateriaInput.value = '';
       showFeedback(categoriaFeedback, 'Categoria cadastrada com sucesso!', 'success');
       showToast('Nova categoria adicionada!', 'success');
-      await loadCategorias();
+      await Promise.all([loadCategorias(), loadCursos()]);
     } catch (err) {
       showFeedback(categoriaFeedback, err.message || 'Erro ao cadastrar categoria.');
     } finally {
@@ -1723,6 +2006,7 @@ function bootstrapAdminPage() {
       alternativa_d_imagem_url: getImageFieldValue('alternativa_d_imagem_url'),
       comentario: comentarioInput?.value.trim() || '',
       comentario_imagem_url: getImageFieldValue('comentario_imagem_url'),
+      referencia: questaoReferenciaInput?.value.trim() || '',
     };
 
     if (!payload.categoria_id) {
@@ -1856,6 +2140,7 @@ function bootstrapAdminPage() {
     try {
       if (isAdmin) {
         await Promise.all([
+          loadCursos(),
           loadCategorias(),
           loadQuestoes(),
           loadAlunos(),

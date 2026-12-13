@@ -115,6 +115,7 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 			).Post("/alterar-senha", authHandler.AlterarSenha)
 		})
 
+		r.With(auth.RequireAuth(tokens, pool, cfg.CookieSecure)).Get("/cursos", curadoriaHandler.ListCursosPublic)
 		r.With(auth.RequireAuth(tokens, pool, cfg.CookieSecure)).Get("/categorias", curadoriaHandler.ListCategorias)
 		r.With(auth.RequireAuth(tokens, pool, cfg.CookieSecure)).Patch("/me/preferencias", authHandler.UpdatePreferencias)
 
@@ -154,7 +155,12 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 			// Administração completa (somente ADMIN)
 			r.Group(func(r chi.Router) {
 				r.Use(auth.RequireAdmin)
+				r.Get("/cursos", curadoriaHandler.ListCursosAdmin)
+				r.Post("/cursos", curadoriaHandler.CreateCurso)
+				r.Put("/cursos/{id}", curadoriaHandler.UpdateCurso)
+				r.Delete("/cursos/{id}", curadoriaHandler.DeleteCurso)
 				r.Post("/categorias", curadoriaHandler.CreateCategoria)
+				r.Put("/categorias/{id}", curadoriaHandler.UpdateCategoria)
 				r.Get("/alunos", curadoriaHandler.ListAlunos)
 				r.Patch("/alunos/{id}/status", curadoriaHandler.UpdateStatusAluno)
 				r.Post("/alunos/{id}/reset-senha", curadoriaHandler.ResetSenhaAluno)

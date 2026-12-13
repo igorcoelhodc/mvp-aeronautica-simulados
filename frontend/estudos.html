@@ -164,8 +164,15 @@
                 </div>
             </div>
 
-            <!-- Disciplina + Nome opcional do Deck -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Curso + Disciplina + Nome opcional do Deck -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="space-y-1.5 min-w-0">
+                    <label for="select-deck-curso" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Curso</label>
+                    <select id="select-deck-curso" class="input-field min-h-[44px]">
+                        <option value="">Todos os cursos</option>
+                    </select>
+                </div>
+
                 <div class="space-y-1.5 min-w-0">
                     <label for="select-deck-disciplina" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Disciplina</label>
                     <select id="select-deck-disciplina" class="input-field min-h-[44px]">
@@ -330,6 +337,9 @@
                                 </div>
                                 <p id="card-comentario-texto" class="text-theme-primary leading-relaxed break-words"></p>
                                 <div id="card-comentario-imagem" class="hidden"></div>
+                                <p id="card-referencia-wrap" class="hidden text-[11px] font-medium text-theme-muted pt-1 border-t border-theme">
+                                    <span id="card-referencia-texto"></span>
+                                </p>
                             </div>
                         </div>
 

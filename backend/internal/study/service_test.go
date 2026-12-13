@@ -656,3 +656,42 @@ func TestSavedDecks_ValidationLimitAndIsolation(t *testing.T) {
 		}
 	})
 }
+
+func TestGenerateDeckPreservesReferencia(t *testing.T) {
+	repo := &fakeRepository{
+		stats: SummaryRawStats{TotalSimuladosFinalizados: 2},
+		candidates: []QuestionCandidate{
+			{
+				QuestaoID:               "33333333-3333-4333-8333-333333333333",
+				CategoriaID:             testCatMet,
+				Licenca:                 "PPA",
+				Materia:                 "Meteorologia",
+				Enunciado:               "Qual é a velocidade máxima de extensão dos flaps?",
+				Gabarito:                "A",
+				AlternativaCorretaTexto: "85 KIAS",
+				Comentario:              "Conforme limitações operacionais.",
+				Referencia:              "POH C172S Seção 2 — Limitações",
+				Tentativas:              2,
+				Erros:                   2,
+				HistoricoRecente:        []bool{false, false},
+				UltimaTentativaEm:       time.Date(2026, 12, 10, 12, 0, 0, 0, time.UTC),
+			},
+		},
+	}
+
+	svc := NewService(repo)
+	deck, err := svc.GenerateDeck(context.Background(), testUserID, DeckFilter{
+		UltimosSimulados: 5,
+		Quantidade:       10,
+		Dificuldade:      DifficultyMista,
+	})
+	if err != nil {
+		t.Fatalf("erro inesperado ao gerar baralho: %v", err)
+	}
+	if len(deck.Cartas) != 1 {
+		t.Fatalf("esperava 1 carta, obteve %d", len(deck.Cartas))
+	}
+	if deck.Cartas[0].Referencia != "POH C172S Seção 2 — Limitações" {
+		t.Fatalf("referencia não preservada: obteve %q", deck.Cartas[0].Referencia)
+	}
+}
