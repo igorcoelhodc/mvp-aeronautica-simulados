@@ -168,6 +168,7 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 				r.Post("/alunos/{id}/reset-senha", curadoriaHandler.ResetSenhaAluno)
 				r.Post("/instrutores", curadoriaHandler.CreateInstrutor)
 				r.Patch("/usuarios/{id}/perfil", curadoriaHandler.UpdatePerfilUsuario)
+				r.Get("/metricas", curadoriaHandler.GetAdminMetricas)
 				r.Get("/analytics/resumo", analyticsHandler.GetResumo)
 			})
 		})

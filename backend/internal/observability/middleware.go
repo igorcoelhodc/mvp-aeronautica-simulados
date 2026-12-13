@@ -38,6 +38,8 @@ func HTTPMiddleware(clientIPFn func(*http.Request) string) func(http.Handler) ht
 				status = http.StatusOK
 			}
 
+			RecordHTTPStatus(status)
+
 			latencyMs := float64(time.Since(start).Microseconds()) / 1000.0
 			level := levelForStatus(status)
 

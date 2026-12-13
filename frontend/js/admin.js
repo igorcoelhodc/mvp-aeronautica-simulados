@@ -236,6 +236,35 @@ function bootstrapAdminPage() {
   const canvasPaginas = document.getElementById('chart-paginas');
   const emptyPaginas = document.getElementById('empty-paginas');
 
+  // Métricas & Saúde (Produto First-Party + Runtime)
+  const cardMsStatusBadge = document.getElementById('card-ms-status-badge');
+  const msDiasSelect = document.getElementById('ms-dias');
+  const btnAtualizarMs = document.getElementById('btn-atualizar-ms');
+  const msUltimaAtualizacao = document.getElementById('ms-ultima-atualizacao');
+  const msFeedback = document.getElementById('ms-feedback');
+  const msVolumeResumo = document.getElementById('ms-volume-resumo');
+  const msKpiAtivacao = document.getElementById('ms-kpi-ativacao');
+  const msKpiAtivacaoDet = document.getElementById('ms-kpi-ativacao-det');
+  const msKpiAtivos = document.getElementById('ms-kpi-ativos');
+  const msKpiNovosDet = document.getElementById('ms-kpi-novos-det');
+  const msKpiDecks = document.getElementById('ms-kpi-decks');
+  const msKpiDecksDet = document.getElementById('ms-kpi-decks-det');
+  const msKpiRetencao = document.getElementById('ms-kpi-retencao');
+  const msKpiRetencaoDet = document.getElementById('ms-kpi-retencao-det');
+  const msKpiEvolucao = document.getElementById('ms-kpi-evolucao');
+  const msKpiEvolucaoDet = document.getElementById('ms-kpi-evolucao-det');
+  const msUsoCursos = document.getElementById('ms-uso-cursos');
+  const msSaudeUptime = document.getElementById('ms-saude-uptime');
+  const msSaude5xx = document.getElementById('ms-saude-5xx');
+  const msSaude4xx = document.getElementById('ms-saude-4xx');
+  const msEvLogin = document.getElementById('ms-ev-login');
+  const msEvRatelimit = document.getElementById('ms-ev-ratelimit');
+  const msEvCsrf = document.getElementById('ms-ev-csrf');
+  const msEvRbac = document.getElementById('ms-ev-rbac');
+  const msEvUpload = document.getElementById('ms-ev-upload');
+  const msEventosTbody = document.getElementById('ms-eventos-tbody');
+  const msEventosEmpty = document.getElementById('ms-eventos-empty');
+
   // Modal Reset de Senha
   const resetModal = document.getElementById('reset-senha-modal');
   const resetModalClose = document.getElementById('reset-modal-close');
@@ -368,6 +397,8 @@ function bootstrapAdminPage() {
         loadAlunos({ showSkeleton: false }).catch((err) =>
           showFeedback(alunosFeedback, err.message || 'Erro ao carregar alunos.')
         );
+      } else if (activePanelKey === 'metricas-saude') {
+        loadMetricasSaude({ silent: false }).catch(() => {});
       }
     });
   });
@@ -1834,6 +1865,232 @@ function bootstrapAdminPage() {
     showToast('Métricas atualizadas.', 'info', 2200);
   });
 
+  function formatUptime(seconds) {
+    const total = Math.max(0, Number(seconds) || 0);
+    if (total < 60) return `${total}s`;
+    const mins = Math.floor(total / 60);
+    if (mins < 60) return `${mins}m ${total % 60}s`;
+    const hours = Math.floor(mins / 60);
+    if (hours < 24) return `${hours}h ${mins % 60}m`;
+    const days = Math.floor(hours / 24);
+    return `${days}d ${hours % 24}h`;
+  }
+
+  function formatPctLabel(val) {
+    return `${Number(val || 0).toFixed(1).replace('.', ',')}%`;
+  }
+
+  function formatSecurityEventTime(iso) {
+    if (!iso) return '—';
+    const dt = new Date(iso);
+    if (Number.isNaN(dt.getTime())) return String(iso);
+    return dt.toLocaleString('pt-BR', {
+      day: '2-digit',
+      month: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+  }
+
+  function renderUsoPorCurso(cursos) {
+    if (!msUsoCursos) return;
+    msUsoCursos.replaceChildren();
+
+    const list = Array.isArray(cursos) ? cursos : [];
+    if (!list.length) {
+      const empty = document.createElement('p');
+      empty.className = 'text-xs sm:text-sm text-carbon/60';
+      empty.textContent = 'Nenhum simulado finalizado no período selecionado.';
+      msUsoCursos.appendChild(empty);
+      return;
+    }
+
+    const maxSimulados = Math.max(1, ...list.map((c) => Number(c.simulados_finalizados || 0)));
+
+    list.forEach((item) => {
+      const simCount = Number(item.simulados_finalizados || 0);
+      const qCount = Number(item.questoes_respondidas || 0);
+      const widthPct = Math.max(4, Math.round((simCount / maxSimulados) * 100));
+
+      const row = document.createElement('div');
+      row.className = 'space-y-1.5';
+
+      const header = document.createElement('div');
+      header.className = 'flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm';
+
+      const left = document.createElement('div');
+      left.className = 'flex items-center gap-2 min-w-0';
+
+      const tipoBadge = document.createElement('span');
+      tipoBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-poppins font-semibold bg-primary/10 text-primary shrink-0';
+      tipoBadge.textContent = formatCursoTipoLabel(item.curso_tipo);
+
+      const nome = document.createElement('span');
+      nome.className = 'font-poppins font-semibold text-carbon truncate';
+      nome.textContent = item.curso_nome || 'Sem curso';
+
+      left.append(tipoBadge, nome);
+
+      const right = document.createElement('span');
+      right.className = 'text-xs text-carbon/70 tabular-nums shrink-0';
+      right.textContent = `${simCount} simulado(s) • ${qCount} questões`;
+
+      header.append(left, right);
+
+      const track = document.createElement('div');
+      track.className = 'w-full h-2.5 rounded-full surface-muted overflow-hidden';
+
+      const bar = document.createElement('div');
+      bar.className = 'h-full rounded-full bg-primary transition-all duration-300';
+      bar.style.width = `${widthPct}%`;
+
+      track.appendChild(bar);
+      row.append(header, track);
+      msUsoCursos.appendChild(row);
+    });
+  }
+
+  function renderEventosSeguranca(events) {
+    if (!msEventosTbody || !msEventosEmpty) return;
+    msEventosTbody.replaceChildren();
+
+    const list = Array.isArray(events) ? events : [];
+    msEventosEmpty.classList.toggle('hidden', list.length > 0);
+    if (!list.length) return;
+
+    list.forEach((ev) => {
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-primary/5 transition-colors';
+
+      const tdTime = document.createElement('td');
+      tdTime.className = 'py-2.5 px-3.5 whitespace-nowrap text-carbon/75 tabular-nums';
+      tdTime.textContent = formatSecurityEventTime(ev.timestamp);
+
+      const tdEvent = document.createElement('td');
+      tdEvent.className = 'py-2.5 px-3.5 whitespace-nowrap';
+      const evBadge = document.createElement('span');
+      evBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-poppins font-semibold status-badge-danger';
+      evBadge.textContent = ev.event || 'unknown';
+      tdEvent.appendChild(evBadge);
+
+      const tdIP = document.createElement('td');
+      tdIP.className = 'py-2.5 px-3.5 whitespace-nowrap font-mono text-carbon/85';
+      tdIP.textContent = ev.client_ip || '—';
+
+      const tdPath = document.createElement('td');
+      tdPath.className = 'py-2.5 px-3.5 whitespace-nowrap font-mono text-carbon/80';
+      tdPath.textContent = `${ev.method || ''} ${ev.path || ''}`.trim() || '—';
+
+      const tdReason = document.createElement('td');
+      tdReason.className = 'py-2.5 px-3.5 whitespace-nowrap text-carbon/65';
+      tdReason.textContent = ev.reason || '—';
+
+      tr.append(tdTime, tdEvent, tdIP, tdPath, tdReason);
+      msEventosTbody.appendChild(tr);
+    });
+  }
+
+  async function loadMetricasSaude({ silent = false } = {}) {
+    const dias = Number(msDiasSelect?.value || 30);
+    if (!silent) showFeedback(msFeedback, '');
+
+    try {
+      const data = await apiRequest(`/admin/metricas?dias=${encodeURIComponent(dias)}`, {
+        method: 'GET',
+      });
+
+      const produto = data?.produto || {};
+      const decks = produto.engajamento_decks || {};
+      const volume = produto.volume_periodo || {};
+      const evolucao = produto.evolucao_nota || {};
+      const saude = data?.saude || {};
+      const secCounts = saude.security_counts || {};
+
+      if (msKpiAtivacao) msKpiAtivacao.textContent = formatPctLabel(produto.taxa_ativacao_pct);
+      if (msKpiAtivacaoDet) {
+        msKpiAtivacaoDet.textContent = `${Number(produto.usuarios_ativados || 0)} de ${Number(
+          produto.total_usuarios || 0
+        )} usuários`;
+      }
+
+      if (msKpiAtivos) msKpiAtivos.textContent = String(produto.usuarios_ativos_periodo ?? 0);
+      if (msKpiNovosDet) {
+        msKpiNovosDet.textContent = `${Number(produto.novos_usuarios_periodo || 0)} novos cadastros`;
+      }
+
+      if (msKpiDecks) msKpiDecks.textContent = formatPctLabel(decks.taxa_engajamento_pct);
+      if (msKpiDecksDet) {
+        msKpiDecksDet.textContent = `${Number(decks.usuarios_com_revisao || 0)} ativos em Decks • ${Number(
+          decks.total_decks_salvos || 0
+        )} decks salvos`;
+      }
+
+      if (msKpiRetencao) msKpiRetencao.textContent = formatPctLabel(produto.taxa_retencao_pct);
+      if (msKpiRetencaoDet) {
+        msKpiRetencaoDet.textContent = `${Number(produto.retencao_multi_dia || 0)} com 2+ dias`;
+      }
+
+      if (msKpiEvolucao) {
+        const delta = Number(evolucao.delta_pct || 0);
+        const prefix = delta > 0 ? '+' : '';
+        msKpiEvolucao.textContent = `${prefix}${formatPctLabel(delta)}`;
+      }
+      if (msKpiEvolucaoDet) {
+        msKpiEvolucaoDet.textContent = `1º: ${formatPctLabel(
+          evolucao.media_primeiro_simulado_pct
+        )} → 3º+: ${formatPctLabel(evolucao.media_terceiro_ou_mais_pct)}`;
+      }
+
+      if (msVolumeResumo) {
+        msVolumeResumo.textContent = `${Number(volume.simulados_finalizados || 0)} simulados • ${Number(
+          volume.questoes_respondidas || 0
+        )} questões • ${Number(volume.revisoes_flashcards || 0)} revisões`;
+      }
+
+      renderUsoPorCurso(produto.uso_por_curso);
+
+      const total5xx = Number(saude.http_5xx_total || 0);
+      if (msSaudeUptime) msSaudeUptime.textContent = formatUptime(saude.uptime_seconds);
+      if (msSaude5xx) msSaude5xx.textContent = String(total5xx);
+      if (msSaude4xx) msSaude4xx.textContent = String(saude.http_4xx_auth_total ?? 0);
+      if (msEvLogin) msEvLogin.textContent = String(secCounts.auth_login_failed ?? 0);
+      if (msEvRatelimit) msEvRatelimit.textContent = String(secCounts.rate_limit_exceeded ?? 0);
+      if (msEvCsrf) msEvCsrf.textContent = String(secCounts.csrf_rejected ?? 0);
+      if (msEvRbac) msEvRbac.textContent = String(secCounts.rbac_denied ?? 0);
+      if (msEvUpload) msEvUpload.textContent = String(secCounts.upload_rejected ?? 0);
+
+      if (cardMsStatusBadge) {
+        cardMsStatusBadge.textContent = total5xx > 0 ? `${total5xx} 5xx` : 'OK';
+      }
+
+      renderEventosSeguranca(saude.recent_events);
+
+      if (msUltimaAtualizacao) {
+        const agora = new Date().toLocaleTimeString('pt-BR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+        msUltimaAtualizacao.textContent = `• Atualizado às ${agora}`;
+      }
+    } catch (err) {
+      if (!silent) {
+        showFeedback(msFeedback, err.message || 'Erro ao carregar métricas e saúde.');
+      }
+    }
+  }
+
+  msDiasSelect?.addEventListener('change', () => {
+    loadMetricasSaude({ silent: false }).catch(() => {});
+  });
+
+  btnAtualizarMs?.addEventListener('click', () => {
+    loadMetricasSaude({ silent: false })
+      .then(() => showToast('Métricas e saúde atualizadas.', 'info', 2200))
+      .catch(() => {});
+  });
+
   async function handleDesativarQuestao(id) {
     const confirmed = await confirmAction({
       title: 'Desativar esta questão?',
@@ -2121,7 +2378,7 @@ function bootstrapAdminPage() {
       document.querySelectorAll('[data-admin-only="true"]').forEach((el) => {
         el.classList.add('hidden');
       });
-      ['categorias', 'alunos', 'metricas'].forEach((key) => {
+      ['categorias', 'alunos', 'metricas', 'metricas-saude'].forEach((key) => {
         const panel = document.querySelector(`[data-admin-panel="${key}"]`);
         panel?.classList.add('hidden');
       });
@@ -2145,6 +2402,7 @@ function bootstrapAdminPage() {
           loadQuestoes(),
           loadAlunos(),
           loadMetricas({ silent: true }),
+          loadMetricasSaude({ silent: true }),
         ]);
       } else {
         await Promise.all([loadCategorias(), loadQuestoes()]);

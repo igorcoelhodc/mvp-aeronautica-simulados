@@ -162,5 +162,24 @@ func LogSecurityEvent(r *http.Request, event string, attrs ...slog.Attr) {
 	}
 	allAttrs = append(allAttrs, attrs...)
 
+	reason := ""
+	for _, attr := range attrs {
+		if attr.Key == "reason" {
+			reason = attr.Value.String()
+			break
+		}
+		if attr.Key == "required_role" && reason == "" {
+			reason = "required:" + attr.Value.String()
+		}
+	}
+
+	RecordSecurityEvent(SecurityEventRecord{
+		Event:    event,
+		ClientIP: clientIP,
+		Method:   method,
+		Path:     path,
+		Reason:   reason,
+	})
+
 	slog.Default().LogAttrs(ctx, slog.LevelWarn, "security_event", allAttrs...)
 }
