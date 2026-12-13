@@ -4,7 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"net/http"
+
+	"aeronautica-simulados/backend/internal/observability"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -71,6 +74,7 @@ func RequireAuth(tokens *TokenManager, pool *pgxpool.Pool, cookieSecure bool) fu
 
 			// Autoridade do perfil vem sempre do banco de dados
 			claims.Perfil = dbPerfil
+			observability.SetRequestUserID(r.Context(), claims.Subject)
 
 			ctx := context.WithValue(r.Context(), claimsContextKey, claims)
 			next.ServeHTTP(w, r.WithContext(ctx))
@@ -86,6 +90,10 @@ func RequireAdmin(next http.Handler) http.Handler {
 			return
 		}
 		if claims.Perfil != "ADMIN" {
+			observability.LogSecurityEvent(r, "rbac_denied",
+				slog.String("perfil", claims.Perfil),
+				slog.String("required_role", "ADMIN"),
+			)
 			writeJSONError(w, http.StatusForbidden, "Acesso restrito a administradores.")
 			return
 		}
@@ -102,6 +110,10 @@ func RequireCurador(next http.Handler) http.Handler {
 			return
 		}
 		if claims.Perfil != "ADMIN" && claims.Perfil != "INSTRUTOR" {
+			observability.LogSecurityEvent(r, "rbac_denied",
+				slog.String("perfil", claims.Perfil),
+				slog.String("required_role", "ADMIN|INSTRUTOR"),
+			)
 			writeJSONError(w, http.StatusForbidden, "Acesso restrito a administradores e instrutores.")
 			return
 		}

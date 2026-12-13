@@ -2,9 +2,12 @@ package httpapi
 
 import (
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"net/url"
 	"strings"
+
+	"aeronautica-simulados/backend/internal/observability"
 )
 
 // CSRFMiddleware aplica defesa em profundidade para rotas mutáveis (POST/PUT/PATCH/DELETE),
@@ -24,12 +27,14 @@ func CSRFMiddleware(next http.Handler) http.Handler {
 		}
 
 		if !strings.EqualFold(strings.TrimSpace(r.Header.Get("X-Requested-With")), "XMLHttpRequest") {
+			observability.LogSecurityEvent(r, "csrf_rejected", slog.String("reason", "missing_or_invalid_x_requested_with"))
 			writeCSRFError(w, "Cabeçalho anti-CSRF ausente ou inválido.")
 			return
 		}
 
 		if origin := strings.TrimSpace(r.Header.Get("Origin")); origin != "" {
 			if !isSameOriginHost(origin, r) {
+				observability.LogSecurityEvent(r, "csrf_rejected", slog.String("reason", "origin_mismatch"))
 				writeCSRFError(w, "Origem da requisição não autorizada.")
 				return
 			}

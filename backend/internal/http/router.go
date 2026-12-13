@@ -11,6 +11,7 @@ import (
 	"aeronautica-simulados/backend/internal/auth"
 	"aeronautica-simulados/backend/internal/config"
 	"aeronautica-simulados/backend/internal/curadoria"
+	"aeronautica-simulados/backend/internal/observability"
 	"aeronautica-simulados/backend/internal/ratelimit"
 	"aeronautica-simulados/backend/internal/simulado"
 	"aeronautica-simulados/backend/internal/study"
@@ -64,9 +65,13 @@ func healthHandler(pingFn func(context.Context) error) http.HandlerFunc {
 func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManager, cfg *config.Config) http.Handler {
 	r := chi.NewRouter()
 
+	ipKeyFn := func(req *http.Request) string {
+		return ratelimit.ResolveClientIP(req, cfg.TrustCloudflareHeaders)
+	}
+
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
-	r.Use(middleware.Logger)
+	r.Use(observability.HTTPMiddleware(ipKeyFn))
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(30 * time.Second))
 	r.Use(maxBodyBytesMiddleware)
@@ -80,9 +85,6 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 	telemetryLimiter := ratelimit.NewLimiter(ctx, 60, 20)
 	simuladoCreateLimiter := ratelimit.NewLimiterWithRate(ctx, 10.0/3600.0, 5)
 
-	ipKeyFn := func(req *http.Request) string {
-		return ratelimit.ResolveClientIP(req, cfg.TrustCloudflareHeaders)
-	}
 	userOrIPKeyFn := func(req *http.Request) string {
 		if claims, ok := auth.ClaimsFromContext(req.Context()); ok {
 			return "user:" + claims.Subject

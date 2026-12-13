@@ -17,6 +17,7 @@ import (
 	"aeronautica-simulados/backend/internal/db"
 	httpapi "aeronautica-simulados/backend/internal/http"
 	"aeronautica-simulados/backend/internal/importer"
+	"aeronautica-simulados/backend/internal/observability"
 )
 
 func runHealthcheck() int {
@@ -49,6 +50,8 @@ func main() {
 	if *healthcheck {
 		os.Exit(runHealthcheck())
 	}
+
+	observability.InitLogger()
 
 	cfg, err := config.Load()
 	if err != nil {
