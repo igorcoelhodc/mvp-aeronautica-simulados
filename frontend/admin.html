@@ -115,8 +115,8 @@
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Categorias</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Licenças e matérias.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Cursos e Categorias</h2>
+                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Cursos, licenças e matérias.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="categorias" class="md:hidden"></div>
@@ -256,12 +256,81 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Categorias</h2>
+                    <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Cursos e Categorias</h2>
+                    <p class="text-xs text-carbon/65 mt-0.5">Gerencie bancas ANAC, ground schools e as matérias vinculadas a cada curso.</p>
                 </div>
             </div>
 
+            <!-- Sub-bloco: Cursos -->
+            <div class="rounded-2xl border border-theme surface-muted p-4 sm:p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="font-poppins font-bold text-sm sm:text-base text-carbon">Cursos (Bancas ANAC &amp; Ground School)</h3>
+                        <p class="text-xs text-carbon/60">Cadastre cursos ou aeronaves e vincule as matérias abaixo.</p>
+                    </div>
+                </div>
+
+                <form id="curso-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                    <input id="curso-id" type="hidden" value="">
+
+                    <div class="md:col-span-3">
+                        <label for="curso-tipo" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Tipo</label>
+                        <select id="curso-tipo" name="tipo" required class="input-field">
+                            <option value="BANCA_ANAC">Banca ANAC</option>
+                            <option value="GROUND_SCHOOL">Ground School</option>
+                            <option value="OPERACIONAL">Operacional</option>
+                        </select>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label for="curso-codigo" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Código</label>
+                        <input id="curso-codigo" name="codigo" type="text" required maxlength="32" placeholder="Ex.: C172S" class="input-field uppercase">
+                    </div>
+
+                    <div class="md:col-span-4">
+                        <label for="curso-nome" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Nome do Curso</label>
+                        <input id="curso-nome" name="nome" type="text" required maxlength="120" placeholder="Ex.: Ground School Cessna 172S" class="input-field">
+                    </div>
+
+                    <div class="md:col-span-3">
+                        <label for="curso-fabricante" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Fabricante / Banca</label>
+                        <input id="curso-fabricante" name="fabricante" type="text" maxlength="80" placeholder="Ex.: Cessna / ANAC" class="input-field">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label for="curso-ordem" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Ordem</label>
+                        <input id="curso-ordem" name="ordem" type="number" min="0" max="999" value="0" class="input-field tabular-nums">
+                    </div>
+
+                    <div class="md:col-span-3 flex items-center gap-2 min-h-[44px]">
+                        <input id="curso-ativo" name="ativo" type="checkbox" checked class="w-4 h-4 rounded border-theme accent-primary cursor-pointer">
+                        <label for="curso-ativo" class="text-xs font-poppins font-semibold text-carbon/85 cursor-pointer select-none">Curso ativo</label>
+                    </div>
+
+                    <div class="md:col-span-7 flex flex-wrap justify-end gap-2">
+                        <button id="curso-cancel-btn" type="button" class="hidden btn btn-secondary !py-2.5 !px-4 !rounded-xl min-h-[44px]">
+                            Cancelar edição
+                        </button>
+                        <button id="curso-submit-btn" type="submit" class="btn btn-primary !py-2.5 !px-5 !rounded-xl min-h-[44px]">
+                            <span id="curso-submit-label">Novo Curso</span>
+                        </button>
+                    </div>
+                </form>
+
+                <div id="curso-feedback" role="alert" class="hidden"></div>
+
+                <div id="cursos-admin-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+            </div>
+
             <form id="categoria-form" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-                <div class="md:col-span-4">
+                <div class="md:col-span-3">
+                    <label for="cat-curso-id" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Curso</label>
+                    <select id="cat-curso-id" name="curso_id" class="input-field">
+                        <option value="">Sem curso vinculado</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-3">
                     <label for="cat-licenca" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Licença / Banca</label>
                     <select id="cat-licenca" name="licenca" required class="input-field">
                         <option value="PPA">PPA — Piloto Privado Avião</option>
@@ -276,7 +345,7 @@
                     </select>
                 </div>
 
-                <div class="md:col-span-5">
+                <div class="md:col-span-3">
                     <label for="cat-materia" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Matéria</label>
                     <input id="cat-materia" name="materia" type="text" required maxlength="120" placeholder="Ex.: Regulamentos de Tráfego Aéreo" class="input-field">
                 </div>
@@ -506,6 +575,13 @@
                             </button>
                         </div>
                     </div>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="questao-referencia" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">
+                        Referência <span class="text-carbon/45 font-normal normal-case">(opcional — POH / RBAC / ICA)</span>
+                    </label>
+                    <input id="questao-referencia" name="referencia" type="text" maxlength="160" placeholder="Ex.: POH C172S Seção 2 — Limitações ou ICA 100-12" class="input-field">
                 </div>
 
                 <div class="md:col-span-2 flex flex-wrap justify-end gap-2.5 pt-2">

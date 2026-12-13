@@ -60,6 +60,7 @@ type QuestionCandidate struct {
 	AlternativaCorretaImagemURL *string
 	Comentario                  string
 	ComentarioImagemURL         *string
+	Referencia                  string
 	Tentativas                  int
 	Erros                       int
 	HistoricoRecente            []bool
@@ -99,6 +100,7 @@ type Flashcard struct {
 	AlternativaCorreta  FlashcardAlternative `json:"alternativa_correta"`
 	Comentario          string               `json:"comentario"`
 	ComentarioImagemURL *string              `json:"comentario_imagem_url"`
+	Referencia          string               `json:"referencia,omitempty"`
 	Estatistica         FlashcardStats       `json:"estatistica"`
 	Revisao             FlashcardReview      `json:"revisao"`
 }
@@ -120,10 +122,13 @@ type DifficultyCount struct {
 }
 
 type DisciplineSummary struct {
-	CategoriaID    string `json:"categoria_id"`
-	Licenca        string `json:"licenca"`
-	Materia        string `json:"materia"`
-	TotalSimulados int    `json:"total_simulados"`
+	CategoriaID    string  `json:"categoria_id"`
+	Licenca        string  `json:"licenca"`
+	Materia        string  `json:"materia"`
+	CursoID        *string `json:"curso_id"`
+	CursoNome      *string `json:"curso_nome"`
+	CursoTipo      *string `json:"curso_tipo"`
+	TotalSimulados int     `json:"total_simulados"`
 }
 
 // StudySummary é o contrato de saída de GET /api/estudos/resumo.

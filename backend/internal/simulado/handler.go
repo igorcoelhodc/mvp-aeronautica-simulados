@@ -95,6 +95,7 @@ type QuestaoRevisao struct {
 	Correta               bool    `json:"correta"`
 	Comentario            string  `json:"comentario"`
 	ComentarioImagemURL   *string `json:"comentario_imagem_url"`
+	Referencia            string  `json:"referencia,omitempty"`
 }
 
 type ResumoGeral struct {
@@ -411,6 +412,7 @@ func (h *Handler) Finalize(w http.ResponseWriter, r *http.Request) {
 		Gabarito              string
 		Comentario            string
 		ComentarioImagemURL   *string
+		Referencia            string
 	}
 
 	rows, err := tx.Query(
@@ -421,7 +423,7 @@ func (h *Handler) Finalize(w http.ResponseWriter, r *http.Request) {
 		        q.alternativa_c, q.alternativa_c_imagem_url,
 		        q.alternativa_d, q.alternativa_d_imagem_url,
 		        TRIM(sr.alternativa_marcada),
-		        TRIM(q.gabarito), q.comentario, q.comentario_imagem_url
+		        TRIM(q.gabarito), q.comentario, q.comentario_imagem_url, q.referencia
 		 FROM simulado_respostas sr
 		 JOIN questoes q ON q.id = sr.questao_id
 		 WHERE sr.simulado_id = $1::uuid
@@ -453,6 +455,7 @@ func (h *Handler) Finalize(w http.ResponseWriter, r *http.Request) {
 			&it.Gabarito,
 			&it.Comentario,
 			&it.ComentarioImagemURL,
+			&it.Referencia,
 		); err != nil {
 			rows.Close()
 			writeJSONError(w, http.StatusInternalServerError, "Erro ao ler questões do simulado.")
@@ -513,6 +516,7 @@ func (h *Handler) Finalize(w http.ResponseWriter, r *http.Request) {
 			Correta:               correta,
 			Comentario:            it.Comentario,
 			ComentarioImagemURL:   it.ComentarioImagemURL,
+			Referencia:            it.Referencia,
 		})
 	}
 
@@ -817,7 +821,7 @@ func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Status FINALIZADO: retorna gabarito comentado completo (incluindo comentario_imagem_url)
+	// Status FINALIZADO: retorna gabarito comentado completo (incluindo comentario_imagem_url e referencia)
 	rows, err := h.pool.Query(
 		ctx,
 		`SELECT q.id::text, q.enunciado, q.enunciado_imagem_url,
@@ -826,7 +830,7 @@ func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 		        q.alternativa_c, q.alternativa_c_imagem_url,
 		        q.alternativa_d, q.alternativa_d_imagem_url,
 		        TRIM(sr.alternativa_marcada), TRIM(q.gabarito), COALESCE(sr.correta, FALSE),
-		        q.comentario, q.comentario_imagem_url
+		        q.comentario, q.comentario_imagem_url, q.referencia
 		 FROM simulado_respostas sr
 		 JOIN questoes q ON q.id = sr.questao_id
 		 WHERE sr.simulado_id = $1::uuid
@@ -859,6 +863,7 @@ func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 			&q.Correta,
 			&q.Comentario,
 			&q.ComentarioImagemURL,
+			&q.Referencia,
 		); err != nil {
 			writeJSONError(w, http.StatusInternalServerError, "Erro ao ler revisão do simulado.")
 			return

@@ -137,21 +137,28 @@
             </div>
 
             <form id="novo-simulado-form" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end min-w-0">
-                <div class="md:col-span-4 min-w-0">
-                    <label for="select-licenca" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Licença / Banca</label>
+                <div class="md:col-span-3 min-w-0">
+                    <label for="select-curso" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Curso</label>
+                    <select id="select-curso" class="input-field min-h-[44px]">
+                        <option value="">Todos os cursos</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-3 min-w-0">
+                    <label for="select-licenca" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Licença / Módulo</label>
                     <select id="select-licenca" required class="input-field min-h-[44px]">
                         <option value="">Carregando licenças...</option>
                     </select>
                 </div>
 
-                <div class="md:col-span-5 min-w-0">
+                <div class="md:col-span-4 min-w-0">
                     <label for="select-categoria" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Matéria</label>
                     <select id="select-categoria" name="categoria_id" required class="input-field min-h-[44px]">
                         <option value="">Selecione a matéria</option>
                     </select>
                 </div>
 
-                <div class="md:col-span-3 min-w-0">
+                <div class="md:col-span-2 min-w-0">
                     <button id="btn-iniciar-simulado" type="submit" class="btn btn-accent w-full min-h-[44px] !py-3 !rounded-xl">
                         <span id="btn-iniciar-label">Começar</span>
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

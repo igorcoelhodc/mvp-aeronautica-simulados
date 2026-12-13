@@ -665,6 +665,13 @@ function bootstrapSimulado() {
       );
       if (comImg) comentarioBox.appendChild(comImg);
 
+      if (item.referencia) {
+        const refEl = document.createElement('p');
+        refEl.className = 'text-[11px] font-medium text-theme-muted pt-1 border-t border-theme';
+        refEl.textContent = `Referência: ${item.referencia}`;
+        comentarioBox.appendChild(refEl);
+      }
+
       card.append(top, enunWrap, altsWrap, comentarioBox);
       gabaritoDetalhesEl.appendChild(card);
     });

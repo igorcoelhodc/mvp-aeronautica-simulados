@@ -213,6 +213,7 @@ func candidateToFlashcard(c QuestionCandidate, dificuldade string) Flashcard {
 		},
 		Comentario:          c.Comentario,
 		ComentarioImagemURL: c.ComentarioImagemURL,
+		Referencia:          c.Referencia,
 		Estatistica: FlashcardStats{
 			Erros:       c.Erros,
 			Tentativas:  c.Tentativas,

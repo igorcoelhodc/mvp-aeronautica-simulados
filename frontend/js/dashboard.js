@@ -34,6 +34,7 @@ function bootstrapDashboard() {
   const statAprovacoesEl = document.getElementById('stat-aprovacoes');
 
   const formNovoSimulado = document.getElementById('novo-simulado-form');
+  const selectCurso = document.getElementById('select-curso');
   const selectLicenca = document.getElementById('select-licenca');
   const selectCategoria = document.getElementById('select-categoria');
   const btnIniciar = document.getElementById('btn-iniciar-simulado');
@@ -58,6 +59,7 @@ function bootstrapDashboard() {
   const historicoPaginationTop = document.getElementById('historico-pagination-top');
   const historicoPaginationBottom = document.getElementById('historico-pagination-bottom');
 
+  let todosCursos = [];
   let todasCategorias = [];
   let todosSimulados = [];
   let resumoFiltradoAtual = [];
@@ -152,9 +154,23 @@ function bootstrapDashboard() {
     }
   }
 
+  function formatCursoTipoLabel(tipo) {
+    if (tipo === 'BANCA_ANAC') return 'Banca ANAC';
+    if (tipo === 'GROUND_SCHOOL') return 'Ground School';
+    if (tipo === 'OPERACIONAL') return 'Operacional';
+    return 'Curso';
+  }
+
+  function getCategoriasDoCursoSelecionado() {
+    const cursoId = selectCurso?.value || '';
+    if (!cursoId) return todasCategorias;
+    return todasCategorias.filter((c) => String(c.curso_id || '') === cursoId);
+  }
+
   function populateMateriasByLicenca(licenca) {
     if (!selectCategoria) return;
-    const filtradas = todasCategorias.filter((c) => c.licenca === licenca);
+    const base = getCategoriasDoCursoSelecionado();
+    const filtradas = base.filter((c) => c.licenca === licenca);
     selectCategoria.replaceChildren();
 
     if (!filtradas.length) {
@@ -177,17 +193,42 @@ function bootstrapDashboard() {
     updateCategoriaAviso();
   }
 
+  function renderCursos(cursos) {
+    todosCursos = Array.isArray(cursos) ? cursos : [];
+    if (!selectCurso) return;
+    selectCurso.replaceChildren();
+
+    const allOpt = document.createElement('option');
+    allOpt.value = '';
+    allOpt.textContent = 'Todos os cursos';
+    selectCurso.appendChild(allOpt);
+
+    todosCursos.forEach((cur) => {
+      const opt = document.createElement('option');
+      opt.value = cur.id;
+      opt.textContent = `${formatCursoTipoLabel(cur.tipo)} • ${cur.nome}`;
+      selectCurso.appendChild(opt);
+    });
+
+    if (todosCursos.length === 1) {
+      selectCurso.value = todosCursos[0].id;
+    } else {
+      selectCurso.value = '';
+    }
+  }
+
   function renderCategorias(categorias) {
     todasCategorias = categorias;
     if (!selectLicenca || !selectCategoria) return;
 
-    const licencas = [...new Set(categorias.map((c) => c.licenca))];
+    const visiveis = getCategoriasDoCursoSelecionado();
+    const licencas = [...new Set(visiveis.map((c) => c.licenca))];
     selectLicenca.replaceChildren();
 
     if (!licencas.length) {
       const opt = document.createElement('option');
       opt.value = '';
-      opt.textContent = 'Nenhuma categoria cadastrada';
+      opt.textContent = 'Nenhuma matéria neste curso';
       selectLicenca.appendChild(opt);
       populateMateriasByLicenca('');
       return;
@@ -923,6 +964,10 @@ function bootstrapDashboard() {
     renderResumoCategorias(buildResumoFromSimulados(filtradosAsc));
   }
 
+  selectCurso?.addEventListener('change', () => {
+    renderCategorias(todasCategorias);
+  });
+
   filtroPeriodo?.addEventListener('change', applyDesempenhoFilters);
   filtroLicenca?.addEventListener('change', () => {
     populateFiltroMaterias(filtroLicenca.value);
@@ -950,11 +995,13 @@ function bootstrapDashboard() {
         btnAlterarSenha.classList.add('inline-flex');
       }
 
-      const [catsRes, simsRes] = await Promise.all([
+      const [cursosRes, catsRes, simsRes] = await Promise.all([
+        apiRequest('/cursos', { method: 'GET' }).catch(() => ({ cursos: [] })),
         apiRequest('/categorias', { method: 'GET' }),
         apiRequest('/simulados', { method: 'GET' }),
       ]);
 
+      renderCursos(cursosRes?.cursos || []);
       renderCategorias(catsRes?.categorias || []);
 
       todosSimulados = simsRes?.simulados || [];

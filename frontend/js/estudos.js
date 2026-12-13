@@ -67,6 +67,7 @@ function bootstrapEstudos() {
   const resumoFinalEl = document.getElementById('estudos-resumo-final');
 
   // Controles do configurador simplificado
+  const selectCursoEl = document.getElementById('select-deck-curso');
   const selectDisciplinaEl = document.getElementById('select-deck-disciplina');
   const inputDeckNomeEl = document.getElementById('input-deck-nome');
   const janelaChipsEl = document.getElementById('filtro-janela-chips');
@@ -110,6 +111,8 @@ function bootstrapEstudos() {
   const cardCorretaImgEl = document.getElementById('card-correta-imagem');
   const cardComentarioTexto = document.getElementById('card-comentario-texto');
   const cardComentarioImgEl = document.getElementById('card-comentario-imagem');
+  const cardReferenciaWrap = document.getElementById('card-referencia-wrap');
+  const cardReferenciaTexto = document.getElementById('card-referencia-texto');
 
   const cardRevelarWrap = document.getElementById('card-revelar-wrap');
   const btnMostrarResposta = document.getElementById('btn-mostrar-resposta');
@@ -145,7 +148,9 @@ function bootstrapEstudos() {
   let selectedJanela = 5;
   let selectedQuantidade = 10;
   let selectedDificuldade = 'mista';
+  let selectedCursoId = '';
   let selectedCategoriaId = '';
+  let cursosDisponiveis = [];
   let disciplinasDisponiveis = [];
   let savedDecks = [];
   let totalSimuladosFinalizados = 0;
@@ -512,17 +517,62 @@ function bootstrapEstudos() {
     });
   }
 
+  function formatCursoTipoLabel(tipo) {
+    if (tipo === 'BANCA_ANAC') return 'Banca ANAC';
+    if (tipo === 'GROUND_SCHOOL') return 'Ground School';
+    if (tipo === 'OPERACIONAL') return 'Operacional';
+    return 'Curso';
+  }
+
+  function getDisciplinasFiltradasPorCurso() {
+    if (!selectedCursoId) return disciplinasDisponiveis;
+    return disciplinasDisponiveis.filter(
+      (d) => String(d.curso_id || '').toLowerCase() === selectedCursoId.toLowerCase()
+    );
+  }
+
+  function renderCursosSelect(cursos) {
+    cursosDisponiveis = Array.isArray(cursos) ? cursos : [];
+    if (!selectCursoEl) return;
+    selectCursoEl.replaceChildren();
+
+    const allOpt = document.createElement('option');
+    allOpt.value = '';
+    allOpt.textContent = 'Todos os cursos';
+    selectCursoEl.appendChild(allOpt);
+
+    cursosDisponiveis.forEach((cur) => {
+      const opt = document.createElement('option');
+      opt.value = cur.id;
+      opt.textContent = `${formatCursoTipoLabel(cur.tipo)} • ${cur.nome}`;
+      selectCursoEl.appendChild(opt);
+    });
+
+    if (cursosDisponiveis.length === 1 && !selectedCategoriaId) {
+      selectedCursoId = cursosDisponiveis[0].id;
+    } else if (
+      selectedCursoId &&
+      !cursosDisponiveis.some((c) => String(c.id).toLowerCase() === selectedCursoId.toLowerCase())
+    ) {
+      selectedCursoId = '';
+    }
+    selectCursoEl.value = selectedCursoId;
+  }
+
   function renderDisciplinasSelect() {
     if (!selectDisciplinaEl) return;
     const prevValue = selectedCategoriaId;
+    const visiveis = getDisciplinasFiltradasPorCurso();
     selectDisciplinaEl.replaceChildren();
 
     const allOption = document.createElement('option');
     allOption.value = '';
-    allOption.textContent = 'Todas as matérias do histórico';
+    allOption.textContent = selectedCursoId
+      ? 'Todas as matérias deste curso'
+      : 'Todas as matérias do histórico';
     selectDisciplinaEl.appendChild(allOption);
 
-    disciplinasDisponiveis.forEach((disc) => {
+    visiveis.forEach((disc) => {
       const opt = document.createElement('option');
       opt.value = disc.categoria_id;
       opt.textContent = `${disc.licenca} • ${disc.materia}`;
@@ -531,7 +581,7 @@ function bootstrapEstudos() {
 
     const stillExists =
       prevValue &&
-      disciplinasDisponiveis.some((d) => String(d.categoria_id) === String(prevValue));
+      visiveis.some((d) => String(d.categoria_id).toLowerCase() === String(prevValue).toLowerCase());
     selectedCategoriaId = stillExists ? prevValue : '';
     selectDisciplinaEl.value = selectedCategoriaId;
   }
@@ -873,6 +923,17 @@ function bootstrapEstudos() {
       }
     }
 
+    if (cardReferenciaWrap && cardReferenciaTexto) {
+      const ref = String(card.referencia || '').trim();
+      if (ref) {
+        cardReferenciaTexto.textContent = `Referência: ${ref}`;
+        cardReferenciaWrap.classList.remove('hidden');
+      } else {
+        cardReferenciaTexto.textContent = '';
+        cardReferenciaWrap.classList.add('hidden');
+      }
+    }
+
     updateSessionProgress();
     if (direction !== 'none' && cardEnunciadoEl) {
       cardEnunciadoEl.focus({ preventScroll: true });
@@ -1084,9 +1145,24 @@ function bootstrapEstudos() {
       const qty = overrideFilters ? Number(overrideFilters.quantidade || 10) : selectedQuantidade;
       const dif = overrideFilters ? String(overrideFilters.filtro_dificuldade || 'mista') : selectedDificuldade;
 
+      let categoriaIDs = [];
+      if (catId) {
+        categoriaIDs = [catId];
+      } else if (!overrideFilters && selectedCursoId) {
+        categoriaIDs = getDisciplinasFiltradasPorCurso().map((d) => d.categoria_id);
+        if (categoriaIDs.length === 0) {
+          if (vazioFiltroMsgEl) {
+            vazioFiltroMsgEl.textContent =
+              'Você ainda não possui simulados finalizados nas matérias deste curso.';
+          }
+          vazioFiltroEl?.classList.remove('hidden');
+          return;
+        }
+      }
+
       const payload = {
         ultimos_simulados: janela,
-        categoria_ids: catId ? [catId] : [],
+        categoria_ids: categoriaIDs,
         quantidade: qty,
         dificuldade: dif,
       };
@@ -1129,7 +1205,19 @@ function bootstrapEstudos() {
     selectedQuantidade = Number(f.quantidade || 10);
     selectedDificuldade = String(f.filtro_dificuldade || 'mista');
 
+    // Compatibilidade total com decks salvos antes da Fatia 24 (sem curso_id nos filtros)
+    if (selectedCategoriaId) {
+      const matched = disciplinasDisponiveis.find(
+        (d) => String(d.categoria_id || '').toLowerCase() === selectedCategoriaId.toLowerCase()
+      );
+      selectedCursoId = matched?.curso_id ? String(matched.curso_id) : '';
+    } else {
+      selectedCursoId = '';
+    }
+    if (selectCursoEl) selectCursoEl.value = selectedCursoId;
+    renderDisciplinasSelect();
     if (selectDisciplinaEl) selectDisciplinaEl.value = selectedCategoriaId;
+
     setActiveChipInGroup(janelaChipsEl, 'data-janela', selectedJanela);
     setActiveChipInGroup(quantidadeChipsEl, 'data-quantidade', selectedQuantidade);
     setActiveChipInGroup(dificuldadeChipsEl, 'data-dificuldade', selectedDificuldade);
@@ -1253,6 +1341,14 @@ function bootstrapEstudos() {
   }
 
   // Eventos do criador simplificado
+  selectCursoEl?.addEventListener('change', () => {
+    selectedCursoId = String(selectCursoEl.value || '').trim();
+    selectedCategoriaId = '';
+    renderDisciplinasSelect();
+    vazioFiltroEl?.classList.add('hidden');
+    renderFeedbackBanner(configFeedbackEl, '');
+  });
+
   selectDisciplinaEl?.addEventListener('change', () => {
     selectedCategoriaId = String(selectDisciplinaEl.value || '').trim();
     vazioFiltroEl?.classList.add('hidden');
@@ -1394,20 +1490,24 @@ function bootstrapEstudos() {
       initNavbar(me.usuario);
       void flushPendingReviews();
 
-      const [summary] = await Promise.all([
+      const [cursosRes, summary] = await Promise.all([
+        apiRequest('/cursos', { method: 'GET' }).catch(() => ({ cursos: [] })),
         refreshSummary(selectedJanela),
         refreshSavedDecks(),
       ]);
+
+      renderCursosSelect(cursosRes?.cursos || []);
+      renderDisciplinasSelect();
 
       if (initialCatId && Array.isArray(summary?.disciplinas)) {
         const matched = summary.disciplinas.find(
           (d) => String(d.categoria_id || '').toLowerCase() === initialCatId
         );
         if (matched) {
+          selectedCursoId = matched.curso_id ? String(matched.curso_id) : '';
+          if (selectCursoEl) selectCursoEl.value = selectedCursoId;
           selectedCategoriaId = matched.categoria_id;
-          if (selectDisciplinaEl) {
-            selectDisciplinaEl.value = selectedCategoriaId;
-          }
+          renderDisciplinasSelect();
         }
       }
 
