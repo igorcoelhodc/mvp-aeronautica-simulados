@@ -133,6 +133,9 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 			r.Get("/resumo", studyHandler.GetResumo)
 			r.Post("/flashcards/gerar", studyHandler.GerarFlashcards)
 			r.Post("/revisoes", studyHandler.SalvarRevisao)
+			r.Get("/decks", studyHandler.ListDecks)
+			r.Post("/decks", studyHandler.CreateDeck)
+			r.Delete("/decks/{id}", studyHandler.DeleteDeck)
 		})
 
 		r.Route("/admin", func(r chi.Router) {

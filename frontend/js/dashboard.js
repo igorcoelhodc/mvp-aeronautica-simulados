@@ -322,7 +322,7 @@ function bootstrapDashboard() {
         studyLink.append(
           createIcon('book-open', 'w-3.5 h-3.5 text-primary shrink-0'),
           document.createTextNode(
-            !atingiuMeta ? 'Treinar erros em Flashcards' : 'Reforçar nos Flashcards'
+            !atingiuMeta ? 'Treinar erros no Deck' : 'Reforçar no Deck'
           )
         );
         card.appendChild(studyLink);
@@ -481,10 +481,10 @@ function bootstrapDashboard() {
           ? `./estudos.html?categoria_id=${encodeURIComponent(sim.categoria_id)}`
           : './estudos.html';
         flashLink.className = 'btn btn-ghost btn-sm min-h-[44px] !px-3';
-        flashLink.title = 'Revisar erros desta matéria em Flashcards';
+        flashLink.title = 'Revisar erros desta matéria nos Decks';
         flashLink.append(
           createIcon('layers', 'w-4 h-4 text-primary'),
-          document.createTextNode('Flashcards')
+          document.createTextNode('Decks')
         );
         actionsGroup.appendChild(flashLink);
       }

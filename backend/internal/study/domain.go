@@ -18,10 +18,15 @@ const (
 
 	DefaultWindowSimulados = 5
 	DefaultDeckSize        = 10
+
+	MaxSavedDecksPerUser = 2
+	MaxDeckNameLength    = 60
 )
 
 var (
 	ErrQuestionNotFound = errors.New("questão não encontrada no histórico de simulados finalizados do usuário")
+	ErrDeckLimitReached = errors.New("limite máximo de 2 decks salvos atingido")
+	ErrDeckNotFound     = errors.New("deck não encontrado")
 )
 
 // ValidationError representa um erro de validação de entrada seguro para exibição ao cliente HTTP (400).
@@ -152,9 +157,33 @@ type ReviewOutput struct {
 	RevisadoEm      time.Time `json:"revisado_em"`
 }
 
+// SavedDeckFilters guarda a configuração simplificada de um deck salvo pelo usuário.
+type SavedDeckFilters struct {
+	CategoriaID       string `json:"categoria_id"`
+	JanelaSimulados   int    `json:"janela_simulados"`
+	FiltroDificuldade string `json:"filtro_dificuldade"`
+	Quantidade        int    `json:"quantidade"`
+}
+
+type CreateDeckInput struct {
+	Nome    string           `json:"nome"`
+	Filtros SavedDeckFilters `json:"filtros"`
+}
+
+type SavedDeck struct {
+	ID           string           `json:"id"`
+	Nome         string           `json:"nome"`
+	Filtros      SavedDeckFilters `json:"filtros"`
+	CriadoEm     time.Time        `json:"criado_em"`
+	AtualizadoEm time.Time        `json:"atualizado_em"`
+}
+
 // Repository define o contrato de acesso a dados do módulo de estudos.
 type Repository interface {
 	GetUserSummaryStats(ctx context.Context, usuarioID string) (SummaryRawStats, error)
 	ListQuestionCandidates(ctx context.Context, usuarioID string, categoriaIDs []string, ultimosSimulados int) ([]QuestionCandidate, error)
 	UpsertReview(ctx context.Context, usuarioID string, input ReviewInput) (ReviewOutput, error)
+	ListSavedDecks(ctx context.Context, usuarioID string) ([]SavedDeck, error)
+	CreateSavedDeck(ctx context.Context, usuarioID string, nome string, filtros SavedDeckFilters) (SavedDeck, error)
+	DeleteSavedDeck(ctx context.Context, usuarioID string, deckID string) error
 }

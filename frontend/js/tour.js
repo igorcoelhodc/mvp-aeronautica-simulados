@@ -301,12 +301,12 @@
 
     var hStudy = document.createElement('h3');
     hStudy.className = 'font-poppins font-semibold text-sm sm:text-base text-theme-primary';
-    hStudy.textContent = 'Estudos por Flashcards (Active Recall)';
+    hStudy.textContent = 'Decks de revisão (Active Recall)';
 
     var pStudy = document.createElement('p');
     pStudy.className = 'text-xs sm:text-sm text-theme-muted leading-relaxed';
     pStudy.textContent =
-      'Gere baralhos automáticos com as questões que você errou nos simulados, vire o cartão em 3D e priorize o que ainda precisa reforçar.';
+      'Monte Decks com as questões que você errou nos simulados, salve até 2 favoritos e revise rápido no celular ou no PC.';
 
     bodyStudy.append(hStudy, pStudy);
     cardStudy.append(iconStudy, bodyStudy);
@@ -361,7 +361,7 @@
     exploreStudyBtn.type = 'button';
     exploreStudyBtn.className = 'btn btn-accent btn-sm min-h-[44px] !px-4';
     exploreStudyBtn.append(
-      document.createTextNode('Explorar Estudos'),
+      document.createTextNode('Explorar Decks'),
       createSvgIcon('arrowRight', 'w-4 h-4')
     );
 
@@ -467,9 +467,9 @@
         getTarget: function () {
           return document.querySelector('[data-tour="estudos-filtros"]');
         },
-        title: 'Monte seu baralho',
+        title: 'Monte ou salve seu Deck',
         description:
-          'Escolha a janela de simulados recentes, filtre as matérias do seu histórico e defina a dificuldade pessoal antes de iniciar.',
+          'Escolha a disciplina, a janela de provas e a dificuldade. Você também pode salvar até 2 Decks para abrir em 1 clique.',
       },
       {
         getTarget: function () {
@@ -485,9 +485,9 @@
         getDescription: function () {
           var cardEl = document.querySelector('[data-tour="estudos-card"]');
           if (isElementVisible(cardEl)) {
-            return 'Leia o enunciado na frente e formule a resposta mentalmente antes de virar o cartão em 3D e registrar seu domínio.';
+            return 'Tente lembrar a resposta antes de virar a carta e marque Errei, Quase ou Sei para priorizar suas próximas revisões.';
           }
-          return 'Ao gerar o baralho, cada cartão mostra primeiro o enunciado na frente para você tentar lembrar a resposta antes de virar o verso comentado e avaliar seu domínio.';
+          return 'Ao iniciar o Deck, cada carta mostra primeiro o enunciado na frente para você puxar da memória antes de conferir o gabarito e marcar Errei, Quase ou Sei.';
         },
       },
     ];

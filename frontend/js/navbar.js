@@ -216,7 +216,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     const desktopEstudosLink = createNavLink(
       './estudos.html',
-      'Estudos',
+      'Decks',
       'book-open',
       activePage === 'estudos',
       false
@@ -330,7 +330,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     const mobileEstudosLink = createNavLink(
       './estudos.html',
-      'Estudos',
+      'Decks',
       'book-open',
       activePage === 'estudos',
       true,
@@ -510,7 +510,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     grid.appendChild(
       createBottomTab(
         './estudos.html',
-        'Estudos',
+        'Decks',
         'book-open',
         activePage === 'estudos',
         'nav-estudos'
