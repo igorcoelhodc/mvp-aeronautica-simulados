@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/mail"
 	"regexp"
@@ -11,6 +12,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"aeronautica-simulados/backend/internal/observability"
 	"aeronautica-simulados/backend/internal/ratelimit"
 
 	"github.com/jackc/pgx/v5"
@@ -275,6 +277,10 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	if h.loginPairLimiter != nil {
 		clientIP := ratelimit.ResolveClientIP(r, h.trustCloudflareHeaders)
 		if allowed, retryAfter := h.loginPairLimiter.Allow(clientIP + "|" + email); !allowed {
+			observability.LogSecurityEvent(r, "rate_limit_exceeded",
+				slog.String("limit_key", "ip_email_pair"),
+				slog.String("email_masked", observability.MaskEmail(email)),
+			)
 			ratelimit.WriteTooManyRequests(w, retryAfter)
 			return
 		}
@@ -312,6 +318,10 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 				writeJSONError(w, http.StatusServiceUnavailable, "Servidor temporariamente sobrecarregado. Tente novamente em alguns segundos.")
 				return
 			}
+			observability.LogSecurityEvent(r, "auth_login_failed",
+				slog.String("email_masked", observability.MaskEmail(email)),
+				slog.String("reason", "invalid_credentials"),
+			)
 			writeJSONError(w, http.StatusUnauthorized, "E-mail ou senha inválidos.")
 			return
 		}
@@ -325,15 +335,27 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 			writeJSONError(w, http.StatusServiceUnavailable, "Servidor temporariamente sobrecarregado. Tente novamente em alguns segundos.")
 			return
 		}
+		observability.LogSecurityEvent(r, "auth_login_failed",
+			slog.String("email_masked", observability.MaskEmail(email)),
+			slog.String("reason", "invalid_credentials"),
+		)
 		writeJSONError(w, http.StatusUnauthorized, "E-mail ou senha inválidos.")
 		return
 	}
 	if !valid {
+		observability.LogSecurityEvent(r, "auth_login_failed",
+			slog.String("email_masked", observability.MaskEmail(email)),
+			slog.String("reason", "invalid_credentials"),
+		)
 		writeJSONError(w, http.StatusUnauthorized, "E-mail ou senha inválidos.")
 		return
 	}
 
 	if !user.Ativo {
+		observability.LogSecurityEvent(r, "auth_login_failed",
+			slog.String("email_masked", observability.MaskEmail(email)),
+			slog.String("reason", "account_inactive"),
+		)
 		writeJSONErrorWithCode(w, http.StatusForbidden, AccountDisabledMessage, "ACCOUNT_DISABLED")
 		return
 	}

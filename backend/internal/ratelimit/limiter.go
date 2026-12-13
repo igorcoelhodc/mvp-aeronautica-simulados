@@ -3,6 +3,7 @@ package ratelimit
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
 	"math"
 	"net"
 	"net/http"
@@ -10,6 +11,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"aeronautica-simulados/backend/internal/observability"
 )
 
 type bucket struct {
@@ -166,6 +169,10 @@ func Middleware(limiter *Limiter, keyFn func(*http.Request) string) func(http.Ha
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			key := keyFn(r)
 			if allowed, retryAfter := limiter.Allow(key); !allowed {
+				observability.LogSecurityEvent(r, "rate_limit_exceeded",
+					slog.String("limit_key", key),
+					slog.Int("retry_after_sec", retryAfter),
+				)
 				WriteTooManyRequests(w, retryAfter)
 				return
 			}

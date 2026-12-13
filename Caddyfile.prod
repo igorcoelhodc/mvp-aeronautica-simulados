@@ -5,6 +5,22 @@ www.{$DOMAIN} {
 {$DOMAIN} {
 	encode gzip
 
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 10mb
+			roll_keep 5
+			roll_keep_for 168h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>headers>Cookie delete
+				request>headers>Authorization delete
+				request>headers>X-Csrf-Token delete
+			}
+		}
+	}
+
 	header {
 		X-Frame-Options "DENY"
 		X-Content-Type-Options "nosniff"
