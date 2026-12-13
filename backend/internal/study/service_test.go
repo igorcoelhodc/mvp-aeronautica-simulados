@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -14,9 +15,10 @@ import (
 )
 
 const (
-	testUserID = "11111111-1111-4111-8111-111111111111"
-	testCatMet = "550e8400-e29b-41d4-a716-446655440000"
-	testCatNav = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+	testUserID  = "11111111-1111-4111-8111-111111111111"
+	otherUserID = "22222222-2222-4222-8222-222222222222"
+	testCatMet  = "550e8400-e29b-41d4-a716-446655440000"
+	testCatNav  = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
 )
 
 type fakeRepository struct {
@@ -26,6 +28,8 @@ type fakeRepository struct {
 	lastCategorias    []string
 	lastWindow        int
 	listCandidateCall int
+	decksByUser       map[string][]SavedDeck
+	deckSeq           int
 }
 
 func (f *fakeRepository) GetUserSummaryStats(_ context.Context, _ string) (SummaryRawStats, error) {
@@ -55,6 +59,50 @@ func (f *fakeRepository) UpsertReview(ctx context.Context, usuarioID string, inp
 		AcertosSeguidos: 0,
 		RevisadoEm:      time.Date(2026, 12, 6, 12, 0, 0, 0, time.UTC),
 	}, nil
+}
+
+func (f *fakeRepository) ListSavedDecks(_ context.Context, usuarioID string) ([]SavedDeck, error) {
+	if f.decksByUser == nil {
+		return []SavedDeck{}, nil
+	}
+	items := f.decksByUser[usuarioID]
+	out := make([]SavedDeck, len(items))
+	copy(out, items)
+	return out, nil
+}
+
+func (f *fakeRepository) CreateSavedDeck(_ context.Context, usuarioID string, nome string, filtros SavedDeckFilters) (SavedDeck, error) {
+	if f.decksByUser == nil {
+		f.decksByUser = make(map[string][]SavedDeck)
+	}
+	if len(f.decksByUser[usuarioID]) >= MaxSavedDecksPerUser {
+		return SavedDeck{}, ErrDeckLimitReached
+	}
+	f.deckSeq++
+	now := time.Date(2026, 12, 13, 12, 0, f.deckSeq, 0, time.UTC)
+	deck := SavedDeck{
+		ID:           fmt.Sprintf("aaaaaaaa-aaaa-4aaa-8aaa-%012d", f.deckSeq),
+		Nome:         nome,
+		Filtros:      filtros,
+		CriadoEm:     now,
+		AtualizadoEm: now,
+	}
+	f.decksByUser[usuarioID] = append([]SavedDeck{deck}, f.decksByUser[usuarioID]...)
+	return deck, nil
+}
+
+func (f *fakeRepository) DeleteSavedDeck(_ context.Context, usuarioID string, deckID string) error {
+	if f.decksByUser == nil {
+		return ErrDeckNotFound
+	}
+	items := f.decksByUser[usuarioID]
+	for i, d := range items {
+		if d.ID == deckID {
+			f.decksByUser[usuarioID] = append(items[:i], items[i+1:]...)
+			return nil
+		}
+	}
+	return ErrDeckNotFound
 }
 
 func strPtr(v string) *string {
@@ -500,6 +548,111 @@ func TestHTTPHandlers_ContractsAndIsolation(t *testing.T) {
 
 		if rec.Code != http.StatusNotFound {
 			t.Fatalf("esperava 404, obteve %d: %s", rec.Code, rec.Body.String())
+		}
+	})
+
+	t.Run("POST /api/estudos/decks cria até 2 e bloqueia o 3o com 409 Conflict", func(t *testing.T) {
+		for i := 1; i <= 2; i++ {
+			payload := fmt.Sprintf(`{"nome":"Deck %d","filtros":{"categoria_id":%q,"janela_simulados":5,"filtro_dificuldade":"mista","quantidade":10}}`, i, testCatMet)
+			req := httptest.NewRequest(http.MethodPost, "/api/estudos/decks", bytes.NewBufferString(payload))
+			rec := httptest.NewRecorder()
+			h.CreateDeck(rec, req)
+			if rec.Code != http.StatusCreated {
+				t.Fatalf("esperava 201 no deck %d, obteve %d: %s", i, rec.Code, rec.Body.String())
+			}
+		}
+
+		req3 := httptest.NewRequest(
+			http.MethodPost,
+			"/api/estudos/decks",
+			bytes.NewBufferString(`{"nome":"Deck 3","filtros":{"janela_simulados":5,"filtro_dificuldade":"mista","quantidade":10}}`),
+		)
+		rec3 := httptest.NewRecorder()
+		h.CreateDeck(rec3, req3)
+		if rec3.Code != http.StatusConflict {
+			t.Fatalf("esperava 409 Conflict no 3o deck, obteve %d: %s", rec3.Code, rec3.Body.String())
+		}
+	})
+}
+
+func TestSavedDecks_ValidationLimitAndIsolation(t *testing.T) {
+	ctx := context.Background()
+	svc := NewService(&fakeRepository{})
+
+	t.Run("valida nome vazio e maior que 60 caracteres", func(t *testing.T) {
+		_, err := svc.CreateDeck(ctx, testUserID, CreateDeckInput{
+			Nome:    "   ",
+			Filtros: SavedDeckFilters{JanelaSimulados: 5, FiltroDificuldade: "mista", Quantidade: 10},
+		})
+		var valErr *ValidationError
+		if !errors.As(err, &valErr) {
+			t.Fatalf("esperava ValidationError para nome vazio, obteve %v", err)
+		}
+
+		longName := "1234567890123456789012345678901234567890123456789012345678901" // 61 chars
+		_, err = svc.CreateDeck(ctx, testUserID, CreateDeckInput{
+			Nome:    longName,
+			Filtros: SavedDeckFilters{JanelaSimulados: 5, FiltroDificuldade: "mista", Quantidade: 10},
+		})
+		if !errors.As(err, &valErr) {
+			t.Fatalf("esperava ValidationError para nome > 60 chars, obteve %v", err)
+		}
+	})
+
+	t.Run("respeita limite de 2 decks por usuario e isola entre usuarios", func(t *testing.T) {
+		d1, err := svc.CreateDeck(ctx, testUserID, CreateDeckInput{
+			Nome:    "  Meteorologia IFR  ",
+			Filtros: SavedDeckFilters{CategoriaID: testCatMet, JanelaSimulados: 5, FiltroDificuldade: "alta", Quantidade: 10},
+		})
+		if err != nil {
+			t.Fatalf("erro inesperado ao criar deck 1: %v", err)
+		}
+		if d1.Nome != "Meteorologia IFR" {
+			t.Fatalf("nome deveria ter sido higienizado, obteve %q", d1.Nome)
+		}
+
+		_, err = svc.CreateDeck(ctx, testUserID, CreateDeckInput{
+			Nome:    "Navegação Geral",
+			Filtros: SavedDeckFilters{JanelaSimulados: 10, FiltroDificuldade: "mista", Quantidade: 20},
+		})
+		if err != nil {
+			t.Fatalf("erro inesperado ao criar deck 2: %v", err)
+		}
+
+		_, err = svc.CreateDeck(ctx, testUserID, CreateDeckInput{
+			Nome:    "Terceiro Deck",
+			Filtros: SavedDeckFilters{JanelaSimulados: 5, FiltroDificuldade: "mista", Quantidade: 10},
+		})
+		if !errors.Is(err, ErrDeckLimitReached) {
+			t.Fatalf("esperava ErrDeckLimitReached no 3o deck, obteve %v", err)
+		}
+
+		// Outro usuário pode criar normalmente e não consegue excluir deck do primeiro usuário
+		otherDeck, err := svc.CreateDeck(ctx, otherUserID, CreateDeckInput{
+			Nome:    "Deck Outro Usuário",
+			Filtros: SavedDeckFilters{JanelaSimulados: 3, FiltroDificuldade: "mista", Quantidade: 10},
+		})
+		if err != nil {
+			t.Fatalf("erro inesperado ao criar deck para outro usuário: %v", err)
+		}
+		if err := svc.DeleteDeck(ctx, otherUserID, d1.ID); !errors.Is(err, ErrDeckNotFound) {
+			t.Fatalf("outro usuário não deveria excluir deck alheio, obteve %v", err)
+		}
+
+		// Excluir 1 libera vaga para criar novamente
+		if err := svc.DeleteDeck(ctx, testUserID, d1.ID); err != nil {
+			t.Fatalf("erro inesperado ao excluir deck próprio: %v", err)
+		}
+		if _, err := svc.CreateDeck(ctx, testUserID, CreateDeckInput{
+			Nome:    "Novo Deck na Vaga",
+			Filtros: SavedDeckFilters{JanelaSimulados: 0, FiltroDificuldade: "mista", Quantidade: 10},
+		}); err != nil {
+			t.Fatalf("deveria permitir criar após excluir, obteve %v", err)
+		}
+
+		otherList, err := svc.ListDecks(ctx, otherUserID)
+		if err != nil || len(otherList) != 1 || otherList[0].ID != otherDeck.ID {
+			t.Fatalf("isolamento por usuário falhou: %+v, err=%v", otherList, err)
 		}
 	})
 }

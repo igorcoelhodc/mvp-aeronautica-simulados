@@ -2,6 +2,7 @@ package study
 
 import (
 	"context"
+	"encoding/json"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -252,4 +253,127 @@ func (r *PostgresRepository) UpsertReview(ctx context.Context, usuarioID string,
 	}
 
 	return out, nil
+}
+
+func (r *PostgresRepository) ListSavedDecks(ctx context.Context, usuarioID string) ([]SavedDeck, error) {
+	rows, err := r.pool.Query(
+		ctx,
+		`SELECT id::text, nome, filtros, criado_em, atualizado_em
+		 FROM public.estudo_decks
+		 WHERE usuario_id = $1::uuid
+		 ORDER BY criado_em DESC, id DESC
+		 LIMIT $2`,
+		usuarioID,
+		MaxSavedDecksPerUser,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	decks := make([]SavedDeck, 0, MaxSavedDecksPerUser)
+	for rows.Next() {
+		var d SavedDeck
+		var rawFiltros []byte
+		if err := rows.Scan(&d.ID, &d.Nome, &rawFiltros, &d.CriadoEm, &d.AtualizadoEm); err != nil {
+			return nil, err
+		}
+		if len(rawFiltros) > 0 {
+			if err := json.Unmarshal(rawFiltros, &d.Filtros); err != nil {
+				return nil, err
+			}
+		}
+		if d.Filtros.Quantidade == 0 {
+			d.Filtros.Quantidade = DefaultDeckSize
+		}
+		if d.Filtros.FiltroDificuldade == "" {
+			d.Filtros.FiltroDificuldade = DifficultyMista
+		}
+		decks = append(decks, d)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return decks, nil
+}
+
+func (r *PostgresRepository) CreateSavedDeck(ctx context.Context, usuarioID string, nome string, filtros SavedDeckFilters) (SavedDeck, error) {
+	filtrosJSON, err := json.Marshal(filtros)
+	if err != nil {
+		return SavedDeck{}, err
+	}
+
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return SavedDeck{}, err
+	}
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
+	// Lock na linha do usuário garante atomicidade mesmo sob requisições concorrentes.
+	var lockedUserID string
+	if err := tx.QueryRow(
+		ctx,
+		`SELECT id::text FROM public.usuarios WHERE id = $1::uuid FOR UPDATE`,
+		usuarioID,
+	).Scan(&lockedUserID); err != nil {
+		return SavedDeck{}, err
+	}
+
+	var total int
+	if err := tx.QueryRow(
+		ctx,
+		`SELECT COUNT(*)::int FROM public.estudo_decks WHERE usuario_id = $1::uuid`,
+		usuarioID,
+	).Scan(&total); err != nil {
+		return SavedDeck{}, err
+	}
+	if total >= MaxSavedDecksPerUser {
+		return SavedDeck{}, ErrDeckLimitReached
+	}
+
+	var created SavedDeck
+	var rawFiltros []byte
+	if err := tx.QueryRow(
+		ctx,
+		`INSERT INTO public.estudo_decks (usuario_id, nome, filtros)
+		 VALUES ($1::uuid, $2::varchar(60), $3::jsonb)
+		 RETURNING id::text, nome, filtros, criado_em, atualizado_em`,
+		usuarioID,
+		nome,
+		filtrosJSON,
+	).Scan(&created.ID, &created.Nome, &rawFiltros, &created.CriadoEm, &created.AtualizadoEm); err != nil {
+		return SavedDeck{}, err
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return SavedDeck{}, err
+	}
+
+	if len(rawFiltros) > 0 {
+		if err := json.Unmarshal(rawFiltros, &created.Filtros); err != nil {
+			return SavedDeck{}, err
+		}
+	}
+	return created, nil
+}
+
+func (r *PostgresRepository) DeleteSavedDeck(ctx context.Context, usuarioID string, deckID string) error {
+	tag, err := r.pool.Exec(
+		ctx,
+		`DELETE FROM public.estudo_decks
+		 WHERE id = $1::uuid
+		   AND usuario_id = $2::uuid`,
+		deckID,
+		usuarioID,
+	)
+	if err != nil {
+		return err
+	}
+	if tag.RowsAffected() == 0 {
+		return ErrDeckNotFound
+	}
+	return nil
 }

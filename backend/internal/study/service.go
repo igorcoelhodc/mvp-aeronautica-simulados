@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 const maxCategoriaIDsFilter = 100
@@ -406,4 +407,93 @@ func (s *Service) SaveReview(ctx context.Context, usuarioID string, rawInput Rev
 	}
 
 	return s.repo.UpsertReview(ctx, uid, input)
+}
+
+// NormalizeCreateDeckInput valida nome (1..60 chars) e filtros permitidos de um deck salvo.
+func NormalizeCreateDeckInput(raw CreateDeckInput) (string, SavedDeckFilters, error) {
+	nome := strings.TrimSpace(raw.Nome)
+	if nome == "" {
+		return "", SavedDeckFilters{}, &ValidationError{Message: "Informe um nome para o deck."}
+	}
+	if utf8.RuneCountInString(nome) > MaxDeckNameLength {
+		return "", SavedDeckFilters{}, &ValidationError{Message: "O nome do deck deve ter no máximo 60 caracteres."}
+	}
+
+	catID := strings.ToLower(strings.TrimSpace(raw.Filtros.CategoriaID))
+	var categoriaIDs []string
+	if catID != "" {
+		if !isValidUUID(catID) {
+			return "", SavedDeckFilters{}, &ValidationError{Message: "Identificador de disciplina inválido."}
+		}
+		categoriaIDs = []string{catID}
+	}
+
+	qty := raw.Filtros.Quantidade
+	if qty == 0 {
+		qty = DefaultDeckSize
+	}
+
+	normalizedFilter, err := NormalizeDeckFilter(DeckFilter{
+		UltimosSimulados: raw.Filtros.JanelaSimulados,
+		CategoriaIDs:     categoriaIDs,
+		Quantidade:       qty,
+		Dificuldade:      raw.Filtros.FiltroDificuldade,
+	})
+	if err != nil {
+		return "", SavedDeckFilters{}, err
+	}
+
+	return nome, SavedDeckFilters{
+		CategoriaID:       catID,
+		JanelaSimulados:   normalizedFilter.UltimosSimulados,
+		FiltroDificuldade: normalizedFilter.Dificuldade,
+		Quantidade:        normalizedFilter.Quantidade,
+	}, nil
+}
+
+// ListDecks retorna os decks salvos do usuário autenticado (máx. 2).
+func (s *Service) ListDecks(ctx context.Context, usuarioID string) ([]SavedDeck, error) {
+	uid := strings.ToLower(strings.TrimSpace(usuarioID))
+	if !isValidUUID(uid) {
+		return nil, &ValidationError{Message: "Usuário inválido."}
+	}
+
+	decks, err := s.repo.ListSavedDecks(ctx, uid)
+	if err != nil {
+		return nil, err
+	}
+	if decks == nil {
+		decks = make([]SavedDeck, 0)
+	}
+	return decks, nil
+}
+
+// CreateDeck valida e cria um novo deck salvo respeitando o limite de 2 por usuário.
+func (s *Service) CreateDeck(ctx context.Context, usuarioID string, raw CreateDeckInput) (SavedDeck, error) {
+	uid := strings.ToLower(strings.TrimSpace(usuarioID))
+	if !isValidUUID(uid) {
+		return SavedDeck{}, &ValidationError{Message: "Usuário inválido."}
+	}
+
+	nome, filtros, err := NormalizeCreateDeckInput(raw)
+	if err != nil {
+		return SavedDeck{}, err
+	}
+
+	return s.repo.CreateSavedDeck(ctx, uid, nome, filtros)
+}
+
+// DeleteDeck exclui um deck salvo pertencente ao usuário autenticado.
+func (s *Service) DeleteDeck(ctx context.Context, usuarioID string, deckID string) error {
+	uid := strings.ToLower(strings.TrimSpace(usuarioID))
+	if !isValidUUID(uid) {
+		return &ValidationError{Message: "Usuário inválido."}
+	}
+
+	did := strings.ToLower(strings.TrimSpace(deckID))
+	if !isValidUUID(did) {
+		return &ValidationError{Message: "ID do deck inválido."}
+	}
+
+	return s.repo.DeleteSavedDeck(ctx, uid, did)
 }

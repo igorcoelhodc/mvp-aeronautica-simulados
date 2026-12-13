@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="AA Simulados">
-    <title>Estudos | Aeronáutica Simulados</title>
+    <title>Decks | Aeronáutica Simulados</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
@@ -48,7 +48,7 @@
     <header id="app-navbar" data-page="estudos" class="relative z-50"></header>
 
     <!-- Skeleton Loader de Validação de Sessão -->
-    <div id="estudos-loading" aria-busy="true" aria-label="Carregando área de estudos" class="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-6">
+    <div id="estudos-loading" aria-busy="true" aria-label="Carregando seus Decks" class="relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-24 pb-16 space-y-6">
         <div class="glass-strong rounded-3xl sm:rounded-[2rem] p-5 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div class="space-y-3 flex-1">
                 <div class="skeleton h-6 w-28 rounded-full"></div>
@@ -82,10 +82,10 @@
             <div class="space-y-2 min-w-0">
                 <span class="badge badge-primary">Active Recall</span>
                 <h1 class="font-poppins font-extrabold text-2xl sm:text-3xl text-theme-primary tracking-tight break-words">
-                    Estudos por <span class="theme-gradient-text">Flashcards</span>
+                    Seus <span class="theme-gradient-text">Decks</span>
                 </h1>
                 <p class="text-sm sm:text-base text-theme-muted max-w-xl">
-                    Baralhos montados a partir das questões que você errou ou deixou em branco nas provas concluídas, ordenados pela sua dificuldade real.
+                    Revise em cartas rápidas o que você errou ou deixou em branco nos simulados e foque no que ainda precisa fixar.
                 </p>
             </div>
 
@@ -114,14 +114,14 @@
                 </svg>
             </div>
             <div class="space-y-1.5 max-w-md mx-auto">
-                <h2 class="font-poppins font-bold text-lg sm:text-xl text-theme-primary">Faça um simulado para liberar os Flashcards</h2>
+                <h2 class="font-poppins font-bold text-lg sm:text-xl text-theme-primary">Faça um simulado para liberar seus Decks</h2>
                 <p class="text-sm text-theme-muted leading-relaxed">
-                    Conclua pelo menos uma prova de 20 questões no Painel para mapear suas lacunas e gerar rodadas de revisão ativa.
+                    Conclua pelo menos uma prova de 20 questões no Painel para mapear seus erros e montar seu primeiro Deck.
                 </p>
             </div>
             <div class="pt-1">
                 <a href="./dashboard.html#novo-simulado" class="btn btn-accent min-h-[44px] !px-6">
-                    <span>Iniciar simulado no Painel</span>
+                    <span>Ir para o Painel</span>
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M5 12h14"></path>
                         <path d="m12 5 7 7-7 7"></path>
@@ -130,8 +130,24 @@
             </div>
         </section>
 
-        <!-- Configurador de Baralho (Oculto no Modo Foco) -->
-        <section id="estudos-configurador" data-tour="estudos-filtros" class="hidden glass rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 border border-theme space-y-6 min-w-0">
+        <!-- Meus Decks Salvos (até 2 por usuário) -->
+        <section id="meus-decks-section" class="hidden glass rounded-3xl sm:rounded-[2rem] p-4 sm:p-7 border border-theme space-y-4 min-w-0">
+            <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 class="font-poppins font-bold text-base sm:text-lg text-theme-primary">Meus Decks</h2>
+                    <p class="text-xs text-theme-muted">Abra seus Decks salvos em 1 clique para revisar direto.</p>
+                </div>
+                <span id="meus-decks-counter" class="badge badge-primary tabular-nums shrink-0">0/2</span>
+            </div>
+
+            <div id="meus-decks-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <p id="meus-decks-empty" class="text-xs sm:text-sm text-theme-muted">
+                Nenhum Deck salvo ainda. Monte um abaixo e clique em <strong class="text-theme-primary">Salvar deck</strong> para deixar salvo.
+            </p>
+        </section>
+
+        <!-- Criador Simplificado de Deck (Oculto no Modo Foco) -->
+        <section id="estudos-configurador" data-tour="estudos-filtros" class="hidden glass rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 border border-theme space-y-5 min-w-0">
             <div class="flex items-center justify-between gap-3 border-b border-theme pb-4">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
@@ -142,15 +158,30 @@
                         </svg>
                     </div>
                     <div class="min-w-0">
-                        <h2 class="font-poppins font-bold text-lg sm:text-xl text-theme-primary">Configurar baralho</h2>
-                        <p class="text-xs sm:text-sm text-theme-muted">O modo Mista prioriza erros recorrentes (≥ 60%), completa com erros recentes e reforça acertos de recuperação.</p>
+                        <h2 class="font-poppins font-bold text-lg sm:text-xl text-theme-primary">Montar Deck</h2>
+                        <p class="text-xs sm:text-sm text-theme-muted">Escolha a matéria, o recorte de provas e comece na hora ou salve para depois.</p>
                     </div>
                 </div>
             </div>
 
-            <!-- 1. Janela de Análise -->
+            <!-- Disciplina + Nome opcional do Deck -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1.5 min-w-0">
+                    <label for="select-deck-disciplina" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Disciplina</label>
+                    <select id="select-deck-disciplina" class="input-field min-h-[44px]">
+                        <option value="">Todas as matérias do histórico</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1.5 min-w-0">
+                    <label for="input-deck-nome" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Nome do deck (para salvar)</label>
+                    <input id="input-deck-nome" type="text" maxlength="60" placeholder="Ex.: Meteorologia IFR, Revisão PPA..." class="input-field min-h-[44px]">
+                </div>
+            </div>
+
+            <!-- Janela de Provas -->
             <div class="space-y-2">
-                <span class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Janela de análise</span>
+                <span class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Janela de provas</span>
                 <div id="filtro-janela-chips" role="group" aria-label="Janela de simulados finalizados" class="flex flex-wrap gap-2">
                     <button type="button" data-janela="3" class="study-chip">Últimos 3</button>
                     <button type="button" data-janela="5" class="study-chip study-chip-active" aria-pressed="true">Últimos 5</button>
@@ -159,34 +190,25 @@
                 </div>
             </div>
 
-            <!-- 2. Disciplinas -->
-            <div class="space-y-2">
-                <div class="flex items-center justify-between gap-2">
-                    <span class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Disciplinas do histórico</span>
-                    <span id="filtro-disciplinas-resumo" class="text-xs text-theme-muted">Todas selecionadas</span>
-                </div>
-                <div id="filtro-disciplinas-chips" role="group" aria-label="Filtro de disciplinas" class="flex flex-wrap gap-2"></div>
-            </div>
-
-            <!-- 3. Quantidade e Dificuldade -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Dificuldade + Quantidade -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="space-y-2">
-                    <span class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Quantidade de cartas</span>
-                    <div id="filtro-quantidade-chips" role="group" aria-label="Quantidade de cartas" class="flex flex-wrap gap-2">
-                        <button type="button" data-quantidade="5" class="study-chip tabular-nums">5</button>
-                        <button type="button" data-quantidade="10" class="study-chip study-chip-active tabular-nums" aria-pressed="true">10</button>
-                        <button type="button" data-quantidade="20" class="study-chip tabular-nums">20</button>
-                        <button type="button" data-quantidade="30" class="study-chip tabular-nums">30</button>
-                    </div>
-                </div>
-
-                <div class="space-y-2">
-                    <span class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Dificuldade pessoal</span>
+                    <span class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Dificuldade</span>
                     <div id="filtro-dificuldade-chips" role="group" aria-label="Nível de dificuldade pessoal" class="flex flex-wrap gap-2">
                         <button type="button" data-dificuldade="mista" class="study-chip study-chip-active" aria-pressed="true">Mista</button>
                         <button type="button" data-dificuldade="alta" class="study-chip">Alta <span id="chip-count-alta" class="badge badge-neutral !px-2 !py-0.5 !text-[11px] tabular-nums">0</span></button>
                         <button type="button" data-dificuldade="media" class="study-chip">Média <span id="chip-count-media" class="badge badge-neutral !px-2 !py-0.5 !text-[11px] tabular-nums">0</span></button>
                         <button type="button" data-dificuldade="baixa" class="study-chip">Baixa <span id="chip-count-baixa" class="badge badge-neutral !px-2 !py-0.5 !text-[11px] tabular-nums">0</span></button>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <span class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Cartas na rodada</span>
+                    <div id="filtro-quantidade-chips" role="group" aria-label="Quantidade de cartas" class="flex flex-wrap gap-2">
+                        <button type="button" data-quantidade="5" class="study-chip tabular-nums">5</button>
+                        <button type="button" data-quantidade="10" class="study-chip study-chip-active tabular-nums" aria-pressed="true">10</button>
+                        <button type="button" data-quantidade="20" class="study-chip tabular-nums">20</button>
+                        <button type="button" data-quantidade="30" class="study-chip tabular-nums">30</button>
                     </div>
                 </div>
             </div>
@@ -200,28 +222,33 @@
                 </p>
                 <div class="flex flex-wrap items-center justify-center gap-2.5">
                     <a href="./dashboard.html#novo-simulado" class="btn btn-secondary btn-sm min-h-[44px]">
-                        <span>Novo simulado no Dashboard</span>
+                        <span>Novo simulado no Painel</span>
                     </a>
                 </div>
             </div>
 
-            <div class="pt-2 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-theme">
-                <p class="text-xs text-theme-muted">
-                    Questões marcadas como <strong class="text-theme-primary">Erro</strong> ganham prioridade nas próximas rodadas.
+            <div class="pt-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-theme">
+                <p id="decks-limite-aviso" class="text-xs text-theme-muted">
+                    Cartas marcadas como <strong class="text-theme-primary">Errei</strong> voltam com prioridade maior.
                 </p>
-                <button id="btn-gerar-baralho" type="button" class="btn btn-accent min-h-[44px] !px-6 shrink-0">
-                    <span id="btn-gerar-baralho-label">Gerar baralho</span>
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <polygon points="6 3 20 12 6 21 6 3"></polygon>
-                    </svg>
-                </button>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 shrink-0">
+                    <button id="btn-salvar-deck" type="button" class="btn btn-secondary min-h-[44px] !px-4 whitespace-nowrap">
+                        <span id="btn-salvar-deck-label">Salvar deck</span>
+                    </button>
+                    <button id="btn-gerar-baralho" type="button" class="btn btn-accent min-h-[44px] !px-6 whitespace-nowrap">
+                        <span id="btn-gerar-baralho-label">Estudar agora</span>
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polygon points="6 3 20 12 6 21 6 3"></polygon>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </section>
 
-        <!-- Sessão Interativa de Flashcards (Modo Foco + Pilha 3D) -->
-        <section id="estudos-sessao" class="hidden space-y-4 min-w-0">
+        <!-- Sessão Interativa do Deck (Modo Foco + Palco de Altura Fixa + Física Tátil) -->
+        <section id="estudos-sessao" class="hidden space-y-3.5 min-w-0">
 
-            <!-- HUD Superior Compacto (mesmo padrão visual de simulado.html) -->
+            <!-- HUD Superior Compacto -->
             <div id="study-hud-bar" class="sticky top-[68px] sm:top-[72px] z-30 glass-strong rounded-2xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                     <span id="flashcard-progresso-texto" class="badge badge-primary !text-xs sm:!text-sm !px-3.5 !py-1 tabular-nums">
@@ -244,14 +271,14 @@
 
             <div id="sessao-aviso" role="status" class="hidden"></div>
 
-            <!-- Pilha Visual + Cena 3D do Cartão -->
+            <!-- Pilha Visual + Palco 3D de Altura Fixa -->
             <div id="flashcard-stack" class="flashcard-stack-wrap">
                 <div id="flashcard-scene" class="flashcard-3d-scene">
                     <article id="flashcard-card" data-tour="estudos-card" class="flashcard-3d-inner">
 
                         <!-- Face: Frente do Cartão -->
-                        <div id="flashcard-frente" aria-hidden="false" class="flashcard-face flashcard-face-front p-5 sm:p-9 space-y-5">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div id="flashcard-frente" aria-hidden="false" class="flashcard-face flashcard-face-front p-5 sm:p-8 gap-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
                                 <span id="card-disciplina-badge" class="badge badge-primary"></span>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span id="card-revisao-badge" class="hidden badge badge-neutral"></span>
@@ -259,12 +286,12 @@
                                 </div>
                             </div>
 
-                            <h2 id="card-enunciado" tabindex="-1" class="font-inter font-semibold text-base sm:text-xl text-theme-primary leading-[1.65] break-words focus:outline-none"></h2>
+                            <h2 id="card-enunciado" tabindex="-1" class="font-inter font-semibold text-base sm:text-lg text-theme-primary leading-[1.6] break-words focus:outline-none"></h2>
 
-                            <div id="card-enunciado-imagem" class="hidden"></div>
+                            <div id="card-enunciado-imagem" class="hidden shrink-0"></div>
 
-                            <div class="pt-3 border-t border-theme flex items-center justify-between gap-2 text-xs text-theme-muted">
-                                <span>Formule a resposta mentalmente antes de virar.</span>
+                            <div class="mt-auto pt-3 border-t border-theme flex items-center justify-between gap-2 text-xs text-theme-muted shrink-0">
+                                <span>Pense na resposta antes de virar.</span>
                                 <span class="hidden sm:inline-flex items-center gap-1 font-medium text-primary">
                                     <span>Espaço: virar • ← →: navegar</span>
                                 </span>
@@ -272,18 +299,18 @@
                         </div>
 
                         <!-- Face: Verso do Cartão (Gabarito + Comentário Técnico) -->
-                        <div id="flashcard-verso" aria-hidden="true" class="flashcard-face flashcard-face-back flashcard-face-inactive flashcard-face-hidden p-5 sm:p-9 space-y-5">
-                            <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div id="flashcard-verso" aria-hidden="true" class="flashcard-face flashcard-face-back flashcard-face-inactive flashcard-face-hidden p-5 sm:p-8 gap-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
                                 <span id="verso-disciplina-badge" class="badge badge-primary"></span>
                                 <span class="badge badge-success">Gabarito comentado</span>
                             </div>
 
                             <!-- Alternativa Correta em Destaque -->
-                            <div class="space-y-2">
+                            <div class="space-y-1.5 shrink-0">
                                 <span id="flashcard-verso-heading" tabindex="-1" class="block text-xs font-poppins font-bold uppercase tracking-wide study-stat-dominei focus:outline-none">
                                     Alternativa correta
                                 </span>
-                                <div class="p-4 rounded-xl border-2 questao-option-correct text-theme-primary font-medium space-y-3 min-w-0">
+                                <div class="p-3.5 rounded-xl border-2 questao-option-correct text-theme-primary font-medium space-y-2.5 min-w-0">
                                     <div class="flex items-start gap-3">
                                         <span id="card-correta-letra" class="w-7 h-7 rounded-lg study-correct-letter font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">A</span>
                                         <span id="card-correta-texto" class="flex-1 text-sm sm:text-base leading-relaxed break-words"></span>
@@ -293,7 +320,7 @@
                             </div>
 
                             <!-- Comentário Técnico -->
-                            <div class="p-4 gabarito-comentario-box text-xs sm:text-sm leading-relaxed space-y-2 min-w-0 break-words">
+                            <div class="p-3.5 gabarito-comentario-box text-xs sm:text-sm leading-relaxed space-y-2 min-w-0 break-words">
                                 <div class="inline-flex items-center gap-1.5 font-poppins font-bold text-xs uppercase tracking-wide text-primary">
                                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                         <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
@@ -310,37 +337,7 @@
                 </div>
             </div>
 
-            <!-- Autoavaliação em Linha (Visível no Verso) -->
-            <div id="card-avaliacao-wrap" class="hidden space-y-2">
-                <div class="study-eval-row" role="group" aria-label="Autoavaliação da carta">
-                    <button id="btn-eval-erro" type="button" data-resultado="erro" class="study-eval-btn study-eval-erro min-h-[44px] whitespace-nowrap">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <path d="m15 9-6 6"></path>
-                            <path d="m9 9 6 6"></path>
-                        </svg>
-                        <span>Erro</span>
-                    </button>
-                    <button id="btn-eval-dificil" type="button" data-resultado="dificil" class="study-eval-btn study-eval-dificil min-h-[44px] whitespace-nowrap">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
-                            <path d="M12 9v4"></path>
-                            <path d="M12 17h.01"></path>
-                        </svg>
-                        <span>Difícil</span>
-                    </button>
-                    <button id="btn-eval-dominei" type="button" data-resultado="dominei" class="study-eval-btn study-eval-dominei min-h-[44px] whitespace-nowrap">
-                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <path d="m9 12 2 2 4-4"></path>
-                        </svg>
-                        <span>Dominei</span>
-                    </button>
-                </div>
-                <button id="btn-voltar-config-verso" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button>
-            </div>
-
-            <!-- Navegação / Giro da Carta em Linha -->
+            <!-- Navegação / Giro Ancorados em Posição Fixa -->
             <div class="study-controls-bar" role="group" aria-label="Navegação e giro da pilha">
                 <button id="btn-carta-anterior" type="button" class="btn btn-secondary min-h-[44px] whitespace-nowrap">
                     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -387,6 +384,36 @@
                 </button>
             </div>
 
+            <!-- Espaço Fixo Reservado para Autoavaliação (Errei / Quase / Sei) -->
+            <div id="card-avaliacao-wrap" class="study-eval-slot is-eval-hidden" aria-hidden="true">
+                <div class="study-eval-row" role="group" aria-label="Autoavaliação da carta">
+                    <button id="btn-eval-erro" type="button" data-resultado="erro" class="study-eval-btn study-eval-erro min-h-[44px] whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="m15 9-6 6"></path>
+                            <path d="m9 9 6 6"></path>
+                        </svg>
+                        <span>Errei</span>
+                    </button>
+                    <button id="btn-eval-dificil" type="button" data-resultado="dificil" class="study-eval-btn study-eval-dificil min-h-[44px] whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"></path>
+                            <path d="M12 9v4"></path>
+                            <path d="M12 17h.01"></path>
+                        </svg>
+                        <span>Quase</span>
+                    </button>
+                    <button id="btn-eval-dominei" type="button" data-resultado="dominei" class="study-eval-btn study-eval-dominei min-h-[44px] whitespace-nowrap">
+                        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="m9 12 2 2 4-4"></path>
+                        </svg>
+                        <span>Sei</span>
+                    </button>
+                </div>
+                <button id="btn-voltar-config-verso" type="button" class="hidden" aria-hidden="true" tabindex="-1"></button>
+            </div>
+
             <!-- Ação Secundária Discreta Abaixo -->
             <div class="flex justify-center">
                 <button id="btn-trocar-filtros" type="button" class="btn btn-ghost btn-sm min-h-[44px] whitespace-nowrap">
@@ -401,26 +428,26 @@
 
         </section>
 
-        <!-- Resumo ao Final do Baralho (Modo Foco mantido até gerar novo baralho) -->
+        <!-- Resumo ao Final do Deck (Modo Foco mantido até gerar novo Deck) -->
         <section id="estudos-resumo-final" class="hidden glass-strong rounded-3xl sm:rounded-[2rem] p-6 sm:p-9 border border-theme space-y-6 text-center">
             <div class="space-y-2 max-w-lg mx-auto">
                 <span class="badge badge-success">Rodada concluída</span>
-                <h2 class="font-poppins font-extrabold text-2xl sm:text-3xl text-theme-primary">Resumo da revisão</h2>
+                <h2 class="font-poppins font-extrabold text-2xl sm:text-3xl text-theme-primary">Resumo do Deck</h2>
                 <p id="resumo-final-subtitulo" class="text-sm text-theme-muted"></p>
             </div>
 
             <div class="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-xl mx-auto">
                 <div class="surface-card surface-elevated p-4 text-center">
                     <div id="resumo-count-dominei" class="font-poppins font-extrabold text-2xl sm:text-3xl study-stat-dominei tabular-nums">0</div>
-                    <div class="text-xs font-medium text-theme-muted mt-1">Dominei</div>
+                    <div class="text-xs font-medium text-theme-muted mt-1">Sei</div>
                 </div>
                 <div class="surface-card surface-elevated p-4 text-center">
                     <div id="resumo-count-dificil" class="font-poppins font-extrabold text-2xl sm:text-3xl study-stat-dificil tabular-nums">0</div>
-                    <div class="text-xs font-medium text-theme-muted mt-1">Difícil</div>
+                    <div class="text-xs font-medium text-theme-muted mt-1">Quase</div>
                 </div>
                 <div class="surface-card surface-elevated p-4 text-center">
                     <div id="resumo-count-erro" class="font-poppins font-extrabold text-2xl sm:text-3xl study-stat-erro tabular-nums">0</div>
-                    <div class="text-xs font-medium text-theme-muted mt-1">Erro</div>
+                    <div class="text-xs font-medium text-theme-muted mt-1">Errei</div>
                 </div>
             </div>
 
@@ -435,7 +462,7 @@
                     <span id="btn-revisar-erros-label">Revisar erros</span>
                 </button>
                 <button id="btn-novo-baralho" type="button" class="btn btn-primary min-h-[44px] !px-6 w-full sm:w-auto">
-                    <span>Gerar novo baralho</span>
+                    <span>Voltar aos Decks</span>
                 </button>
                 <a href="./dashboard.html#novo-simulado" class="btn btn-secondary min-h-[44px] !px-5 w-full sm:w-auto">
                     <span>Validar em novo simulado</span>

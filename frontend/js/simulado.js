@@ -451,10 +451,10 @@ function bootstrapSimulado() {
           'Prova gabaritada acima dos 70% exigidos pela banca.';
       } else if (aprovado) {
         resultadoSubtituloEl.textContent =
-          'Você atingiu os 70% exigidos pela banca. Revise os erros restantes no gabarito ou pratique nos flashcards.';
+          'Você atingiu os 70% exigidos pela banca. Revise os erros restantes no gabarito ou treine nos Decks.';
       } else {
         resultadoSubtituloEl.textContent =
-          'Revise o gabarito comentado abaixo e pratique seus erros em flashcards antes da próxima tentativa.';
+          'Revise o gabarito comentado abaixo e treine seus erros nos Decks antes da próxima tentativa.';
       }
     }
 

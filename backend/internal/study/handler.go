@@ -9,13 +9,15 @@ import (
 	"strings"
 
 	"aeronautica-simulados/backend/internal/auth"
+
+	"github.com/go-chi/chi/v5"
 )
 
 const maxStudyBodyBytes int64 = 1 << 20 // 1 MiB
 
 var claimsFromCtx = auth.ClaimsFromContext
 
-// Handler expõe os endpoints HTTP finos de estudos (resumo, geração de flashcards e revisões).
+// Handler expõe os endpoints HTTP finos de estudos (resumo, geração de flashcards, revisões e decks salvos).
 type Handler struct {
 	service *Service
 }
@@ -77,7 +79,7 @@ func (h *Handler) GerarFlashcards(w http.ResponseWriter, r *http.Request) {
 			writeJSONError(w, http.StatusBadRequest, valErr.Message)
 			return
 		}
-		writeJSONError(w, http.StatusInternalServerError, "Erro ao gerar baralho de estudos.")
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao gerar deck de estudos.")
 		return
 	}
 
@@ -114,6 +116,86 @@ func (h *Handler) SalvarRevisao(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, out)
+}
+
+// ListDecks trata GET /api/estudos/decks.
+func (h *Handler) ListDecks(w http.ResponseWriter, r *http.Request) {
+	claims, ok := claimsFromCtx(r.Context())
+	if !ok {
+		writeJSONError(w, http.StatusUnauthorized, "Usuário não autenticado.")
+		return
+	}
+
+	decks, err := h.service.ListDecks(r.Context(), claims.Subject)
+	if err != nil {
+		var valErr *ValidationError
+		if errors.As(err, &valErr) {
+			writeJSONError(w, http.StatusBadRequest, valErr.Message)
+			return
+		}
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao listar seus decks salvos.")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]any{"decks": decks})
+}
+
+// CreateDeck trata POST /api/estudos/decks.
+func (h *Handler) CreateDeck(w http.ResponseWriter, r *http.Request) {
+	claims, ok := claimsFromCtx(r.Context())
+	if !ok {
+		writeJSONError(w, http.StatusUnauthorized, "Usuário não autenticado.")
+		return
+	}
+
+	var req CreateDeckInput
+	if err := decodeStrictJSON(w, r, &req); err != nil {
+		writeJSONError(w, http.StatusBadRequest, "Corpo JSON inválido.")
+		return
+	}
+
+	deck, err := h.service.CreateDeck(r.Context(), claims.Subject, req)
+	if err != nil {
+		var valErr *ValidationError
+		if errors.As(err, &valErr) {
+			writeJSONError(w, http.StatusBadRequest, valErr.Message)
+			return
+		}
+		if errors.Is(err, ErrDeckLimitReached) {
+			writeJSONError(w, http.StatusConflict, "Você já atingiu o limite de 2 decks salvos. Exclua um para criar outro.")
+			return
+		}
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao salvar deck.")
+		return
+	}
+
+	writeJSON(w, http.StatusCreated, deck)
+}
+
+// DeleteDeck trata DELETE /api/estudos/decks/{id}.
+func (h *Handler) DeleteDeck(w http.ResponseWriter, r *http.Request) {
+	claims, ok := claimsFromCtx(r.Context())
+	if !ok {
+		writeJSONError(w, http.StatusUnauthorized, "Usuário não autenticado.")
+		return
+	}
+
+	deckID := chi.URLParam(r, "id")
+	if err := h.service.DeleteDeck(r.Context(), claims.Subject, deckID); err != nil {
+		var valErr *ValidationError
+		if errors.As(err, &valErr) {
+			writeJSONError(w, http.StatusBadRequest, valErr.Message)
+			return
+		}
+		if errors.Is(err, ErrDeckNotFound) {
+			writeJSONError(w, http.StatusNotFound, "Deck não encontrado.")
+			return
+		}
+		writeJSONError(w, http.StatusInternalServerError, "Erro ao excluir deck.")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, map[string]string{"status": "deleted"})
 }
 
 func decodeStrictJSON(w http.ResponseWriter, r *http.Request, dst any) error {
