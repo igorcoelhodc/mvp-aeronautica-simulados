@@ -1,4 +1,4 @@
-// navbar.js — Navbar padronizada, fluida, baseada na sessão e responsiva para todas as páginas
+// navbar.js — Topbar e Bottom Nav padronizadas (.aero-topbar / .aero-bottomnav), responsivas e baseadas na sessão
 
 import { apiRequest, logoutSession } from './api.js';
 import { createIcon } from './icons.js';
@@ -60,7 +60,6 @@ function bindGuardedLink(linkEl, onNavigateCallback = null) {
       return;
     }
 
-    // Cancela sincronamente antes do await para suportar modais assíncronos
     event.preventDefault();
     const targetHref = linkEl.getAttribute('href') || './index.html';
 
@@ -88,17 +87,16 @@ function extractInitials(nome = '') {
 function createBrandLink() {
   const link = document.createElement('a');
   link.href = './index.html';
-  link.className = 'flex items-center gap-2 sm:gap-2.5 group focus:outline-none rounded-xl min-w-0 max-w-full overflow-hidden';
+  link.className =
+    'inline-flex items-center gap-2 sm:gap-2.5 min-h-[44px] group rounded-xl min-w-0 max-w-full overflow-hidden no-underline';
 
-  const iconBox = document.createElement('div');
-  iconBox.className =
-    'w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl shadow-sm flex items-center justify-center transform group-hover:rotate-6 group-hover:scale-105 transition-transform duration-300';
-  iconBox.style.backgroundColor = 'var(--color-primary)';
-  iconBox.style.color = 'var(--text-on-primary)';
+  const iconBox = document.createElement('span');
+  iconBox.className = 'aero-brand-mark';
   iconBox.appendChild(createIcon('airplane', 'w-5 h-5'));
 
   const label = document.createElement('span');
-  label.className = 'font-poppins font-bold text-base sm:text-xl text-carbon tracking-tight min-w-0 truncate';
+  label.className =
+    'font-poppins font-bold text-base sm:text-xl text-theme-primary tracking-tight min-w-0 truncate';
   label.append(document.createTextNode('Aeronáutica'));
 
   const accentWord = document.createElement('span');
@@ -119,13 +117,8 @@ function createNavLink(href, labelText, iconName, isActive, isMobile = false, on
     link.setAttribute('aria-current', 'page');
   }
 
-  if (isMobile) {
-    link.className = isActive
-      ? 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-primary/10 text-primary font-poppins font-semibold text-sm border border-primary/15 min-w-0 max-w-full box-border'
-      : 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-carbon/80 font-medium text-sm hover:bg-primary/5 hover:text-primary transition-colors min-w-0 max-w-full box-border';
-  } else {
-    link.className = isActive ? 'nav-link nav-link-active' : 'nav-link';
-  }
+  link.className = isMobile ? 'aero-mobile-nav-item min-w-0 max-w-full' : 'aero-nav-item';
+  link.dataset.state = isActive ? 'active' : 'idle';
 
   if (iconName) {
     link.appendChild(createIcon(iconName, 'w-4 h-4 shrink-0'));
@@ -144,7 +137,7 @@ function createUserChip(usuario, isCurador) {
   const isInstrutor = usuario?.perfil === 'INSTRUTOR';
   const chip = document.createElement('div');
   chip.className =
-    'inline-flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full surface-card shadow-xs max-w-[240px] min-w-0';
+    'inline-flex items-center gap-2 pl-1.5 pr-3 py-1 min-h-[44px] rounded-full aero-surface max-w-[250px] min-w-0';
 
   const avatar = document.createElement('span');
   avatar.className = isCurador
@@ -153,15 +146,14 @@ function createUserChip(usuario, isCurador) {
   avatar.textContent = extractInitials(usuario.nome);
 
   const nameSpan = document.createElement('span');
-  nameSpan.className = 'text-xs font-semibold text-carbon truncate max-w-[115px] min-w-0';
+  nameSpan.className = 'text-xs font-semibold text-theme-primary truncate max-w-[110px] min-w-0';
   const firstName = String(usuario.nome || '').trim().split(/\s+/)[0] || usuario.nome;
   nameSpan.textContent = firstName;
   nameSpan.title = usuario.nome;
 
   const roleBadge = document.createElement('span');
-  roleBadge.className = isCurador
-    ? 'px-2 py-0.5 rounded-full bg-accent/12 text-accent font-poppins font-bold text-[10px] tracking-wide uppercase shrink-0'
-    : 'px-2 py-0.5 rounded-full bg-primary/10 text-primary font-poppins font-semibold text-[10px] tracking-wide uppercase shrink-0';
+  roleBadge.className = 'aero-badge shrink-0';
+  roleBadge.dataset.variant = isCurador ? 'accent' : 'active';
   roleBadge.textContent = isAdmin ? 'Admin' : isInstrutor ? 'Instrutor' : 'Aluno';
 
   chip.append(avatar, nameSpan, roleBadge);
@@ -178,20 +170,19 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   const nav = document.createElement('nav');
   nav.id = 'navbar';
   nav.setAttribute('aria-label', 'Navegação principal');
-  nav.className = isLanding
-    ? 'navbar-shell fixed top-0 left-0 right-0 w-full max-w-full box-border z-50 py-3.5 sm:py-4'
-    : 'navbar-shell fixed top-0 left-0 right-0 w-full max-w-full box-border z-50 py-2.5 navbar-scrolled';
+  nav.className = 'aero-topbar';
+  nav.dataset.landing = String(isLanding);
+  nav.dataset.scrolled = String(!isLanding);
 
   const inner = document.createElement('div');
   inner.className =
-    'w-full max-w-7xl mx-auto px-3 sm:px-6 flex justify-between items-center gap-2 sm:gap-4 min-w-0 box-border';
+    'aero-shell flex justify-between items-center gap-2 sm:gap-4 min-w-0';
 
   const brand = createBrandLink();
 
-  // Links centrais (Desktop — estritamente ocultos em mobile)
+  // Links centrais (Desktop)
   const desktopLinks = document.createElement('div');
-  desktopLinks.className =
-    'hidden md:flex items-center gap-1.5 px-2 py-1 rounded-full bg-theme-muted border border-theme min-w-0';
+  desktopLinks.className = 'hidden md:inline-flex aero-nav-pill min-w-0';
 
   desktopLinks.appendChild(
     createNavLink('./index.html', 'Início', 'home', activePage === 'index', false)
@@ -227,13 +218,19 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
   if (isCurador) {
     desktopLinks.appendChild(
-      createNavLink('./admin.html', isAdmin ? 'Administração' : 'Questões', 'shield', activePage === 'admin', false)
+      createNavLink(
+        './admin.html',
+        isAdmin ? 'Administração' : 'Questões',
+        'shield',
+        activePage === 'admin',
+        false
+      )
     );
   }
 
-  // Ações à direita (Desktop — estritamente ocultas em mobile)
+  // Ações à direita (Desktop)
   const desktopActions = document.createElement('div');
-  desktopActions.className = 'hidden md:flex items-center gap-2.5 min-w-0';
+  desktopActions.className = 'hidden md:flex items-center gap-2 min-w-0';
 
   const handleLogout = () => {
     guardAction(async () => {
@@ -247,7 +244,9 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     const themeBtn = document.createElement('button');
     themeBtn.type = 'button';
-    themeBtn.className = 'btn btn-secondary btn-sm !rounded-full';
+    themeBtn.className = 'aero-btn !rounded-full';
+    themeBtn.dataset.variant = 'secondary';
+    themeBtn.dataset.size = 'sm';
     themeBtn.setAttribute('aria-label', 'Aparência');
     themeBtn.dataset.tour = 'menu-aparencia';
     themeBtn.append(createIcon('palette', 'w-4 h-4'), document.createTextNode('Aparência'));
@@ -255,7 +254,9 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     const logoutBtn = document.createElement('button');
     logoutBtn.type = 'button';
-    logoutBtn.className = 'btn btn-danger btn-sm !rounded-full';
+    logoutBtn.className = 'aero-btn !rounded-full';
+    logoutBtn.dataset.variant = 'danger';
+    logoutBtn.dataset.size = 'sm';
     logoutBtn.append(createIcon('logout', 'w-4 h-4'), document.createTextNode('Sair'));
     logoutBtn.addEventListener('click', handleLogout);
 
@@ -263,44 +264,45 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   } else {
     const authBtn = document.createElement('a');
     authBtn.href = './login.html';
-    authBtn.className =
-      activePage === 'login'
-        ? 'btn btn-primary btn-sm !rounded-full !px-5'
-        : 'btn btn-accent btn-sm !rounded-full !px-5';
+    authBtn.className = 'aero-btn !rounded-full !px-5';
+    authBtn.dataset.variant = activePage === 'login' ? 'primary' : 'accent';
+    authBtn.dataset.size = 'sm';
     authBtn.append(createIcon('login', 'w-4 h-4'), document.createTextNode('Entrar / Cadastrar'));
     bindGuardedLink(authBtn);
     desktopActions.appendChild(authBtn);
   }
 
-  // Botão hambúrguer (Mobile — único item com shrink-0 na barra mobile)
+  // Botão hambúrguer (Mobile — alvo >= 44x44px)
   const mobileBtn = document.createElement('button');
   mobileBtn.id = 'mobile-menu-btn';
   mobileBtn.type = 'button';
   mobileBtn.setAttribute('aria-label', 'Abrir menu de navegação');
   mobileBtn.setAttribute('aria-expanded', 'false');
   mobileBtn.setAttribute('aria-controls', 'mobile-menu');
-  mobileBtn.className =
-    'md:hidden shrink-0 w-10 h-10 rounded-xl surface-card text-carbon hover:text-primary flex items-center justify-center transition-colors';
+  mobileBtn.className = 'md:hidden aero-icon-btn';
+  mobileBtn.dataset.variant = 'surface';
   mobileBtn.appendChild(createIcon('menu', 'w-5 h-5'));
 
   inner.append(brand, desktopLinks, desktopActions, mobileBtn);
 
-  // Drawer Mobile animado (sem estourar clientWidth)
+  // Drawer Mobile animado
   const mobileMenu = document.createElement('div');
   mobileMenu.id = 'mobile-menu';
   mobileMenu.className =
-    'mobile-nav-drawer md:hidden absolute top-full left-0 right-0 w-full max-w-full overflow-x-hidden box-border glass-strong border-t border-carbon/10 shadow-xl';
+    'mobile-nav-drawer md:hidden absolute top-full left-0 right-0 w-full max-w-full overflow-x-hidden box-border';
 
   const mobileMenuInner = document.createElement('div');
-  mobileMenuInner.className =
-    'w-full max-w-7xl mx-auto px-3 sm:px-6 py-4 flex flex-col gap-1.5 min-w-0 box-border';
+  mobileMenuInner.className = 'aero-shell py-4 flex flex-col gap-1.5 min-w-0';
 
   let isMenuOpen = false;
   const setMobileMenuState = (open) => {
     isMenuOpen = open;
     mobileMenu.classList.toggle('is-open', open);
     mobileBtn.setAttribute('aria-expanded', String(open));
-    mobileBtn.setAttribute('aria-label', open ? 'Fechar menu de navegação' : 'Abrir menu de navegação');
+    mobileBtn.setAttribute(
+      'aria-label',
+      open ? 'Fechar menu de navegação' : 'Abrir menu de navegação'
+    );
     mobileBtn.replaceChildren(createIcon(open ? 'x' : 'menu', 'w-5 h-5'));
   };
 
@@ -342,16 +344,28 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
   if (isCurador) {
     mobileMenuInner.appendChild(
-      createNavLink('./admin.html', isAdmin ? 'Administração' : 'Questões', 'shield', activePage === 'admin', true, closeMobileMenu)
+      createNavLink(
+        './admin.html',
+        isAdmin ? 'Administração' : 'Questões',
+        'shield',
+        activePage === 'admin',
+        true,
+        closeMobileMenu
+      )
     );
   }
 
   if (isAuthenticated) {
     const mobileThemeBtn = document.createElement('button');
     mobileThemeBtn.type = 'button';
-    mobileThemeBtn.className = 'btn btn-ghost btn-sm w-full justify-start text-carbon';
+    mobileThemeBtn.className = 'aero-btn w-full justify-start';
+    mobileThemeBtn.dataset.variant = 'ghost';
+    mobileThemeBtn.dataset.size = 'sm';
     mobileThemeBtn.dataset.tour = 'menu-aparencia';
-    mobileThemeBtn.append(createIcon('palette', 'w-4 h-4 shrink-0'), document.createTextNode('Aparência'));
+    mobileThemeBtn.append(
+      createIcon('palette', 'w-4 h-4 shrink-0'),
+      document.createTextNode('Aparência')
+    );
     mobileThemeBtn.addEventListener('click', () => {
       closeMobileMenu();
       openThemeModal();
@@ -360,8 +374,13 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     const mobileInstallBtn = document.createElement('button');
     mobileInstallBtn.type = 'button';
-    mobileInstallBtn.className = 'btn btn-ghost btn-sm w-full justify-start text-primary hidden';
-    mobileInstallBtn.append(createIcon('airplane', 'w-4 h-4 shrink-0'), document.createTextNode('Instalar aplicativo'));
+    mobileInstallBtn.className = 'aero-btn w-full justify-start text-primary hidden';
+    mobileInstallBtn.dataset.variant = 'ghost';
+    mobileInstallBtn.dataset.size = 'sm';
+    mobileInstallBtn.append(
+      createIcon('airplane', 'w-4 h-4 shrink-0'),
+      document.createTextNode('Instalar aplicativo')
+    );
     mobileInstallBtn.addEventListener('click', async () => {
       closeMobileMenu();
       await triggerPwaInstall();
@@ -373,26 +392,26 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     const mobileUserRow = document.createElement('div');
     mobileUserRow.className =
-      'mt-2 pt-3 border-t border-carbon/10 flex items-center justify-between gap-2.5 min-w-0 max-w-full box-border';
+      'mt-2 pt-3 border-t border-theme flex items-center justify-between gap-2.5 min-w-0 max-w-full box-border';
 
     const userMeta = document.createElement('div');
     userMeta.className = 'flex items-center gap-2.5 min-w-0 flex-1 overflow-hidden';
 
     const avatar = document.createElement('span');
     avatar.className = isCurador
-      ? 'w-8 h-8 rounded-full bg-accent/15 text-accent font-poppins font-bold text-xs flex items-center justify-center shrink-0'
-      : 'w-8 h-8 rounded-full bg-primary/12 text-primary font-poppins font-bold text-xs flex items-center justify-center shrink-0';
+      ? 'w-9 h-9 rounded-full bg-accent/15 text-accent font-poppins font-bold text-xs flex items-center justify-center shrink-0'
+      : 'w-9 h-9 rounded-full bg-primary/12 text-primary font-poppins font-bold text-xs flex items-center justify-center shrink-0';
     avatar.textContent = extractInitials(usuario.nome);
 
     const textCol = document.createElement('div');
     textCol.className = 'min-w-0 flex-1 overflow-hidden';
 
     const uName = document.createElement('p');
-    uName.className = 'text-sm font-semibold text-carbon truncate';
+    uName.className = 'text-sm font-semibold text-theme-primary truncate';
     uName.textContent = usuario.nome;
 
     const uRole = document.createElement('p');
-    uRole.className = 'text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/55 truncate';
+    uRole.className = 'text-xs font-poppins font-semibold uppercase tracking-wide text-theme-subtle truncate';
     uRole.textContent = isAdmin ? 'Administrador' : isInstrutor ? 'Instrutor' : 'Aluno';
 
     textCol.append(uName, uRole);
@@ -400,7 +419,9 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     const mobileLogoutBtn = document.createElement('button');
     mobileLogoutBtn.type = 'button';
-    mobileLogoutBtn.className = 'btn btn-danger btn-sm shrink-0';
+    mobileLogoutBtn.className = 'aero-btn shrink-0';
+    mobileLogoutBtn.dataset.variant = 'danger';
+    mobileLogoutBtn.dataset.size = 'sm';
     mobileLogoutBtn.append(createIcon('logout', 'w-4 h-4 shrink-0'), document.createTextNode('Sair'));
     mobileLogoutBtn.addEventListener('click', () => {
       closeMobileMenu();
@@ -412,11 +433,11 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     const mobileLegalRow = document.createElement('div');
     mobileLegalRow.className =
-      'pt-2 flex items-center justify-center gap-4 text-xs text-carbon/60';
+      'pt-1 flex items-center justify-center gap-4 text-xs text-theme-subtle';
 
     const termosLink = document.createElement('a');
     termosLink.href = './termos.html';
-    termosLink.className = 'hover:text-primary transition-colors py-1';
+    termosLink.className = 'inline-flex items-center min-h-[44px] px-2 hover:text-primary transition-colors';
     termosLink.textContent = 'Termos';
     bindGuardedLink(termosLink, closeMobileMenu);
 
@@ -426,7 +447,7 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     const privLink = document.createElement('a');
     privLink.href = './privacidade.html';
-    privLink.className = 'hover:text-primary transition-colors py-1';
+    privLink.className = 'inline-flex items-center min-h-[44px] px-2 hover:text-primary transition-colors';
     privLink.textContent = 'Privacidade';
     bindGuardedLink(privLink, closeMobileMenu);
 
@@ -435,7 +456,8 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   } else {
     const mobileAuthLink = document.createElement('a');
     mobileAuthLink.href = './login.html';
-    mobileAuthLink.className = 'btn btn-accent w-full max-w-full min-w-0 box-border mt-2';
+    mobileAuthLink.className = 'aero-btn w-full max-w-full min-w-0 box-border mt-2';
+    mobileAuthLink.dataset.variant = 'accent';
     const authText = document.createElement('span');
     authText.className = 'min-w-0 truncate';
     authText.textContent = 'Entrar / Cadastrar';
@@ -472,20 +494,16 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     const startHidden =
       bottomNavHiddenOverride !== null ? bottomNavHiddenOverride : activePage === 'simulado';
 
-    bottomNav.className = `md:hidden fixed bottom-0 inset-x-0 z-40 surface-elevated border-t border-theme shadow-lg${
-      startHidden ? ' hidden' : ''
-    }`;
-    bottomNav.style.paddingBottom = 'env(safe-area-inset-bottom)';
+    bottomNav.className = `md:hidden aero-bottomnav${startHidden ? ' hidden' : ''}`;
 
     const grid = document.createElement('div');
-    grid.className = 'grid grid-cols-4 h-16 max-w-lg mx-auto px-1.5';
+    grid.className = 'grid grid-cols-4 h-16 max-w-lg mx-auto px-1.5 items-center';
 
     const createBottomTab = (href, label, iconName, isActive, tourId = '') => {
       const tab = document.createElement('a');
       tab.href = href;
-      tab.className = `flex flex-col items-center justify-center gap-1 min-h-[44px] rounded-lg text-[11px] font-poppins font-semibold transition-colors ${
-        isActive ? 'text-primary' : 'text-carbon/65 hover:text-primary'
-      }`;
+      tab.className = 'aero-bottomnav-item';
+      tab.dataset.state = isActive ? 'active' : 'idle';
       if (isActive) tab.setAttribute('aria-current', 'page');
       if (tourId) tab.dataset.tour = tourId;
 
@@ -519,7 +537,12 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
     if (isCurador) {
       grid.appendChild(
-        createBottomTab('./admin.html', isAdmin ? 'Admin' : 'Questões', 'shield', activePage === 'admin')
+        createBottomTab(
+          './admin.html',
+          isAdmin ? 'Admin' : 'Questões',
+          'shield',
+          activePage === 'admin'
+        )
       );
     } else {
       grid.appendChild(
@@ -540,12 +563,9 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
   activeScrollHandler = () => {
     const scrolled = window.scrollY > 16;
     if (isLanding) {
-      nav.classList.toggle('navbar-scrolled', scrolled);
-      nav.classList.toggle('py-2.5', scrolled);
-      nav.classList.toggle('py-3.5', !scrolled);
-      nav.classList.toggle('sm:py-4', !scrolled);
+      nav.dataset.scrolled = String(scrolled);
     } else {
-      nav.classList.toggle('shadow-md', scrolled);
+      nav.dataset.scrolled = 'true';
     }
   };
   window.addEventListener('scroll', activeScrollHandler, { passive: true });
@@ -598,13 +618,20 @@ export async function initNavbar(preloadedUser = undefined) {
   }
 }
 
-function bootstrapSharedHeader() {
-  initNavbar();
-  initTelemetry();
+function autoBootNavbar() {
+  const mountEl = document.getElementById('app-navbar');
+  if (!mountEl) return;
+  const page = detectActivePage(mountEl);
+
+  initTelemetry(page);
+
+  if (page === 'index' || page === 'login' || page === 'termos' || page === 'privacidade') {
+    initNavbar();
+  }
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bootstrapSharedHeader);
+  document.addEventListener('DOMContentLoaded', autoBootNavbar);
 } else {
-  bootstrapSharedHeader();
+  autoBootNavbar();
 }

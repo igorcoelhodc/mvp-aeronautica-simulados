@@ -32,23 +32,23 @@ export function createMirroredPagination({
     const wrap = document.createElement('div');
     wrap.className =
       position === 'top'
-        ? 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-carbon/8 min-w-0'
-        : 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-carbon/8 min-w-0';
+        ? 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-theme min-w-0'
+        : 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-theme min-w-0';
 
     const infoEl = document.createElement('p');
-    infoEl.className = 'text-xs sm:text-sm font-medium text-carbon/70 tabular-nums';
+    infoEl.className = 'text-xs sm:text-sm font-medium text-theme-muted tabular-nums m-0';
 
     const controls = document.createElement('div');
     controls.className = 'flex flex-wrap items-center gap-2 min-w-0';
 
     const sizeWrap = document.createElement('label');
-    sizeWrap.className = 'inline-flex items-center gap-2 text-xs font-poppins font-semibold text-carbon/70';
+    sizeWrap.className = 'inline-flex items-center gap-2 text-xs font-poppins font-semibold text-theme-muted';
 
     const sizeText = document.createElement('span');
     sizeText.textContent = 'Por página:';
 
     const sizeSelect = document.createElement('select');
-    sizeSelect.className = 'input-field !w-auto min-h-[44px] !py-1.5 !px-3 !text-sm';
+    sizeSelect.className = 'aero-select !w-auto !py-1.5 !px-3 tabular-nums';
     sizeSelect.setAttribute('aria-label', 'Selecionar itens por página');
     normalizedSizes.forEach((sz) => {
       const opt = document.createElement('option');
@@ -65,13 +65,17 @@ export function createMirroredPagination({
 
     const prevBtn = document.createElement('button');
     prevBtn.type = 'button';
-    prevBtn.className = 'btn btn-secondary btn-sm min-h-[44px] flex-1 sm:flex-initial !px-3.5';
+    prevBtn.className = 'aero-btn flex-1 sm:flex-initial !px-3.5';
+    prevBtn.dataset.variant = 'secondary';
+    prevBtn.dataset.size = 'sm';
     prevBtn.setAttribute('aria-label', 'Página anterior');
     prevBtn.textContent = 'Anterior';
 
     const nextBtn = document.createElement('button');
     nextBtn.type = 'button';
-    nextBtn.className = 'btn btn-secondary btn-sm min-h-[44px] flex-1 sm:flex-initial !px-3.5';
+    nextBtn.className = 'aero-btn flex-1 sm:flex-initial !px-3.5';
+    nextBtn.dataset.variant = 'secondary';
+    nextBtn.dataset.size = 'sm';
     nextBtn.setAttribute('aria-label', 'Próxima página');
     nextBtn.textContent = 'Próxima';
 

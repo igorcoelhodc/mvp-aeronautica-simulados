@@ -1,4 +1,4 @@
-// icons.js — Iconografia vetorial padronizada (24x24, stroke 1.75) e utilitários visuais seguros (DOM puro)
+// icons.js — Iconografia vetorial padronizada (24x24, stroke 1.75) e utilitários visuais seguros (DOM puro, zero cores hardcoded)
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -267,43 +267,26 @@ export function renderFeedbackBanner(el, message, type = 'error') {
   if (!el) return;
 
   if (!message) {
-    el.classList.add('hidden');
+    el.className = 'hidden';
     el.replaceChildren();
     return;
   }
 
-  el.classList.remove(
-    'hidden',
-    'feedback-banner-error',
-    'feedback-banner-success',
-    'feedback-banner-warning',
-    'feedback-banner-info',
-    'bg-red-50',
-    'text-red-700',
-    'border-red-200',
-    'bg-emerald-50',
-    'text-emerald-700',
-    'border-emerald-200',
-    'bg-amber-50',
-    'text-amber-800',
-    'border-amber-200'
-  );
-  el.classList.add('feedback-banner');
+  let variantClass = 'feedback-banner-error';
+  let iconName = 'x-circle';
 
-  let iconName = 'alert-triangle';
   if (type === 'success') {
-    el.classList.add('feedback-banner-success');
+    variantClass = 'feedback-banner-success';
     iconName = 'check-circle';
   } else if (type === 'warning') {
-    el.classList.add('feedback-banner-warning');
+    variantClass = 'feedback-banner-warning';
     iconName = 'alert-triangle';
   } else if (type === 'info') {
-    el.classList.add('feedback-banner-info');
+    variantClass = 'feedback-banner-info';
     iconName = 'info';
-  } else {
-    el.classList.add('feedback-banner-error');
-    iconName = 'x-circle';
   }
+
+  el.className = `feedback-banner ${variantClass}`;
 
   const iconEl = createIcon(iconName, 'w-5 h-5 shrink-0 mt-0.5');
   const textSpan = document.createElement('span');
@@ -314,7 +297,7 @@ export function renderFeedbackBanner(el, message, type = 'error') {
 }
 
 /**
- * Adiciona botão mostrar/ocultar senha em qualquer input[type="password"] de forma idempotente.
+ * Adiciona botão mostrar/ocultar senha (>= 44x44px) em qualquer input[type="password"] de forma idempotente.
  */
 export function attachPasswordToggle(inputEl) {
   if (!inputEl || inputEl.dataset.passwordToggleBound === '1') {
@@ -377,36 +360,36 @@ export function showToast(message, type = 'info', duration = 3800) {
   card.setAttribute('role', 'status');
 
   let iconName = 'info';
-  let iconColorClass = 'text-primary';
+  let iconColorClass = 'aero-toast-icon-active';
   let variantClass = 'toast-card-info';
 
   if (type === 'success') {
     iconName = 'check-circle';
-    iconColorClass = 'text-emerald-600';
+    iconColorClass = 'aero-toast-icon-nominal';
     variantClass = 'toast-card-success';
   } else if (type === 'error') {
     iconName = 'x-circle';
-    iconColorClass = 'text-red-600';
+    iconColorClass = 'aero-toast-icon-warning';
     variantClass = 'toast-card-error';
   } else if (type === 'warning') {
     iconName = 'alert-triangle';
-    iconColorClass = 'text-amber-600';
+    iconColorClass = 'aero-toast-icon-caution';
     variantClass = 'toast-card-warning';
   }
 
-  card.className = `toast-card ${variantClass}`;
+  card.className = `aero-toast ${variantClass}`;
 
   const iconWrap = document.createElement('span');
-  iconWrap.className = `shrink-0 mt-0.5 ${iconColorClass}`;
+  iconWrap.className = `shrink-0 ${iconColorClass}`;
   iconWrap.appendChild(createIcon(iconName, 'w-5 h-5'));
 
   const msgEl = document.createElement('p');
-  msgEl.className = 'flex-1 text-carbon m-0';
+  msgEl.className = 'flex-1 text-theme-primary m-0';
   msgEl.textContent = message;
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
-  closeBtn.className = 'shrink-0 text-carbon/40 hover:text-carbon transition-colors p-0.5 rounded';
+  closeBtn.className = 'aero-icon-btn -mr-2';
   closeBtn.setAttribute('aria-label', 'Fechar notificação');
   closeBtn.appendChild(createIcon('x', 'w-4 h-4'));
 
@@ -417,7 +400,7 @@ export function showToast(message, type = 'info', duration = 3800) {
     card.classList.add('is-leaving');
     window.setTimeout(() => {
       card.remove();
-    }, 190);
+    }, 160);
   };
 
   closeBtn.addEventListener('click', dismiss);
@@ -431,20 +414,24 @@ export function showToast(message, type = 'info', duration = 3800) {
 
 /**
  * Modal de Confirmação acessível (substitui window.confirm nativo).
- * Garante instância única, fecha com Escape/backdrop resolvendo false e limpa DOM + listeners.
  */
 let activeConfirmCleanup = null;
 
 export function confirmAction({
   title = 'Confirmar ação',
   message = 'Deseja realmente prosseguir?',
-  confirmText = 'Confirmar',
+  confirmText = '',
+  confirmLabel = '',
   cancelText = 'Cancelar',
   variant = 'primary',
+  danger = false,
 } = {}) {
   if (typeof activeConfirmCleanup === 'function') {
     activeConfirmCleanup(false);
   }
+
+  const resolvedConfirmText = confirmText || confirmLabel || 'Confirmar';
+  const resolvedVariant = danger ? 'danger' : variant;
 
   return new Promise((resolve) => {
     const previouslyFocused = document.activeElement;
@@ -453,38 +440,33 @@ export function confirmAction({
     backdrop.setAttribute('role', 'dialog');
     backdrop.setAttribute('aria-modal', 'true');
     backdrop.setAttribute('aria-labelledby', 'aero-confirm-title');
-    backdrop.className =
-      'fixed inset-0 z-[150] bg-carbon/70 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 modal-backdrop-anim';
+    backdrop.className = 'aero-modal-backdrop z-[150] modal-backdrop-anim';
 
     const panel = document.createElement('div');
-    panel.className =
-      'relative w-full max-w-md glass-strong rounded-[1.75rem] p-6 sm:p-7 shadow-2xl border border-white/80 space-y-4 modal-panel-anim';
+    panel.className = 'aero-modal max-w-md space-y-5 modal-panel-anim';
 
     const header = document.createElement('div');
     header.className = 'flex items-start gap-3.5';
 
     const iconBadge = document.createElement('div');
-    const isDanger = variant === 'danger';
-    const isWarning = variant === 'warning';
-    iconBadge.className = isDanger
-      ? 'w-11 h-11 rounded-2xl bg-red-50 text-red-600 border border-red-100 flex items-center justify-center shrink-0'
-      : isWarning
-        ? 'w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 border border-amber-100 flex items-center justify-center shrink-0'
-        : 'w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0';
+    const isDanger = resolvedVariant === 'danger';
+    const isWarning = resolvedVariant === 'warning';
+    iconBadge.className = 'aero-confirm-icon';
+    iconBadge.dataset.variant = isDanger ? 'danger' : isWarning ? 'warning' : 'active';
     iconBadge.appendChild(
       createIcon(isDanger || isWarning ? 'alert-triangle' : 'info', 'w-5 h-5')
     );
 
     const textCol = document.createElement('div');
-    textCol.className = 'space-y-1 flex-1';
+    textCol.className = 'space-y-1 flex-1 min-w-0';
 
     const titleEl = document.createElement('h3');
     titleEl.id = 'aero-confirm-title';
-    titleEl.className = 'font-poppins font-bold text-lg text-carbon leading-snug';
+    titleEl.className = 'font-poppins font-bold text-lg text-theme-primary leading-snug';
     titleEl.textContent = title;
 
     const msgEl = document.createElement('p');
-    msgEl.className = 'text-sm text-carbon/75 leading-relaxed';
+    msgEl.className = 'text-sm text-theme-muted leading-relaxed';
     msgEl.textContent = message;
 
     textCol.append(titleEl, msgEl);
@@ -495,17 +477,19 @@ export function confirmAction({
 
     const cancelBtn = document.createElement('button');
     cancelBtn.type = 'button';
-    cancelBtn.className = 'btn btn-secondary';
+    cancelBtn.className = 'aero-btn';
+    cancelBtn.dataset.variant = 'secondary';
     cancelBtn.textContent = cancelText;
 
     const confirmBtn = document.createElement('button');
     confirmBtn.type = 'button';
-    confirmBtn.className = isDanger
-      ? 'btn btn-danger-solid'
+    confirmBtn.className = 'aero-btn';
+    confirmBtn.dataset.variant = isDanger
+      ? 'danger-solid'
       : isWarning
-        ? 'btn btn-accent'
-        : 'btn btn-primary';
-    confirmBtn.textContent = confirmText;
+        ? 'accent'
+        : 'primary';
+    confirmBtn.textContent = resolvedConfirmText;
 
     actions.append(cancelBtn, confirmBtn);
     panel.append(header, actions);

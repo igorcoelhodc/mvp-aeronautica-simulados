@@ -1,4 +1,4 @@
-// footer.js — Rodapé padronizado e refinado compartilhado entre todas as páginas (DOM seguro + SVGs)
+// footer.js — Rodapé semântico (.aero-footer) compartilhado entre todas as páginas (zero cores hardcoded)
 
 import { createIcon } from './icons.js';
 
@@ -6,12 +6,10 @@ function createFooterLink(href, labelText, iconName = '') {
   const li = document.createElement('li');
   const a = document.createElement('a');
   a.href = href;
-  a.className = iconName
-    ? 'inline-flex items-center gap-2 text-white/65 hover:text-secondary transition-colors duration-200'
-    : 'inline-flex items-center text-white/65 hover:text-white transition-colors duration-200';
+  a.className = 'aero-footer-link';
 
   if (iconName) {
-    a.appendChild(createIcon(iconName, 'w-4 h-4 text-primary shrink-0'));
+    a.appendChild(createIcon(iconName, 'w-4 h-4 shrink-0 aero-footer-brand-accent'));
   }
   a.appendChild(document.createTextNode(labelText));
   li.appendChild(a);
@@ -29,15 +27,11 @@ export function initFooter() {
     path.endsWith('/simulado.html') ||
     path.endsWith('/admin.html');
 
-  mountEl.className =
-    `w-full bg-[#1E2B38] text-white pt-14 pb-8 border-t border-white/10 relative z-20 mt-auto${
-      isAppShell ? ' footer-app-shell' : ''
-    }`;
+  mountEl.className = `aero-footer${isAppShell ? ' footer-app-shell' : ''}`;
 
   const container = document.createElement('div');
-  container.className = 'max-w-7xl mx-auto px-4 sm:px-6';
+  container.className = 'aero-shell';
 
-  // Grid principal (12 colunas em md+ para equilíbrio visual)
   const grid = document.createElement('div');
   grid.className = 'grid grid-cols-1 md:grid-cols-12 gap-10 pb-10';
 
@@ -47,28 +41,27 @@ export function initFooter() {
 
   const brandLink = document.createElement('a');
   brandLink.href = './index.html';
-  brandLink.className = 'inline-flex items-center gap-2.5 group';
+  brandLink.className = 'inline-flex items-center gap-2.5 min-h-[44px] group no-underline';
 
   const iconBadge = document.createElement('span');
-  iconBadge.className =
-    'w-9 h-9 rounded-xl bg-primary/20 border border-primary/30 text-secondary flex items-center justify-center group-hover:scale-105 transition-transform';
+  iconBadge.className = 'aero-footer-brand-badge';
   iconBadge.appendChild(createIcon('airplane', 'w-5 h-5'));
 
   const brandName = document.createElement('span');
-  brandName.className = 'font-poppins font-bold text-xl text-white tracking-tight';
+  brandName.className = 'font-poppins font-bold text-xl tracking-tight';
   brandName.append(document.createTextNode('Aeronáutica'));
 
   const brandHighlight = document.createElement('span');
-  brandHighlight.className = 'text-secondary ml-0.5';
+  brandHighlight.className = 'aero-footer-brand-accent ml-0.5';
   brandHighlight.textContent = 'Simulados';
   brandName.appendChild(brandHighlight);
 
   brandLink.append(iconBadge, brandName);
 
   const desc = document.createElement('p');
-  desc.className = 'text-white/60 text-sm max-w-md leading-relaxed';
+  desc.className = 'aero-footer-muted text-sm max-w-md leading-relaxed';
   desc.textContent =
-    'Simulados preparatórios para provas teóricas da ANAC (PP, PC, PLA, IFR e MMA).';
+    'Simulados preparatórios e Decks de revisão para provas teóricas da ANAC e Ground School de aeronaves.';
 
   brandCol.append(brandLink, desc);
 
@@ -77,12 +70,11 @@ export function initFooter() {
   platCol.className = 'md:col-span-3';
 
   const platTitle = document.createElement('h4');
-  platTitle.className =
-    'font-poppins font-semibold text-xs uppercase tracking-wider text-white/90 mb-4';
+  platTitle.className = 'aero-footer-heading';
   platTitle.textContent = 'Plataforma';
 
   const platList = document.createElement('ul');
-  platList.className = 'space-y-2.5 text-sm';
+  platList.className = 'space-y-1.5 text-sm list-none p-0 m-0';
   platList.append(
     createFooterLink('./index.html', 'Início'),
     createFooterLink('./login.html', 'Entrar ou criar conta'),
@@ -96,12 +88,11 @@ export function initFooter() {
   contactCol.className = 'md:col-span-3';
 
   const contactTitle = document.createElement('h4');
-  contactTitle.className =
-    'font-poppins font-semibold text-xs uppercase tracking-wider text-white/90 mb-4';
+  contactTitle.className = 'aero-footer-heading';
   contactTitle.textContent = 'Contato';
 
   const contactList = document.createElement('ul');
-  contactList.className = 'space-y-2.5 text-sm';
+  contactList.className = 'space-y-1.5 text-sm list-none p-0 m-0';
   contactList.append(
     createFooterLink(
       'mailto:ola@aeronauticasimulados.com.br',
@@ -114,34 +105,34 @@ export function initFooter() {
 
   grid.append(brandCol, platCol, contactCol);
 
-  // Barra inferior com separador sutil
+  // Barra inferior
   const bottomBar = document.createElement('div');
   bottomBar.className =
-    'border-t border-white/10 pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-white/45';
+    'aero-footer-divider pt-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs aero-footer-muted';
 
   const copy = document.createElement('p');
-  copy.className = 'inline-flex items-center flex-wrap justify-center sm:justify-start gap-1.5';
+  copy.className = 'inline-flex items-center flex-wrap justify-center sm:justify-start gap-1.5 m-0';
   copy.append(
     document.createTextNode('© 2026 Aeronáutica Simulados • Feito com'),
-    createIcon('heart', 'w-3.5 h-3.5 text-accent inline-block'),
+    createIcon('heart', 'w-3.5 h-3.5 aero-footer-brand-accent inline-block'),
     document.createTextNode('em Goiânia, Brasil.')
   );
 
   const legal = document.createElement('div');
-  legal.className = 'flex items-center gap-5';
+  legal.className = 'flex items-center gap-4';
 
   const termos = document.createElement('a');
   termos.href = './termos.html';
-  termos.className = 'hover:text-white/85 transition-colors';
+  termos.className = 'aero-footer-link min-h-[44px]';
   termos.textContent = 'Termos de Uso';
 
   const dot = document.createElement('span');
-  dot.className = 'text-white/20';
+  dot.setAttribute('aria-hidden', 'true');
   dot.textContent = '•';
 
   const privacidade = document.createElement('a');
   privacidade.href = './privacidade.html';
-  privacidade.className = 'hover:text-white/85 transition-colors';
+  privacidade.className = 'aero-footer-link min-h-[44px]';
   privacidade.textContent = 'Política de Privacidade';
 
   legal.append(termos, dot, privacidade);
