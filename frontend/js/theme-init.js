@@ -1,8 +1,8 @@
 (function () {
   var THEME_COLORS = {
-    padrao: '#1E88E5',
-    noturna: '#0F172A',
-    radar: '#059669',
+    padrao: '#0B6BCB',
+    noturna: '#0B111B',
+    radar: '#047857',
     patrouille: '#1D4ED8',
     fumaca: '#15803D',
   };
@@ -13,7 +13,7 @@
     if (stored && Object.prototype.hasOwnProperty.call(THEME_COLORS, stored)) {
       slug = stored;
     }
-  } catch (e) {
+  } catch (_e) {
     slug = 'padrao';
   }
 

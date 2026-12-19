@@ -250,7 +250,6 @@
       ? 'aa-novidades-panel space-y-5'
       : 'aa-novidades-panel space-y-5 modal-panel-anim';
 
-    // Cabeçalho
     var header = document.createElement('div');
     header.className = 'flex items-start justify-between gap-3';
 
@@ -258,7 +257,8 @@
     titleGroup.className = 'space-y-1.5';
 
     var badge = document.createElement('span');
-    badge.className = 'badge badge-primary';
+    badge.className = 'aero-badge';
+    badge.dataset.variant = 'active';
     badge.append(
       createSvgIcon('sparkles', 'w-3.5 h-3.5'),
       document.createTextNode('Novidades na plataforma')
@@ -279,16 +279,15 @@
     var closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.setAttribute('aria-label', 'Fechar novidades');
-    closeBtn.className = 'btn btn-ghost btn-sm min-h-[44px] min-w-[44px] shrink-0';
+    closeBtn.className = 'aero-icon-btn';
     closeBtn.appendChild(createSvgIcon('x', 'w-5 h-5'));
 
     header.append(titleGroup, closeBtn);
 
-    // Lista escaneável dos 2 recursos
     var cardsList = document.createElement('div');
     cardsList.className = 'space-y-3';
 
-    // Item 1: Flashcards Active Recall
+    // Item 1: Decks Active Recall
     var cardStudy = document.createElement('div');
     cardStudy.className = 'aa-novidades-card';
 
@@ -336,22 +335,26 @@
 
     cardsList.append(cardStudy, cardTheme);
 
-    // Rodapé de Ações
     var footer = document.createElement('div');
     footer.className =
-      'pt-2 border-t border-theme flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5';
+      'pt-3 border-t border-theme flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5';
 
     var dismissBtn = document.createElement('button');
     dismissBtn.type = 'button';
-    dismissBtn.className = 'btn btn-ghost btn-sm min-h-[44px] order-3 sm:order-1';
+    dismissBtn.className = 'aero-btn order-3 sm:order-1';
+    dismissBtn.dataset.variant = 'ghost';
+    dismissBtn.dataset.size = 'sm';
     dismissBtn.textContent = 'Agora não';
 
     var rightActions = document.createElement('div');
-    rightActions.className = 'flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 order-1 sm:order-2';
+    rightActions.className =
+      'flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 order-1 sm:order-2';
 
     var chooseThemeBtn = document.createElement('button');
     chooseThemeBtn.type = 'button';
-    chooseThemeBtn.className = 'btn btn-secondary btn-sm min-h-[44px]';
+    chooseThemeBtn.className = 'aero-btn';
+    chooseThemeBtn.dataset.variant = 'secondary';
+    chooseThemeBtn.dataset.size = 'sm';
     chooseThemeBtn.append(
       createSvgIcon('palette', 'w-4 h-4 text-primary'),
       document.createTextNode('Escolher tema')
@@ -359,7 +362,9 @@
 
     var exploreStudyBtn = document.createElement('button');
     exploreStudyBtn.type = 'button';
-    exploreStudyBtn.className = 'btn btn-accent btn-sm min-h-[44px] !px-4';
+    exploreStudyBtn.className = 'aero-btn !px-4';
+    exploreStudyBtn.dataset.variant = 'accent';
+    exploreStudyBtn.dataset.size = 'sm';
     exploreStudyBtn.append(
       document.createTextNode('Explorar Decks'),
       createSvgIcon('arrowRight', 'w-4 h-4')
@@ -526,11 +531,14 @@
     topRow.className = 'flex items-center justify-between gap-2';
 
     var stepBadge = document.createElement('span');
-    stepBadge.className = 'badge badge-primary tabular-nums';
+    stepBadge.className = 'aero-badge tabular-nums';
+    stepBadge.dataset.variant = 'active';
 
     var skipBtn = document.createElement('button');
     skipBtn.type = 'button';
-    skipBtn.className = 'btn btn-ghost btn-sm min-h-[44px] !px-3 !text-xs';
+    skipBtn.className = 'aero-btn !px-3 !text-xs';
+    skipBtn.dataset.variant = 'ghost';
+    skipBtn.dataset.size = 'sm';
     skipBtn.textContent = 'Pular';
 
     topRow.append(stepBadge, skipBtn);
@@ -547,7 +555,9 @@
 
     var nextBtn = document.createElement('button');
     nextBtn.type = 'button';
-    nextBtn.className = 'btn btn-primary btn-sm min-h-[44px] !px-4';
+    nextBtn.className = 'aero-btn !px-4';
+    nextBtn.dataset.variant = 'primary';
+    nextBtn.dataset.size = 'sm';
 
     actionsRow.appendChild(nextBtn);
     popover.append(topRow, titleEl, descEl, actionsRow);
@@ -625,7 +635,7 @@
         return;
       }
 
-      stepBadge.textContent = (stepIndex + 1) + ' de ' + steps.length;
+      stepBadge.textContent = stepIndex + 1 + ' de ' + steps.length;
       titleEl.textContent = step.getTitle ? step.getTitle() : step.title;
       descEl.textContent = step.getDescription ? step.getDescription() : step.description;
       nextBtn.textContent = stepIndex + 1 < steps.length ? 'Próximo' : 'Concluir';

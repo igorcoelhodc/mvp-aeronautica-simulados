@@ -9,46 +9,46 @@ export const THEME_CATALOG = [
   {
     id: 'padrao',
     name: 'Padrão ANAC',
-    description: 'Claro equilibrado com azul aeronáutico',
-    themeColor: '#1E88E5',
+    description: 'Claro limpo estilo daylight cockpit com Strato Blue',
+    themeColor: '#0B6BCB',
     preview: {
-      bg: '#FAFAFA',
+      bg: '#F5F7FA',
       surface: '#FFFFFF',
-      primary: '#1E88E5',
+      primary: '#0B6BCB',
       accent: '#FF6D00',
-      text: '#2C3E50',
+      text: '#182230',
       onPrimary: '#FFFFFF',
-      border: 'rgba(44, 62, 80, 0.14)',
+      border: 'rgba(24, 34, 48, 0.14)',
       radius: '10px',
     },
   },
   {
     id: 'noturna',
     name: 'Cabine Noturna',
-    description: 'Escuro confortável para estudo noturno',
-    themeColor: '#0F172A',
+    description: 'Grafite profundo estilo Garmin G1000 noturno',
+    themeColor: '#0B111B',
     preview: {
-      bg: '#0F172A',
-      surface: '#1E293B',
+      bg: '#0B111B',
+      surface: '#131C2B',
       primary: '#38BDF8',
       accent: '#FB923C',
-      text: '#F1F5F9',
-      onPrimary: '#0F172A',
-      border: 'rgba(255, 255, 255, 0.16)',
+      text: '#E8EEF5',
+      onPrimary: '#08111D',
+      border: 'rgba(148, 163, 184, 0.22)',
       radius: '10px',
     },
   },
   {
     id: 'radar',
     name: 'Radar Esmeralda',
-    description: 'Base clara verde-gelo com esmeralda',
-    themeColor: '#059669',
+    description: 'Base clara verde-gelo com leitura esmeralda',
+    themeColor: '#047857',
     preview: {
-      bg: '#F6FBF9',
+      bg: '#F4FAF7',
       surface: '#FFFFFF',
-      primary: '#059669',
+      primary: '#047857',
       accent: '#F59E0B',
-      text: '#1E293B',
+      text: '#142620',
       onPrimary: '#FFFFFF',
       border: 'rgba(15, 118, 110, 0.18)',
       radius: '12px',
@@ -57,33 +57,33 @@ export const THEME_CATALOG = [
   {
     id: 'patrouille',
     name: 'Patrouille de France',
-    description: 'Editorial creme com azul e carmim',
+    description: 'Creme editorial com azul aeronáutico e carmim',
     themeColor: '#1D4ED8',
     preview: {
       bg: '#FAF8F5',
       surface: '#FFFFFF',
       primary: '#1D4ED8',
-      accent: '#DC2626',
-      text: '#1E293B',
+      accent: '#C81E1E',
+      text: '#182234',
       onPrimary: '#FFFFFF',
-      border: 'rgba(30, 41, 59, 0.16)',
-      radius: '8px',
+      border: 'rgba(24, 34, 52, 0.16)',
+      radius: '9px',
     },
   },
   {
     id: 'fumaca',
     name: 'Esquadrilha da Fumaça',
-    description: 'Verde esquadrilha com azul e âmbar',
+    description: 'Verde esquadrilha com azul e âmbar calibrados',
     themeColor: '#15803D',
     preview: {
-      bg: '#F7FAF7',
+      bg: '#F6FAF7',
       surface: '#FFFFFF',
       primary: '#15803D',
-      accent: '#D97706',
-      text: '#1E293B',
+      accent: '#F59E0B',
+      text: '#16261C',
       onPrimary: '#FFFFFF',
       border: 'rgba(21, 128, 61, 0.18)',
-      radius: '9px',
+      radius: '10px',
     },
   },
 ];
@@ -181,12 +181,10 @@ export function openThemeModal() {
   backdrop.setAttribute('role', 'dialog');
   backdrop.setAttribute('aria-modal', 'true');
   backdrop.setAttribute('aria-labelledby', 'theme-modal-title');
-  backdrop.className =
-    'fixed inset-0 z-[130] bg-carbon/55 backdrop-blur-sm flex items-center justify-center p-4 modal-backdrop-anim';
+  backdrop.className = 'aero-modal-backdrop modal-backdrop-anim';
 
   const panel = document.createElement('div');
-  panel.className =
-    'surface-card w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5 modal-panel-anim';
+  panel.className = 'aero-modal max-w-2xl p-5 sm:p-6 space-y-5 modal-panel-anim';
 
   const header = document.createElement('div');
   header.className = 'flex items-start justify-between gap-3';
@@ -196,11 +194,11 @@ export function openThemeModal() {
 
   const title = document.createElement('h2');
   title.id = 'theme-modal-title';
-  title.className = 'font-poppins font-bold text-lg sm:text-xl text-carbon';
+  title.className = 'font-poppins font-bold text-lg sm:text-xl text-theme-primary';
   title.textContent = 'Aparência';
 
   const subtitle = document.createElement('p');
-  subtitle.className = 'text-xs sm:text-sm text-carbon/70';
+  subtitle.className = 'text-xs sm:text-sm text-theme-muted';
   subtitle.textContent = hasAuthenticatedSession
     ? 'A escolha fica salva na sua conta.'
     : 'A escolha fica salva neste navegador.';
@@ -210,7 +208,7 @@ export function openThemeModal() {
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.setAttribute('aria-label', 'Fechar seletor de aparência');
-  closeBtn.className = 'btn btn-ghost btn-sm min-h-[44px] min-w-[44px] shrink-0';
+  closeBtn.className = 'aero-icon-btn';
   closeBtn.appendChild(createIcon('x', 'w-5 h-5'));
 
   header.append(titleWrap, closeBtn);
@@ -224,8 +222,7 @@ export function openThemeModal() {
     for (const [id, refs] of cardButtons.entries()) {
       const isSelected = id === selectedSlug;
       refs.button.setAttribute('aria-pressed', String(isSelected));
-      refs.button.style.borderColor = isSelected ? 'var(--color-primary)' : 'var(--border-color)';
-      refs.button.style.boxShadow = isSelected ? '0 0 0 2px var(--color-primary-soft)' : 'none';
+      refs.button.dataset.state = isSelected ? 'active' : 'idle';
       refs.badge.classList.toggle('hidden', !isSelected);
     }
   };
@@ -234,10 +231,7 @@ export function openThemeModal() {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.themeOption = theme.id;
-    btn.className =
-      'text-left p-3.5 rounded-xl border transition-all min-h-[44px] flex flex-col gap-3 surface-elevated hover:opacity-95 focus-visible:outline-none';
-    btn.style.backgroundColor = 'var(--surface-elevated)';
-    btn.style.color = 'var(--text-primary)';
+    btn.className = 'aero-theme-option';
 
     // Miniatura visual real do tema
     const previewBox = document.createElement('div');
@@ -247,7 +241,7 @@ export function openThemeModal() {
     previewBox.style.borderRadius = theme.preview.radius;
 
     const previewTop = document.createElement('div');
-    previewTop.className = 'flex items-center justify-between gap-2 px-2 py-1.5 border';
+    previewTop.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 border';
     previewTop.style.backgroundColor = theme.preview.surface;
     previewTop.style.borderColor = theme.preview.border;
     previewTop.style.borderRadius = theme.preview.radius;
@@ -257,13 +251,12 @@ export function openThemeModal() {
         : `1px solid ${theme.preview.border}`;
 
     const previewTitle = document.createElement('span');
-    previewTitle.className = 'text-[11px] font-bold truncate';
+    previewTitle.className = 'text-xs font-poppins font-bold truncate';
     previewTitle.style.color = theme.preview.text;
-    previewTitle.style.fontFamily = "'Poppins', sans-serif";
     previewTitle.textContent = 'AA Simulados';
 
     const previewPill = document.createElement('span');
-    previewPill.className = 'px-2 py-0.5 text-[10px] font-semibold';
+    previewPill.className = 'px-2 py-0.5 text-xs font-poppins font-semibold';
     previewPill.style.backgroundColor = theme.preview.primary;
     previewPill.style.color = theme.preview.onPrimary;
     previewPill.style.borderRadius = theme.preview.radius;
@@ -291,19 +284,18 @@ export function openThemeModal() {
     textCol.className = 'min-w-0';
 
     const nameEl = document.createElement('p');
-    nameEl.className = 'text-sm font-poppins font-bold truncate';
-    nameEl.style.color = 'var(--text-primary)';
+    nameEl.className = 'text-sm font-poppins font-bold text-theme-primary truncate';
     nameEl.textContent = theme.name;
 
     const descEl = document.createElement('p');
-    descEl.className = 'text-xs truncate';
-    descEl.style.color = 'var(--text-secondary)';
+    descEl.className = 'text-xs text-theme-muted truncate';
     descEl.textContent = theme.description;
 
     textCol.append(nameEl, descEl);
 
     const activeBadge = document.createElement('span');
-    activeBadge.className = 'badge badge-primary shrink-0 hidden';
+    activeBadge.className = 'aero-badge shrink-0 hidden';
+    activeBadge.dataset.variant = 'active';
     activeBadge.textContent = 'Ativo';
 
     metaRow.append(textCol, activeBadge);

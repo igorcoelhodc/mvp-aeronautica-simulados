@@ -1,57 +1,25 @@
-/* Fontes locais @fontsource/inter e @fontsource/poppins (Zero CDN) */
+/* fonts.css — Tipografia nativa de sistema (Apple iOS HIG × Garmin Flight Displays, Zero CDN / Zero .woff2 externo) */
 
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../fonts/inter-latin-400-normal.woff2') format('woff2');
+:root {
+  --font-body: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Monaco, Consolas, monospace;
 }
 
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('../fonts/inter-latin-500-normal.woff2') format('woff2');
+.font-inter {
+  font-family: var(--aero-font-sans, var(--font-body));
 }
 
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('../fonts/inter-latin-600-normal.woff2') format('woff2');
+.font-poppins {
+  font-family: var(--aero-font-display, var(--font-display));
 }
 
-@font-face {
-  font-family: 'Poppins';
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url('../fonts/poppins-latin-500-normal.woff2') format('woff2');
+.font-mono,
+.aero-mono {
+  font-family: var(--aero-font-mono, var(--font-mono));
 }
 
-@font-face {
-  font-family: 'Poppins';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url('../fonts/poppins-latin-600-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Poppins';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('../fonts/poppins-latin-700-normal.woff2') format('woff2');
-}
-
-@font-face {
-  font-family: 'Poppins';
-  font-style: normal;
-  font-weight: 800;
-  font-display: swap;
-  src: url('../fonts/poppins-latin-800-normal.woff2') format('woff2');
+.tabular-nums,
+.aero-tabular {
+  font-variant-numeric: tabular-nums;
 }
