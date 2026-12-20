@@ -156,11 +156,12 @@ function bootstrapSimulado() {
     img.src = url;
     img.alt = altText;
     img.loading = 'lazy';
-    img.className = `${maxHeightClass} w-auto max-w-full rounded-xl border border-carbon/12 bg-white p-1 shadow-xs object-contain cursor-zoom-in transition-transform duration-200 group-hover:scale-[1.01]`;
+    img.className = `${maxHeightClass} w-auto max-w-full rounded-xl border border-theme surface-elevated p-1 shadow-xs object-contain cursor-zoom-in transition-transform duration-200 group-hover:scale-[1.01]`;
 
     const zoomBadge = document.createElement('span');
     zoomBadge.className =
-      'pointer-events-none absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-carbon/80 text-white text-[11px] font-poppins font-medium inline-flex items-center gap-1 opacity-85 group-hover:opacity-100 transition-opacity';
+      'pointer-events-none absolute bottom-2.5 right-2.5 aero-badge text-xs opacity-90 group-hover:opacity-100 transition-opacity';
+    zoomBadge.dataset.variant = 'neutral';
     zoomBadge.append(createIcon('zoom-in', 'w-3.5 h-3.5'), document.createTextNode('Ampliar'));
 
     img.addEventListener('click', (event) => {
@@ -293,13 +294,13 @@ function bootstrapSimulado() {
 
       if (isCurrent) {
         btn.className =
-          'w-10 h-10 rounded-xl font-poppins font-bold text-sm bg-primary text-[var(--text-on-primary)] shadow-sm ring-2 ring-primary/25 transition-all';
+          'w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl font-poppins font-bold text-sm bg-primary text-[var(--text-on-primary)] shadow-sm ring-2 ring-primary/25 transition-all';
       } else if (isAnswered) {
         btn.className =
-          'w-10 h-10 rounded-xl font-poppins font-semibold text-sm bg-primary/12 text-primary border border-primary/30 hover:bg-primary/20 transition-all';
+          'w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl font-poppins font-semibold text-sm bg-primary/12 text-primary border border-primary/30 hover:bg-primary/20 transition-all';
       } else {
         btn.className =
-          'w-10 h-10 rounded-xl font-poppins font-medium text-sm surface-card text-carbon/70 hover:border-primary/45 hover:text-primary transition-all';
+          'w-11 h-11 min-w-[44px] min-h-[44px] rounded-xl font-poppins font-medium text-sm aero-surface text-theme-muted hover:border-primary/45 hover:text-primary transition-all';
       }
 
       btn.addEventListener('click', () => {
@@ -353,13 +354,12 @@ function bootstrapSimulado() {
         optionCard.setAttribute('aria-checked', String(isSelected));
         optionCard.tabIndex = 0;
         optionCard.className = isSelected
-          ? 'option-card option-card-selected'
-          : 'option-card';
+          ? 'option-card option-card-selected min-h-[48px]'
+          : 'option-card min-h-[48px]';
 
         const letterBadge = document.createElement('span');
-        letterBadge.className = isSelected
-          ? 'w-8 h-8 rounded-xl bg-primary text-[var(--text-on-primary)] font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-xs'
-          : 'w-8 h-8 rounded-xl bg-theme-muted border border-theme text-carbon/75 font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5';
+        letterBadge.className = 'aero-option-letter';
+        letterBadge.dataset.state = isSelected ? 'selected' : 'idle';
         letterBadge.textContent = letra;
 
         const contentWrap = document.createElement('div');
@@ -367,8 +367,8 @@ function bootstrapSimulado() {
 
         const span = document.createElement('span');
         span.className = isSelected
-          ? 'text-sm sm:text-base font-medium text-carbon leading-relaxed block'
-          : 'text-sm sm:text-base text-carbon/90 leading-relaxed block';
+          ? 'text-sm sm:text-base font-medium text-theme-primary leading-relaxed block'
+          : 'text-sm sm:text-base text-theme-primary leading-relaxed block';
         span.textContent = texto;
         contentWrap.appendChild(span);
 
@@ -432,7 +432,8 @@ function bootstrapSimulado() {
     }
 
     if (resultadoStatusBadge) {
-      resultadoStatusBadge.className = aprovado ? 'badge badge-success' : 'badge badge-danger';
+      resultadoStatusBadge.className = 'aero-badge';
+      resultadoStatusBadge.dataset.variant = aprovado ? 'nominal' : 'warning';
       resultadoStatusBadge.replaceChildren(
         createIcon(aprovado ? 'check-circle' : 'x-circle', 'w-3.5 h-3.5'),
         document.createTextNode(aprovado ? 'Aprovado (>= 70%)' : 'Reprovado (< 70%)')
@@ -466,8 +467,8 @@ function bootstrapSimulado() {
 
     if (resultadoPercentualEl) {
       resultadoPercentualEl.textContent = formatPercent(simulado.nota_percentual);
-      resultadoPercentualEl.className = `font-poppins font-extrabold text-3xl sm:text-4xl leading-none tabular-nums ${
-        aprovado ? 'study-stat-dominei' : 'text-accent'
+      resultadoPercentualEl.className = `aero-kpi-value text-3xl sm:text-4xl leading-none tabular-nums ${
+        aprovado ? 'aero-text-nominal' : 'text-accent'
       }`;
     }
 
@@ -499,15 +500,14 @@ function bootstrapSimulado() {
     if (totalFiltradas === 0) {
       gabaritoPagination.update({ page: 1, total: 0 });
       const emptyBox = document.createElement('div');
-      emptyBox.className =
-        'rounded-2xl bg-cloud/80 border border-dashed border-carbon/15 p-8 text-center space-y-2';
+      emptyBox.className = 'aero-empty space-y-2';
 
       const emptyTitle = document.createElement('p');
-      emptyTitle.className = 'font-poppins font-semibold text-sm sm:text-base text-carbon';
+      emptyTitle.className = 'font-poppins font-semibold text-sm sm:text-base text-theme-primary';
       emptyTitle.textContent = 'Nada encontrado para este filtro.';
 
       const emptySub = document.createElement('p');
-      emptySub.className = 'text-xs sm:text-sm text-carbon/60';
+      emptySub.className = 'text-xs sm:text-sm text-theme-muted';
       emptySub.textContent = 'Troque o filtro acima para ver as outras questões.';
 
       emptyBox.append(emptyTitle, emptySub);
@@ -534,33 +534,34 @@ function bootstrapSimulado() {
       const emBranco = !item.alternativa_marcada;
       const card = document.createElement('article');
       card.className = item.correta
-        ? 'surface-card questao-option-correct p-4 sm:p-6 space-y-4 min-w-0'
+        ? 'aero-surface questao-option-correct p-4 sm:p-6 space-y-4 min-w-0'
         : emBranco
-          ? 'surface-card bg-theme-muted p-4 sm:p-6 space-y-4 min-w-0'
-          : 'surface-card questao-option-wrong p-4 sm:p-6 space-y-4 min-w-0';
+          ? 'aero-surface p-4 sm:p-6 space-y-4 min-w-0'
+          : 'aero-surface questao-option-wrong p-4 sm:p-6 space-y-4 min-w-0';
 
       const top = document.createElement('div');
-      top.className = 'flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-carbon/8';
+      top.className = 'flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-theme';
 
       const numLabel = document.createElement('span');
-      numLabel.className = 'font-poppins font-bold text-sm text-carbon';
+      numLabel.className = 'font-poppins font-bold text-sm text-theme-primary';
       numLabel.textContent = `Questão ${qNum}`;
 
       const badges = document.createElement('div');
       badges.className = 'flex flex-wrap items-center gap-2';
 
       const statusPill = document.createElement('span');
+      statusPill.className = 'aero-badge';
       if (item.correta) {
-        statusPill.className = 'badge badge-success';
+        statusPill.dataset.variant = 'nominal';
         statusPill.append(createIcon('check-circle', 'w-3.5 h-3.5'), document.createTextNode('Acertou'));
       } else if (emBranco) {
-        statusPill.className = 'badge badge-neutral';
+        statusPill.dataset.variant = 'neutral';
         statusPill.append(
           createIcon('alert-triangle', 'w-3.5 h-3.5'),
           document.createTextNode('Em branco')
         );
       } else {
-        statusPill.className = 'badge badge-danger';
+        statusPill.dataset.variant = 'warning';
         statusPill.append(
           createIcon('x-circle', 'w-3.5 h-3.5'),
           document.createTextNode(`Sua resposta: ${item.alternativa_marcada}`)
@@ -568,15 +569,17 @@ function bootstrapSimulado() {
       }
 
       const gabPill = document.createElement('span');
-      gabPill.className = 'badge badge-primary';
+      gabPill.className = 'aero-badge';
+      gabPill.dataset.variant = 'accent';
       gabPill.textContent = `Gabarito: ${item.gabarito}`;
 
       badges.append(statusPill, gabPill);
       top.append(numLabel, badges);
 
       const enunWrap = document.createElement('div');
+      enunWrap.className = 'aero-reading';
       const enun = document.createElement('h3');
-      enun.className = 'font-inter font-semibold text-base text-carbon leading-relaxed';
+      enun.className = 'font-inter font-semibold text-base text-theme-primary leading-relaxed';
       enun.textContent = item.enunciado;
       enunWrap.appendChild(enun);
 
@@ -616,11 +619,8 @@ function bootstrapSimulado() {
         textLine.className = 'flex items-start gap-2.5';
 
         const letterChip = document.createElement('span');
-        letterChip.className = isGabarito
-          ? 'w-6 h-6 rounded-lg bg-emerald-600 text-white font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5'
-          : isMarcada
-            ? 'w-6 h-6 rounded-lg bg-red-600 text-white font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5'
-            : 'w-6 h-6 rounded-lg bg-theme-muted text-theme-muted font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
+        letterChip.className = 'aero-option-letter';
+        letterChip.dataset.state = isGabarito ? 'correct' : isMarcada ? 'wrong' : 'idle';
         letterChip.textContent = letra;
 
         const textNodeWrap = document.createElement('span');
@@ -667,7 +667,7 @@ function bootstrapSimulado() {
 
       if (item.referencia) {
         const refEl = document.createElement('p');
-        refEl.className = 'text-[11px] font-medium text-theme-muted pt-1 border-t border-theme';
+        refEl.className = 'text-xs font-medium text-theme-muted pt-1.5 border-t border-theme';
         refEl.textContent = `Referência: ${item.referencia}`;
         comentarioBox.appendChild(refEl);
       }

@@ -85,10 +85,10 @@
         <!-- Cabeçalho -->
         <section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div class="space-y-2">
-                <h1 class="font-poppins font-extrabold text-3xl md:text-4xl text-carbon tracking-tight">
+                <h1 class="aero-page-title text-theme-primary">
                     Painel <span class="theme-gradient-text">Administrativo</span>
                 </h1>
-                <p class="text-carbon/70 text-sm md:text-base max-w-2xl">
+                <p class="text-theme-muted text-sm md:text-base max-w-2xl">
                     Selecione um módulo abaixo para gerenciar bancas/matérias, cadastrar questões comentadas, liberar contas de alunos ou acompanhar métricas em tempo real.
                 </p>
             </div>
@@ -98,9 +98,9 @@
         <section aria-label="Menu do painel administrativo" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
             <!-- Card 1: Categorias -->
             <div data-admin-only="true" class="flex flex-col">
-                <button type="button" data-admin-card="categorias" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-theme flex flex-col justify-between gap-4">
+                <button type="button" data-admin-card="categorias" aria-expanded="false" class="admin-card aero-surface w-full h-full text-left p-5 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
-                        <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                        <div class="aero-icon-box" data-size="lg" data-variant="accent">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path>
                                 <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path>
@@ -108,15 +108,15 @@
                             </svg>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="card-count-categorias" class="badge badge-primary">0</span>
-                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-carbon/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <span id="card-count-categorias" class="aero-badge tabular-nums" data-variant="accent">0</span>
+                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-theme-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m6 9 6 6 6-6"></path>
                             </svg>
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Cursos e Categorias</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Cursos, licenças e matérias.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-theme-primary">Cursos e Categorias</h2>
+                        <p class="text-xs text-theme-muted mt-1 leading-relaxed">Cursos, licenças e matérias.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="categorias" class="md:hidden"></div>
@@ -124,9 +124,9 @@
 
             <!-- Card 2: Nova Questão -->
             <div class="flex flex-col">
-                <button type="button" data-admin-card="nova-questao" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-theme flex flex-col justify-between gap-4">
+                <button type="button" data-admin-card="nova-questao" aria-expanded="false" class="admin-card aero-surface w-full h-full text-left p-5 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
-                        <div class="w-11 h-11 rounded-2xl bg-accent/10 text-accent border border-accent/20 flex items-center justify-center shrink-0">
+                        <div class="aero-icon-box" data-size="lg" data-variant="caution">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"></circle>
                                 <path d="M8 12h8"></path>
@@ -134,15 +134,15 @@
                             </svg>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="card-badge-questao" class="badge badge-accent">Cadastrar</span>
-                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-carbon/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <span id="card-badge-questao" class="aero-badge" data-variant="caution">Cadastrar</span>
+                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-theme-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m6 9 6 6 6-6"></path>
                             </svg>
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Nova questão</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Cadastrar ou editar questão.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-theme-primary">Nova questão</h2>
+                        <p class="text-xs text-theme-muted mt-1 leading-relaxed">Cadastrar ou editar questão.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="nova-questao" class="md:hidden"></div>
@@ -150,9 +150,9 @@
 
             <!-- Card 3: Banco de Questões -->
             <div class="flex flex-col">
-                <button type="button" data-admin-card="banco-questoes" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-theme flex flex-col justify-between gap-4">
+                <button type="button" data-admin-card="banco-questoes" aria-expanded="false" class="admin-card aero-surface w-full h-full text-left p-5 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
-                        <div class="w-11 h-11 rounded-2xl bg-cyan-500/10 text-cyan-700 border border-cyan-500/20 flex items-center justify-center shrink-0">
+                        <div class="aero-icon-box" data-size="lg" data-variant="accent">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
                                 <path d="M3 5v14a9 3 0 0 0 18 0V5"></path>
@@ -160,15 +160,15 @@
                             </svg>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="card-count-questoes" class="badge badge-primary">0</span>
-                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-carbon/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <span id="card-count-questoes" class="aero-badge tabular-nums" data-variant="accent">0</span>
+                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-theme-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m6 9 6 6 6-6"></path>
                             </svg>
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Questões</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Filtrar, editar e ativar.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-theme-primary">Questões</h2>
+                        <p class="text-xs text-theme-muted mt-1 leading-relaxed">Filtrar, editar e ativar.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="banco-questoes" class="md:hidden"></div>
@@ -176,9 +176,9 @@
 
             <!-- Card 4: Alunos -->
             <div data-admin-only="true" class="flex flex-col">
-                <button type="button" data-admin-card="alunos" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-theme flex flex-col justify-between gap-4">
+                <button type="button" data-admin-card="alunos" aria-expanded="false" class="admin-card aero-surface w-full h-full text-left p-5 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
-                        <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                        <div class="aero-icon-box" data-size="lg" data-variant="nominal">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                                 <circle cx="9" cy="7" r="4"></circle>
@@ -187,15 +187,15 @@
                             </svg>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="card-count-alunos" class="badge badge-success">0</span>
-                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-carbon/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <span id="card-count-alunos" class="aero-badge tabular-nums" data-variant="nominal">0</span>
+                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-theme-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m6 9 6 6 6-6"></path>
                             </svg>
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Usuários</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Acessos, instrutores e senhas.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-theme-primary">Usuários</h2>
+                        <p class="text-xs text-theme-muted mt-1 leading-relaxed">Acessos, instrutores e senhas.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="alunos" class="md:hidden"></div>
@@ -203,27 +203,27 @@
 
             <!-- Card 5: Métricas -->
             <div data-admin-only="true" class="flex flex-col">
-                <button type="button" data-admin-card="metricas" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-theme flex flex-col justify-between gap-4">
+                <button type="button" data-admin-card="metricas" aria-expanded="false" class="admin-card aero-surface w-full h-full text-left p-5 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
-                        <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                        <div class="aero-icon-box" data-size="lg" data-variant="accent">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
                                 <path d="m19 9-5 5-4-4-3 3"></path>
                             </svg>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="card-count-online" class="badge badge-success">
-                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span id="card-count-online" class="aero-badge tabular-nums" data-variant="nominal">
+                                <span class="aero-live-dot"></span>
                                 <span id="card-online-num">0</span>
                             </span>
-                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-carbon/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-theme-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m6 9 6 6 6-6"></path>
                             </svg>
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Métricas</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Acessos e páginas.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-theme-primary">Métricas</h2>
+                        <p class="text-xs text-theme-muted mt-1 leading-relaxed">Acessos e páginas.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="metricas" class="md:hidden"></div>
@@ -231,24 +231,24 @@
 
             <!-- Card 6: Métricas & Saúde -->
             <div data-admin-only="true" class="flex flex-col">
-                <button type="button" data-admin-card="metricas-saude" aria-expanded="false" class="admin-card w-full h-full text-left glass rounded-[1.5rem] p-5 border border-theme flex flex-col justify-between gap-4">
+                <button type="button" data-admin-card="metricas-saude" aria-expanded="false" class="admin-card aero-surface w-full h-full text-left p-5 flex flex-col justify-between gap-4">
                     <div class="flex items-center justify-between gap-3 w-full">
-                        <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                        <div class="aero-icon-box" data-size="lg" data-variant="accent">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
                                 <path d="m9 12 2 2 4-4"></path>
                             </svg>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span id="card-ms-status-badge" class="badge badge-primary tabular-nums">OK</span>
-                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-carbon/45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <span id="card-ms-status-badge" class="aero-badge tabular-nums" data-variant="accent">OK</span>
+                            <svg class="w-4 h-4 md:hidden admin-card-chevron text-theme-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m6 9 6 6 6-6"></path>
                             </svg>
                         </div>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-base sm:text-lg text-carbon">Métricas &amp; Saúde</h2>
-                        <p class="text-xs text-carbon/65 mt-1 leading-relaxed">Tração, produto e runtime.</p>
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-theme-primary">Métricas &amp; Saúde</h2>
+                        <p class="text-xs text-theme-muted mt-1 leading-relaxed">Tração, produto e runtime.</p>
                     </div>
                 </button>
                 <div data-mobile-slot="metricas-saude" class="md:hidden"></div>
@@ -264,7 +264,7 @@
                     <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path>
                 </svg>
             </div>
-            <p class="font-poppins font-semibold text-sm text-carbon">Selecione um painel acima.</p>
+            <p class="font-poppins font-semibold text-sm text-theme-primary">Selecione um painel acima.</p>
         </div>
 
         <!-- Container Desktop para o painel expandido (em mobile o painel é movido para o slot logo abaixo do card) -->
@@ -272,7 +272,7 @@
 
         <!-- PAINEL 1: Categorias (Licença + Matéria) -->
         <section id="painel-categorias" data-admin-panel="categorias" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-theme space-y-6">
-            <div class="flex items-start sm:items-center gap-3.5 pb-4 border-b border-carbon/8">
+            <div class="flex items-start sm:items-center gap-3.5 pb-4 border-b border-theme">
                 <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path>
@@ -281,8 +281,8 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Cursos e Categorias</h2>
-                    <p class="text-xs text-carbon/65 mt-0.5">Gerencie bancas ANAC, ground schools e as matérias vinculadas a cada curso.</p>
+                    <h2 class="font-poppins font-bold text-xl sm:text-2xl text-theme-primary">Cursos e Categorias</h2>
+                    <p class="text-xs text-theme-muted mt-0.5">Gerencie bancas ANAC, ground schools e as matérias vinculadas a cada curso.</p>
                 </div>
             </div>
 
@@ -290,8 +290,8 @@
             <div class="rounded-2xl border border-theme surface-muted p-4 sm:p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h3 class="font-poppins font-bold text-sm sm:text-base text-carbon">Cursos (Bancas ANAC &amp; Ground School)</h3>
-                        <p class="text-xs text-carbon/60">Cadastre cursos ou aeronaves e vincule as matérias abaixo.</p>
+                        <h3 class="font-poppins font-bold text-sm sm:text-base text-theme-primary">Cursos (Bancas ANAC &amp; Ground School)</h3>
+                        <p class="text-xs text-theme-muted">Cadastre cursos ou aeronaves e vincule as matérias abaixo.</p>
                     </div>
                 </div>
 
@@ -299,7 +299,7 @@
                     <input id="curso-id" type="hidden" value="">
 
                     <div class="md:col-span-3">
-                        <label for="curso-tipo" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Tipo</label>
+                        <label for="curso-tipo" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide mb-1.5">Tipo</label>
                         <select id="curso-tipo" name="tipo" required class="input-field">
                             <option value="BANCA_ANAC">Banca ANAC</option>
                             <option value="GROUND_SCHOOL">Ground School</option>
@@ -308,28 +308,28 @@
                     </div>
 
                     <div class="md:col-span-2">
-                        <label for="curso-codigo" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Código</label>
+                        <label for="curso-codigo" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide mb-1.5">Código</label>
                         <input id="curso-codigo" name="codigo" type="text" required maxlength="32" placeholder="Ex.: C172S" class="input-field uppercase">
                     </div>
 
                     <div class="md:col-span-4">
-                        <label for="curso-nome" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Nome do Curso</label>
+                        <label for="curso-nome" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide mb-1.5">Nome do Curso</label>
                         <input id="curso-nome" name="nome" type="text" required maxlength="120" placeholder="Ex.: Ground School Cessna 172S" class="input-field">
                     </div>
 
                     <div class="md:col-span-3">
-                        <label for="curso-fabricante" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Fabricante / Banca</label>
+                        <label for="curso-fabricante" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide mb-1.5">Fabricante / Banca</label>
                         <input id="curso-fabricante" name="fabricante" type="text" maxlength="80" placeholder="Ex.: Cessna / ANAC" class="input-field">
                     </div>
 
                     <div class="md:col-span-2">
-                        <label for="curso-ordem" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Ordem</label>
+                        <label for="curso-ordem" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide mb-1.5">Ordem</label>
                         <input id="curso-ordem" name="ordem" type="number" min="0" max="999" value="0" class="input-field tabular-nums">
                     </div>
 
                     <div class="md:col-span-3 flex items-center gap-2 min-h-[44px]">
                         <input id="curso-ativo" name="ativo" type="checkbox" checked class="w-4 h-4 rounded border-theme accent-primary cursor-pointer">
-                        <label for="curso-ativo" class="text-xs font-poppins font-semibold text-carbon/85 cursor-pointer select-none">Curso ativo</label>
+                        <label for="curso-ativo" class="text-xs font-poppins font-semibold text-theme-muted cursor-pointer select-none">Curso ativo</label>
                     </div>
 
                     <div class="md:col-span-7 flex flex-wrap justify-end gap-2">
@@ -349,14 +349,14 @@
 
             <form id="categoria-form" class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
                 <div class="md:col-span-3">
-                    <label for="cat-curso-id" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Curso</label>
+                    <label for="cat-curso-id" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide mb-1.5">Curso</label>
                     <select id="cat-curso-id" name="curso_id" class="input-field">
                         <option value="">Sem curso vinculado</option>
                     </select>
                 </div>
 
                 <div class="md:col-span-3">
-                    <label for="cat-licenca" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Licença / Banca</label>
+                    <label for="cat-licenca" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide mb-1.5">Licença / Banca</label>
                     <select id="cat-licenca" name="licenca" required class="input-field">
                         <option value="PPA">PPA — Piloto Privado Avião</option>
                         <option value="PCA">PCA — Piloto Comercial Avião</option>
@@ -371,7 +371,7 @@
                 </div>
 
                 <div class="md:col-span-3">
-                    <label for="cat-materia" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Matéria</label>
+                    <label for="cat-materia" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide mb-1.5">Matéria</label>
                     <input id="cat-materia" name="materia" type="text" required maxlength="120" placeholder="Ex.: Regulamentos de Tráfego Aéreo" class="input-field">
                 </div>
 
@@ -390,7 +390,7 @@
             <div id="categoria-feedback" role="alert" class="hidden"></div>
 
             <div class="pt-2 space-y-3">
-                <p class="text-xs font-poppins font-semibold text-carbon/55 uppercase tracking-wider">Categorias ativas e volume de questões</p>
+                <p class="text-xs font-poppins font-semibold text-theme-muted uppercase tracking-wider">Categorias ativas e volume de questões</p>
                 <div id="categorias-pagination-top" class="hidden"></div>
                 <div id="categorias-chips" class="flex flex-wrap gap-2 text-xs"></div>
                 <div id="categorias-pagination-bottom" class="hidden"></div>
@@ -399,7 +399,7 @@
 
         <!-- PAINEL 2: Formulário de Cadastro / Edição de Questões Comentadas -->
         <section id="painel-nova-questao" data-admin-panel="nova-questao" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-theme">
-            <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-carbon/8">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-6 border-b border-theme">
                 <div class="flex items-start sm:items-center gap-3.5">
                     <div class="w-11 h-11 rounded-2xl bg-accent/10 text-accent border border-accent/20 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -408,8 +408,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 id="questao-form-title" class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Cadastrar Questão Comentada</h2>
-                        <p class="text-xs sm:text-sm text-carbon/65">Preencha o enunciado, as alternativas (A–D), o gabarito oficial, o comentário técnico e anexos opcionais.</p>
+                        <h2 id="questao-form-title" class="font-poppins font-bold text-xl sm:text-2xl text-theme-primary">Cadastrar Questão Comentada</h2>
+                        <p class="text-xs sm:text-sm text-theme-muted">Preencha o enunciado, as alternativas (A–D), o gabarito oficial, o comentário técnico e anexos opcionais.</p>
                     </div>
                 </div>
 
@@ -422,14 +422,14 @@
                 <input type="hidden" id="questao-id" name="id">
 
                 <div>
-                    <label for="categoria_id" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Categoria (Licença / Matéria)</label>
+                    <label for="categoria_id" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide mb-1.5">Categoria (Licença / Matéria)</label>
                     <select id="categoria_id" name="categoria_id" required class="input-field">
                         <option value="">Selecione a categoria</option>
                     </select>
                 </div>
 
                 <div>
-                    <label for="gabarito" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Gabarito Oficial</label>
+                    <label for="gabarito" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide mb-1.5">Gabarito Oficial</label>
                     <select id="gabarito" name="gabarito" required class="input-field font-poppins font-semibold">
                         <option value="A">Alternativa A</option>
                         <option value="B">Alternativa B</option>
@@ -439,7 +439,7 @@
                 </div>
 
                 <div class="md:col-span-2 surface-card p-4 sm:p-5 bg-cloud/55 space-y-2.5">
-                    <label for="enunciado" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Enunciado da Questão</label>
+                    <label for="enunciado" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Enunciado da Questão</label>
                     <textarea id="enunciado" name="enunciado" rows="3" required placeholder="Digite o enunciado completo da questão..." class="input-field"></textarea>
                     <div data-image-field="enunciado_imagem_url" class="pt-1 flex flex-wrap items-center gap-3">
                         <input type="hidden" name="enunciado_imagem_url" data-image-url>
@@ -452,10 +452,10 @@
                             </svg>
                             <span data-image-btn-label>Anexar imagem</span>
                         </button>
-                        <span data-image-status class="text-xs text-carbon/65"></span>
+                        <span data-image-status class="text-xs text-theme-muted"></span>
                         <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl surface-elevated border border-primary/25 shadow-xs">
-                            <img data-image-preview alt="Preview do enunciado" class="h-12 w-16 object-cover rounded-lg border border-carbon/10">
-                            <button type="button" data-image-remove title="Remover imagem" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                            <img data-image-preview alt="Preview do enunciado" class="h-12 w-16 object-cover rounded-lg border border-theme">
+                            <button type="button" data-image-remove title="Remover imagem" aria-label="Remover imagem" class="aero-icon-btn aero-text-warning">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M3 6h18"></path>
                                     <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
@@ -467,7 +467,7 @@
                 </div>
 
                 <div class="surface-card p-4 surface-elevated space-y-2">
-                    <label for="alternativa_a" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Alternativa A</label>
+                    <label for="alternativa_a" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Alternativa A</label>
                     <input id="alternativa_a" name="alternativa_a" type="text" required placeholder="Texto da alternativa A" class="input-field">
                     <div data-image-field="alternativa_a_imagem_url" class="pt-1 flex flex-wrap items-center gap-2.5">
                         <input type="hidden" name="alternativa_a_imagem_url" data-image-url>
@@ -480,10 +480,10 @@
                             </svg>
                             <span data-image-btn-label>Anexar imagem</span>
                         </button>
-                        <span data-image-status class="text-xs text-carbon/65"></span>
+                        <span data-image-status class="text-xs text-theme-muted"></span>
                         <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl surface-elevated border border-primary/25">
-                            <img data-image-preview alt="Preview da alternativa A" class="h-10 w-14 object-cover rounded-lg border border-carbon/10">
-                            <button type="button" data-image-remove title="Remover imagem" class="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                            <img data-image-preview alt="Preview da alternativa A" class="h-10 w-14 object-cover rounded-lg border border-theme">
+                            <button type="button" data-image-remove title="Remover imagem" aria-label="Remover imagem" class="aero-icon-btn aero-text-warning">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M18 6 6 18"></path>
                                     <path d="m6 6 12 12"></path>
@@ -494,7 +494,7 @@
                 </div>
 
                 <div class="surface-card p-4 surface-elevated space-y-2">
-                    <label for="alternativa_b" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Alternativa B</label>
+                    <label for="alternativa_b" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Alternativa B</label>
                     <input id="alternativa_b" name="alternativa_b" type="text" required placeholder="Texto da alternativa B" class="input-field">
                     <div data-image-field="alternativa_b_imagem_url" class="pt-1 flex flex-wrap items-center gap-2.5">
                         <input type="hidden" name="alternativa_b_imagem_url" data-image-url>
@@ -507,10 +507,10 @@
                             </svg>
                             <span data-image-btn-label>Anexar imagem</span>
                         </button>
-                        <span data-image-status class="text-xs text-carbon/65"></span>
+                        <span data-image-status class="text-xs text-theme-muted"></span>
                         <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl surface-elevated border border-primary/25">
-                            <img data-image-preview alt="Preview da alternativa B" class="h-10 w-14 object-cover rounded-lg border border-carbon/10">
-                            <button type="button" data-image-remove title="Remover imagem" class="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                            <img data-image-preview alt="Preview da alternativa B" class="h-10 w-14 object-cover rounded-lg border border-theme">
+                            <button type="button" data-image-remove title="Remover imagem" aria-label="Remover imagem" class="aero-icon-btn aero-text-warning">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M18 6 6 18"></path>
                                     <path d="m6 6 12 12"></path>
@@ -521,7 +521,7 @@
                 </div>
 
                 <div class="surface-card p-4 surface-elevated space-y-2">
-                    <label for="alternativa_c" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Alternativa C</label>
+                    <label for="alternativa_c" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Alternativa C</label>
                     <input id="alternativa_c" name="alternativa_c" type="text" required placeholder="Texto da alternativa C" class="input-field">
                     <div data-image-field="alternativa_c_imagem_url" class="pt-1 flex flex-wrap items-center gap-2.5">
                         <input type="hidden" name="alternativa_c_imagem_url" data-image-url>
@@ -534,10 +534,10 @@
                             </svg>
                             <span data-image-btn-label>Anexar imagem</span>
                         </button>
-                        <span data-image-status class="text-xs text-carbon/65"></span>
+                        <span data-image-status class="text-xs text-theme-muted"></span>
                         <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl surface-elevated border border-primary/25">
-                            <img data-image-preview alt="Preview da alternativa C" class="h-10 w-14 object-cover rounded-lg border border-carbon/10">
-                            <button type="button" data-image-remove title="Remover imagem" class="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                            <img data-image-preview alt="Preview da alternativa C" class="h-10 w-14 object-cover rounded-lg border border-theme">
+                            <button type="button" data-image-remove title="Remover imagem" aria-label="Remover imagem" class="aero-icon-btn aero-text-warning">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M18 6 6 18"></path>
                                     <path d="m6 6 12 12"></path>
@@ -548,7 +548,7 @@
                 </div>
 
                 <div class="surface-card p-4 surface-elevated space-y-2">
-                    <label for="alternativa_d" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Alternativa D</label>
+                    <label for="alternativa_d" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Alternativa D</label>
                     <input id="alternativa_d" name="alternativa_d" type="text" required placeholder="Texto da alternativa D" class="input-field">
                     <div data-image-field="alternativa_d_imagem_url" class="pt-1 flex flex-wrap items-center gap-2.5">
                         <input type="hidden" name="alternativa_d_imagem_url" data-image-url>
@@ -561,10 +561,10 @@
                             </svg>
                             <span data-image-btn-label>Anexar imagem</span>
                         </button>
-                        <span data-image-status class="text-xs text-carbon/65"></span>
+                        <span data-image-status class="text-xs text-theme-muted"></span>
                         <div data-image-preview-wrap class="hidden items-center gap-2 p-1 rounded-xl surface-elevated border border-primary/25">
-                            <img data-image-preview alt="Preview da alternativa D" class="h-10 w-14 object-cover rounded-lg border border-carbon/10">
-                            <button type="button" data-image-remove title="Remover imagem" class="p-1 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                            <img data-image-preview alt="Preview da alternativa D" class="h-10 w-14 object-cover rounded-lg border border-theme">
+                            <button type="button" data-image-remove title="Remover imagem" aria-label="Remover imagem" class="aero-icon-btn aero-text-warning">
                                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M18 6 6 18"></path>
                                     <path d="m6 6 12 12"></path>
@@ -575,7 +575,7 @@
                 </div>
 
                 <div class="md:col-span-2 surface-card p-4 sm:p-5 bg-cloud/55 space-y-2.5">
-                    <label for="comentario" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide">Comentário Técnico do Gabarito</label>
+                    <label for="comentario" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Comentário Técnico do Gabarito</label>
                     <textarea id="comentario" name="comentario" rows="3" required placeholder="Explique o embasamento técnico ou regulamento aplicável (RBAC / ICA / física de voo)..." class="input-field"></textarea>
                     <div data-image-field="comentario_imagem_url" class="pt-1 flex flex-wrap items-center gap-3">
                         <input type="hidden" name="comentario_imagem_url" data-image-url>
@@ -588,10 +588,10 @@
                             </svg>
                             <span data-image-btn-label>Anexar imagem</span>
                         </button>
-                        <span data-image-status class="text-xs text-carbon/65"></span>
+                        <span data-image-status class="text-xs text-theme-muted"></span>
                         <div data-image-preview-wrap class="hidden items-center gap-2 p-1.5 rounded-xl surface-elevated border border-primary/25 shadow-xs">
-                            <img data-image-preview alt="Preview do comentário" class="h-12 w-16 object-cover rounded-lg border border-carbon/10">
-                            <button type="button" data-image-remove title="Remover imagem" class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                            <img data-image-preview alt="Preview do comentário" class="h-12 w-16 object-cover rounded-lg border border-theme">
+                            <button type="button" data-image-remove title="Remover imagem" aria-label="Remover imagem" class="aero-icon-btn aero-text-warning">
                                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M3 6h18"></path>
                                     <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
@@ -603,8 +603,8 @@
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="questao-referencia" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">
-                        Referência <span class="text-carbon/45 font-normal normal-case">(opcional — POH / RBAC / ICA)</span>
+                    <label for="questao-referencia" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide mb-1.5">
+                        Referência <span class="text-theme-muted font-normal normal-case">(opcional — POH / RBAC / ICA)</span>
                     </label>
                     <input id="questao-referencia" name="referencia" type="text" maxlength="160" placeholder="Ex.: POH C172S Seção 2 — Limitações ou ICA 100-12" class="input-field">
                 </div>
@@ -630,9 +630,9 @@
 
         <!-- PAINEL 3: Banco de Questões (Listagem, Filtros, Editar e Ativar/Desativar) -->
         <section id="painel-banco-questoes" data-admin-panel="banco-questoes" class="hidden scroll-mt-24 admin-panel-enter surface-card rounded-[2rem] p-6 sm:p-8 surface-elevated space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-carbon/8">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-theme">
                 <div class="flex items-start sm:items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl bg-cyan-500/10 text-cyan-700 border border-cyan-500/20 flex items-center justify-center shrink-0">
+                    <div class="aero-icon-box" data-size="lg" data-variant="accent">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
                             <path d="M3 5v14a9 3 0 0 0 18 0V5"></path>
@@ -640,23 +640,23 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Questões</h2>
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-theme-primary">Questões</h2>
                     </div>
                 </div>
                 <span id="questoes-count-badge" class="badge badge-primary">0 questões</span>
             </div>
 
             <!-- Barra de Filtros -->
-            <form id="filtro-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-cloud/80 border border-carbon/8 items-end">
+            <form id="filtro-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-cloud/80 border border-theme items-end">
                 <div class="md:col-span-4">
-                    <label for="filtro-categoria" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Categoria</label>
+                    <label for="filtro-categoria" class="block text-xs font-poppins font-semibold text-theme-muted mb-1">Categoria</label>
                     <select id="filtro-categoria" name="categoria_id" class="input-field !py-2.5">
                         <option value="">Todas as categorias</option>
                     </select>
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="filtro-ativa" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Status</label>
+                    <label for="filtro-ativa" class="block text-xs font-poppins font-semibold text-theme-muted mb-1">Status</label>
                     <select id="filtro-ativa" name="ativa" class="input-field !py-2.5">
                         <option value="">Todas</option>
                         <option value="true" selected>Ativas</option>
@@ -665,9 +665,9 @@
                 </div>
 
                 <div class="md:col-span-4">
-                    <label for="filtro-busca" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Buscar por palavra-chave</label>
+                    <label for="filtro-busca" class="block text-xs font-poppins font-semibold text-theme-muted mb-1">Buscar por palavra-chave</label>
                     <div class="relative">
-                        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-carbon/40">
+                        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-theme-muted">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <path d="m21 21-4.3-4.3"></path>
@@ -703,9 +703,9 @@
 
         <!-- PAINEL 4: Gestão de Alunos e Reset de Senha -->
         <section id="painel-alunos" data-admin-panel="alunos" class="hidden scroll-mt-24 admin-panel-enter surface-card rounded-[2rem] p-6 sm:p-8 surface-elevated space-y-6">
-            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-carbon/8">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-theme">
                 <div class="flex items-start sm:items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                    <div class="aero-icon-box" data-size="lg" data-variant="nominal">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                             <circle cx="9" cy="7" r="4"></circle>
@@ -714,18 +714,18 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Usuários</h2>
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-theme-primary">Usuários</h2>
                     </div>
                 </div>
                 <span id="alunos-count-badge" class="badge badge-success">0 alunos</span>
             </div>
 
             <!-- Busca e Filtro de Alunos/Instrutores -->
-            <form id="alunos-filtro-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-cloud/80 border border-carbon/8 items-end">
+            <form id="alunos-filtro-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-cloud/80 border border-theme items-end">
                 <div class="md:col-span-4">
-                    <label for="alunos-busca" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Buscar por nome ou e-mail</label>
+                    <label for="alunos-busca" class="block text-xs font-poppins font-semibold text-theme-muted mb-1">Buscar por nome ou e-mail</label>
                     <div class="relative">
-                        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-carbon/40">
+                        <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-theme-muted">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="11" cy="11" r="8"></circle>
                                 <path d="m21 21-4.3-4.3"></path>
@@ -735,7 +735,7 @@
                     </div>
                 </div>
                 <div class="md:col-span-2">
-                    <label for="alunos-filtro-perfil" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Perfil</label>
+                    <label for="alunos-filtro-perfil" class="block text-xs font-poppins font-semibold text-theme-muted mb-1">Perfil</label>
                     <select id="alunos-filtro-perfil" name="perfil" class="input-field !py-2.5">
                         <option value="">Todos</option>
                         <option value="ALUNO">Alunos</option>
@@ -743,7 +743,7 @@
                     </select>
                 </div>
                 <div class="md:col-span-3">
-                    <label for="alunos-filtro-ativo" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Status de acesso</label>
+                    <label for="alunos-filtro-ativo" class="block text-xs font-poppins font-semibold text-theme-muted mb-1">Status de acesso</label>
                     <select id="alunos-filtro-ativo" name="ativo" class="input-field !py-2.5">
                         <option value="">Todos os status</option>
                         <option value="true">Somente habilitados</option>
@@ -772,19 +772,19 @@
             <!-- Novo Instrutor (somente ADMIN) -->
             <form id="novo-instrutor-form" class="grid grid-cols-1 md:grid-cols-12 gap-3 p-4 rounded-2xl bg-primary/5 border border-primary/15 items-end">
                 <div class="md:col-span-12">
-                    <h3 class="font-poppins font-semibold text-sm text-carbon">Novo instrutor</h3>
-                    <p class="text-xs text-carbon/60">Instrutores acessam apenas o cadastro e a revisão de questões (sem métricas ou gestão de usuários).</p>
+                    <h3 class="font-poppins font-semibold text-sm text-theme-primary">Novo instrutor</h3>
+                    <p class="text-xs text-theme-muted">Instrutores acessam apenas o cadastro e a revisão de questões (sem métricas ou gestão de usuários).</p>
                 </div>
                 <div class="md:col-span-4">
-                    <label for="instrutor-nome" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Nome completo</label>
+                    <label for="instrutor-nome" class="block text-xs font-poppins font-semibold text-theme-muted mb-1">Nome completo</label>
                     <input id="instrutor-nome" type="text" required minlength="3" placeholder="Ex.: Cmte. Ana Paula" class="input-field !py-2.5">
                 </div>
                 <div class="md:col-span-4">
-                    <label for="instrutor-email" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">E-mail</label>
+                    <label for="instrutor-email" class="block text-xs font-poppins font-semibold text-theme-muted mb-1">E-mail</label>
                     <input id="instrutor-email" type="email" required placeholder="instrutor@aeronauticasimulados.com.br" class="input-field !py-2.5">
                 </div>
                 <div class="md:col-span-2">
-                    <label for="instrutor-senha" class="block text-xs font-poppins font-semibold text-carbon/75 mb-1">Senha inicial</label>
+                    <label for="instrutor-senha" class="block text-xs font-poppins font-semibold text-theme-muted mb-1">Senha inicial</label>
                     <input id="instrutor-senha" type="password" required minlength="8" placeholder="Mín. 8 chars" class="input-field !py-2.5">
                 </div>
                 <div class="md:col-span-2">
@@ -804,7 +804,7 @@
 
         <!-- PAINEL 5: Métricas em Tempo Real (Chart.js + Polling 10s) -->
         <section id="painel-metricas" data-admin-panel="metricas" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-theme space-y-6">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-carbon/8">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-theme">
                 <div class="flex items-start sm:items-center gap-3.5">
                     <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -813,8 +813,8 @@
                         </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Métricas em Tempo Real</h2>
-                        <p class="text-xs sm:text-sm text-carbon/65">
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-theme-primary">Métricas em Tempo Real</h2>
+                        <p class="text-xs sm:text-sm text-theme-muted">
                             Atualização automática a cada 10s com o painel aberto.
                             <span id="metricas-ultima-atualizacao" class="font-semibold text-primary ml-1"></span>
                         </p>
@@ -822,12 +822,12 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <select id="metricas-dias" aria-label="Período de análise" class="input-field !w-auto !py-2 !px-3.5 font-poppins font-semibold !text-xs sm:!text-sm">
+                    <select id="metricas-dias" aria-label="Período de análise" class="aero-select !w-auto !py-2 !px-3.5 font-poppins font-semibold">
                         <option value="7" selected>Últimos 7 dias</option>
                         <option value="15">Últimos 15 dias</option>
                         <option value="30">Últimos 30 dias</option>
                     </select>
-                    <button id="btn-atualizar-metricas" type="button" class="btn btn-primary btn-sm !py-2.5 !px-4">
+                    <button id="btn-atualizar-metricas" type="button" class="aero-btn !py-2.5 !px-4" data-variant="primary" data-size="sm">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
                             <path d="M21 3v5h-5"></path>
@@ -843,21 +843,18 @@
 
             <!-- 4 KPIs Executivos -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div class="surface-card p-5 surface-elevated space-y-1.5">
+                <div class="aero-kpi p-5 space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Online agora</span>
-                        <span class="relative flex h-3 w-3">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
-                        </span>
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Online agora</span>
+                        <span class="aero-live-dot"></span>
                     </div>
-                    <div id="kpi-online-agora" class="font-poppins font-extrabold text-3xl text-emerald-600 tabular-nums">0</div>
-                    <p class="text-xs text-carbon/55">Sessões ativas nos últimos 90s</p>
+                    <div id="kpi-online-agora" class="aero-kpi-value text-3xl aero-text-nominal tabular-nums">0</div>
+                    <p class="text-xs text-theme-muted">Sessões ativas nos últimos 90s</p>
                 </div>
 
-                <div class="surface-card p-5 surface-elevated space-y-1.5">
+                <div class="aero-kpi p-5 space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Sessões hoje</span>
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Sessões hoje</span>
                         <span class="text-primary">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
@@ -867,13 +864,13 @@
                             </svg>
                         </span>
                     </div>
-                    <div id="kpi-sessoes-hoje" class="font-poppins font-extrabold text-3xl text-primary tabular-nums">0</div>
-                    <p id="kpi-autenticados-hoje" class="text-xs text-carbon/55">0 usuários autenticados hoje</p>
+                    <div id="kpi-sessoes-hoje" class="aero-kpi-value text-3xl text-primary tabular-nums">0</div>
+                    <p id="kpi-autenticados-hoje" class="text-xs text-theme-muted">0 usuários autenticados hoje</p>
                 </div>
 
-                <div class="surface-card p-5 surface-elevated space-y-1.5">
+                <div class="aero-kpi p-5 space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Duração média</span>
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Duração média</span>
                         <span class="text-accent">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <circle cx="12" cy="12" r="10"></circle>
@@ -881,14 +878,14 @@
                             </svg>
                         </span>
                     </div>
-                    <div id="kpi-duracao-media" class="font-poppins font-extrabold text-3xl text-accent tabular-nums">0s</div>
-                    <p class="text-xs text-carbon/55"> Permanência média no período</p>
+                    <div id="kpi-duracao-media" class="aero-kpi-value text-3xl text-accent tabular-nums">0s</div>
+                    <p class="text-xs text-theme-muted">Permanência média no período</p>
                 </div>
 
-                <div class="surface-card p-5 surface-elevated space-y-1.5">
+                <div class="aero-kpi p-5 space-y-1.5">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Páginas / sessão</span>
-                        <span class="text-cyan-700">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Páginas / sessão</span>
+                        <span class="text-primary">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <rect width="14" height="10" x="2" y="4" rx="2"></rect>
                                 <path d="M6 18h4"></path>
@@ -897,8 +894,8 @@
                             </svg>
                         </span>
                     </div>
-                    <div id="kpi-paginas-sessao" class="font-poppins font-extrabold text-3xl text-carbon tabular-nums">0</div>
-                    <p class="text-xs text-carbon/55">Profundidade média de navegação</p>
+                    <div id="kpi-paginas-sessao" class="aero-kpi-value text-3xl text-theme-primary tabular-nums">0</div>
+                    <p class="text-xs text-theme-muted">Profundidade média de navegação</p>
                 </div>
             </div>
 
@@ -906,23 +903,23 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
                 <div class="lg:col-span-2 surface-card p-5 surface-elevated space-y-3">
                     <div>
-                        <h3 class="font-poppins font-bold text-base text-carbon">Acessos e Visitantes Únicos por Dia</h3>
-                        <p class="text-xs text-carbon/55">Evolução diária de sessões totais e visitantes únicos (IP anonimizado).</p>
+                        <h3 class="font-poppins font-bold text-base text-theme-primary">Acessos e Visitantes Únicos por Dia</h3>
+                        <p class="text-xs text-theme-muted">Evolução diária de sessões totais e visitantes únicos (IP anonimizado).</p>
                     </div>
                     <div class="relative h-64">
                         <canvas id="chart-serie-diaria"></canvas>
-                        <p id="empty-serie-diaria" class="hidden absolute inset-0 flex items-center justify-center text-sm text-carbon/50">Sem dados registrados no período.</p>
+                        <p id="empty-serie-diaria" class="hidden absolute inset-0 flex items-center justify-center text-sm text-theme-muted">Sem dados registrados no período.</p>
                     </div>
                 </div>
 
                 <div class="surface-card p-5 surface-elevated space-y-3">
                     <div>
-                        <h3 class="font-poppins font-bold text-base text-carbon">Dispositivos</h3>
-                        <p class="text-xs text-carbon/55">Proporção entre Desktop, Mobile e Tablet.</p>
+                        <h3 class="font-poppins font-bold text-base text-theme-primary">Dispositivos</h3>
+                        <p class="text-xs text-theme-muted">Proporção entre Desktop, Mobile e Tablet.</p>
                     </div>
                     <div class="relative h-64">
                         <canvas id="chart-dispositivos"></canvas>
-                        <p id="empty-dispositivos" class="hidden absolute inset-0 flex items-center justify-center text-sm text-carbon/50">Sem dados de dispositivos.</p>
+                        <p id="empty-dispositivos" class="hidden absolute inset-0 flex items-center justify-center text-sm text-theme-muted">Sem dados de dispositivos.</p>
                     </div>
                 </div>
             </div>
@@ -931,41 +928,41 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <div class="surface-card p-5 surface-elevated space-y-3">
                     <div>
-                        <h3 class="font-poppins font-bold text-base text-carbon">Top Localidades</h3>
-                        <p class="text-xs text-carbon/55">Principais origens geográficas de acesso.</p>
+                        <h3 class="font-poppins font-bold text-base text-theme-primary">Top Localidades</h3>
+                        <p class="text-xs text-theme-muted">Principais origens geográficas de acesso.</p>
                     </div>
                     <div class="relative h-64">
                         <canvas id="chart-localidades"></canvas>
-                        <p id="empty-localidades" class="hidden absolute inset-0 flex items-center justify-center text-sm text-carbon/50">Sem dados de localidade.</p>
+                        <p id="empty-localidades" class="hidden absolute inset-0 flex items-center justify-center text-sm text-theme-muted">Sem dados de localidade.</p>
                     </div>
                 </div>
 
                 <div class="surface-card p-5 surface-elevated space-y-3">
                     <div>
-                        <h3 class="font-poppins font-bold text-base text-carbon">Páginas Mais Acessadas</h3>
-                        <p class="text-xs text-carbon/55">Ranking de visualizações por tela no período.</p>
+                        <h3 class="font-poppins font-bold text-base text-theme-primary">Páginas Mais Acessadas</h3>
+                        <p class="text-xs text-theme-muted">Ranking de visualizações por tela no período.</p>
                     </div>
                     <div class="relative h-64">
                         <canvas id="chart-paginas"></canvas>
-                        <p id="empty-paginas" class="hidden absolute inset-0 flex items-center justify-center text-sm text-carbon/50">Sem visualizações de página no período.</p>
+                        <p id="empty-paginas" class="hidden absolute inset-0 flex items-center justify-center text-sm text-theme-muted">Sem visualizações de página no período.</p>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- PAINEL 6: Métricas & Saúde (Produto First-Party + Telemetria em Memória) -->
-        <section id="painel-metricas-saude" data-admin-panel="metricas-saude" class="hidden scroll-mt-24 admin-panel-enter glass-strong rounded-[2rem] p-6 sm:p-8 border border-theme space-y-6">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-carbon/8">
+        <section id="painel-metricas-saude" data-admin-panel="metricas-saude" class="hidden scroll-mt-24 admin-panel-enter aero-panel p-6 sm:p-8 space-y-6">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-theme">
                 <div class="flex items-start sm:items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                    <div class="aero-icon-box" data-size="lg" data-variant="accent">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
                             <path d="m9 12 2 2 4-4"></path>
                         </svg>
                     </div>
                     <div>
-                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Métricas &amp; Saúde</h2>
-                        <p class="text-xs sm:text-sm text-carbon/65">
+                        <h2 class="font-poppins font-bold text-xl sm:text-2xl text-theme-primary">Métricas &amp; Saúde</h2>
+                        <p class="text-xs sm:text-sm text-theme-muted">
                             Tração de produto, eficácia de estudo e telemetria de segurança em memória.
                             <span id="ms-ultima-atualizacao" class="font-semibold text-primary ml-1"></span>
                         </p>
@@ -973,12 +970,12 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2.5">
-                    <select id="ms-dias" aria-label="Período de métricas de produto" class="input-field !w-auto !py-2 !px-3.5 font-poppins font-semibold !text-xs sm:!text-sm min-h-[44px]">
+                    <select id="ms-dias" aria-label="Período de métricas de produto" class="aero-select !w-auto !py-2 !px-3.5 font-poppins font-semibold">
                         <option value="7">Últimos 7 dias</option>
                         <option value="30" selected>Últimos 30 dias</option>
                         <option value="90">Últimos 90 dias</option>
                     </select>
-                    <button id="btn-atualizar-ms" type="button" class="btn btn-primary btn-sm !py-2.5 !px-4 min-h-[44px]">
+                    <button id="btn-atualizar-ms" type="button" class="aero-btn !py-2.5 !px-4" data-variant="primary" data-size="sm">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
                             <path d="M21 3v5h-5"></path>
@@ -995,48 +992,48 @@
             <!-- Seção 1: Tração & Produto -->
             <div class="space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="font-poppins font-bold text-base sm:text-lg text-carbon">Tração &amp; Produto</h3>
-                    <span id="ms-volume-resumo" class="text-xs text-carbon/65 tabular-nums"></span>
+                    <h3 class="font-poppins font-bold text-base sm:text-lg text-theme-primary">Tração &amp; Produto</h3>
+                    <span id="ms-volume-resumo" class="aero-readout text-xs text-theme-muted tabular-nums"></span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                    <div class="surface-card p-4 surface-elevated space-y-1">
-                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Ativação</span>
-                        <div id="ms-kpi-ativacao" class="font-poppins font-extrabold text-2xl sm:text-3xl text-primary tabular-nums">0%</div>
-                        <p id="ms-kpi-ativacao-det" class="text-xs text-carbon/60 tabular-nums">0 de 0 usuários</p>
+                    <div class="aero-kpi p-4 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Ativação</span>
+                        <div id="ms-kpi-ativacao" class="aero-kpi-value text-2xl sm:text-3xl text-primary tabular-nums">0%</div>
+                        <p id="ms-kpi-ativacao-det" class="text-xs text-theme-muted tabular-nums">0 de 0 usuários</p>
                     </div>
 
-                    <div class="surface-card p-4 surface-elevated space-y-1">
-                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Ativos no período</span>
-                        <div id="ms-kpi-ativos" class="font-poppins font-extrabold text-2xl sm:text-3xl text-carbon tabular-nums">0</div>
-                        <p id="ms-kpi-novos-det" class="text-xs text-carbon/60 tabular-nums">0 novos cadastros</p>
+                    <div class="aero-kpi p-4 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Ativos no período</span>
+                        <div id="ms-kpi-ativos" class="aero-kpi-value text-2xl sm:text-3xl text-theme-primary tabular-nums">0</div>
+                        <p id="ms-kpi-novos-det" class="text-xs text-theme-muted tabular-nums">0 novos cadastros</p>
                     </div>
 
-                    <div class="surface-card p-4 surface-elevated space-y-1">
-                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Engajamento Decks</span>
-                        <div id="ms-kpi-decks" class="font-poppins font-extrabold text-2xl sm:text-3xl text-accent tabular-nums">0%</div>
-                        <p id="ms-kpi-decks-det" class="text-xs text-carbon/60 tabular-nums">0 decks salvos</p>
+                    <div class="aero-kpi p-4 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Engajamento Decks</span>
+                        <div id="ms-kpi-decks" class="aero-kpi-value text-2xl sm:text-3xl text-accent tabular-nums">0%</div>
+                        <p id="ms-kpi-decks-det" class="text-xs text-theme-muted tabular-nums">0 decks salvos</p>
                     </div>
 
-                    <div class="surface-card p-4 surface-elevated space-y-1">
-                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Retenção multi-dia</span>
-                        <div id="ms-kpi-retencao" class="font-poppins font-extrabold text-2xl sm:text-3xl text-primary tabular-nums">0%</div>
-                        <p id="ms-kpi-retencao-det" class="text-xs text-carbon/60 tabular-nums">0 com 2+ dias</p>
+                    <div class="aero-kpi p-4 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Retenção multi-dia</span>
+                        <div id="ms-kpi-retencao" class="aero-kpi-value text-2xl sm:text-3xl text-primary tabular-nums">0%</div>
+                        <p id="ms-kpi-retencao-det" class="text-xs text-theme-muted tabular-nums">0 com 2+ dias</p>
                     </div>
 
-                    <div class="surface-card p-4 surface-elevated space-y-1">
-                        <span class="text-xs font-poppins font-semibold uppercase tracking-wide text-carbon/60">Evolução da nota</span>
-                        <div id="ms-kpi-evolucao" class="font-poppins font-extrabold text-2xl sm:text-3xl text-carbon tabular-nums">0%</div>
-                        <p id="ms-kpi-evolucao-det" class="text-xs text-carbon/60 tabular-nums">1º vs 3º+ simulado</p>
+                    <div class="aero-kpi p-4 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Evolução da nota</span>
+                        <div id="ms-kpi-evolucao" class="aero-kpi-value text-2xl sm:text-3xl text-theme-primary tabular-nums">0%</div>
+                        <p id="ms-kpi-evolucao-det" class="text-xs text-theme-muted tabular-nums">1º vs 3º+ simulado</p>
                     </div>
                 </div>
 
                 <!-- Uso por Curso -->
-                <div class="surface-card p-5 surface-elevated space-y-3">
+                <div class="aero-surface p-5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
-                            <h4 class="font-poppins font-bold text-sm sm:text-base text-carbon">Uso por Curso</h4>
-                            <p class="text-xs text-carbon/60">Simulados finalizados por Banca ANAC e Ground School no período.</p>
+                            <h4 class="font-poppins font-bold text-sm sm:text-base text-theme-primary">Uso por Curso</h4>
+                            <p class="text-xs text-theme-muted">Simulados finalizados por Banca ANAC e Ground School no período.</p>
                         </div>
                     </div>
                     <div id="ms-uso-cursos" class="space-y-3"></div>
@@ -1044,52 +1041,52 @@
             </div>
 
             <!-- Seção 2: Saúde & Segurança (Runtime) -->
-            <div class="space-y-4 pt-2 border-t border-carbon/8">
+            <div class="space-y-4 pt-2 border-t border-theme">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 class="font-poppins font-bold text-base sm:text-lg text-carbon">Saúde &amp; Segurança (Runtime)</h3>
-                    <span class="text-xs text-carbon/60">Ring buffer em memória (últimos 50 eventos desde o boot)</span>
+                    <h3 class="font-poppins font-bold text-base sm:text-lg text-theme-primary">Saúde &amp; Segurança (Runtime)</h3>
+                    <span class="text-xs text-theme-muted">Ring buffer em memória (últimos 50 eventos desde o boot)</span>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
-                    <div class="surface-card p-3.5 surface-elevated space-y-1">
-                        <span class="text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/60">Uptime</span>
-                        <div id="ms-saude-uptime" class="font-poppins font-bold text-lg text-primary tabular-nums">0s</div>
+                    <div class="aero-kpi p-3.5 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Uptime</span>
+                        <div id="ms-saude-uptime" class="aero-readout font-bold text-lg text-primary tabular-nums">0s</div>
                     </div>
-                    <div class="surface-card p-3.5 surface-elevated space-y-1">
-                        <span class="text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/60">Erros 5xx</span>
-                        <div id="ms-saude-5xx" class="font-poppins font-bold text-lg text-carbon tabular-nums">0</div>
+                    <div class="aero-kpi p-3.5 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Erros 5xx</span>
+                        <div id="ms-saude-5xx" class="aero-readout font-bold text-lg text-theme-primary tabular-nums">0</div>
                     </div>
-                    <div class="surface-card p-3.5 surface-elevated space-y-1">
-                        <span class="text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/60">401/403/429</span>
-                        <div id="ms-saude-4xx" class="font-poppins font-bold text-lg text-carbon tabular-nums">0</div>
+                    <div class="aero-kpi p-3.5 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">401/403/429</span>
+                        <div id="ms-saude-4xx" class="aero-readout font-bold text-lg text-theme-primary tabular-nums">0</div>
                     </div>
-                    <div class="surface-card p-3.5 surface-elevated space-y-1">
-                        <span class="text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/60">Login falho</span>
-                        <div id="ms-ev-login" class="font-poppins font-bold text-lg text-carbon tabular-nums">0</div>
+                    <div class="aero-kpi p-3.5 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Login falho</span>
+                        <div id="ms-ev-login" class="aero-readout font-bold text-lg text-theme-primary tabular-nums">0</div>
                     </div>
-                    <div class="surface-card p-3.5 surface-elevated space-y-1">
-                        <span class="text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/60">Rate limit</span>
-                        <div id="ms-ev-ratelimit" class="font-poppins font-bold text-lg text-carbon tabular-nums">0</div>
+                    <div class="aero-kpi p-3.5 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Rate limit</span>
+                        <div id="ms-ev-ratelimit" class="aero-readout font-bold text-lg text-theme-primary tabular-nums">0</div>
                     </div>
-                    <div class="surface-card p-3.5 surface-elevated space-y-1">
-                        <span class="text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/60">CSRF</span>
-                        <div id="ms-ev-csrf" class="font-poppins font-bold text-lg text-carbon tabular-nums">0</div>
+                    <div class="aero-kpi p-3.5 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">CSRF</span>
+                        <div id="ms-ev-csrf" class="aero-readout font-bold text-lg text-theme-primary tabular-nums">0</div>
                     </div>
-                    <div class="surface-card p-3.5 surface-elevated space-y-1">
-                        <span class="text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/60">RBAC</span>
-                        <div id="ms-ev-rbac" class="font-poppins font-bold text-lg text-carbon tabular-nums">0</div>
+                    <div class="aero-kpi p-3.5 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">RBAC</span>
+                        <div id="ms-ev-rbac" class="aero-readout font-bold text-lg text-theme-primary tabular-nums">0</div>
                     </div>
-                    <div class="surface-card p-3.5 surface-elevated space-y-1">
-                        <span class="text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/60">Upload</span>
-                        <div id="ms-ev-upload" class="font-poppins font-bold text-lg text-carbon tabular-nums">0</div>
+                    <div class="aero-kpi p-3.5 space-y-1">
+                        <span class="aero-kpi-label text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">Upload</span>
+                        <div id="ms-ev-upload" class="aero-readout font-bold text-lg text-theme-primary tabular-nums">0</div>
                     </div>
                 </div>
 
-                <div class="surface-card surface-elevated overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <div class="aero-surface overflow-hidden aero-table-fade">
+                    <div class="aero-table-wrap">
+                        <table class="aero-table w-full text-left border-collapse text-xs sm:text-sm">
                             <thead>
-                                <tr class="border-b border-theme surface-muted text-[11px] font-poppins font-semibold uppercase tracking-wide text-carbon/70">
+                                <tr class="border-b border-theme surface-muted text-xs font-poppins font-semibold uppercase tracking-wide text-theme-muted">
                                     <th class="py-2.5 px-3.5 whitespace-nowrap">Horário</th>
                                     <th class="py-2.5 px-3.5 whitespace-nowrap">Evento</th>
                                     <th class="py-2.5 px-3.5 whitespace-nowrap">IP</th>
@@ -1100,7 +1097,7 @@
                             <tbody id="ms-eventos-tbody" class="divide-y divide-theme"></tbody>
                         </table>
                     </div>
-                    <p id="ms-eventos-empty" class="hidden p-5 text-center text-xs sm:text-sm text-carbon/60">
+                    <p id="ms-eventos-empty" class="hidden p-5 text-center text-xs sm:text-sm text-theme-muted">
                         Nenhum evento de segurança registrado desde o último boot.
                     </p>
                 </div>
@@ -1112,17 +1109,17 @@
     </main>
 
     <!-- Modal de Reset de Senha do Aluno -->
-    <div id="reset-senha-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" class="hidden fixed inset-0 z-[100] bg-carbon/70 backdrop-blur-md items-center justify-center p-4 sm:p-6 modal-backdrop-anim">
-        <div class="relative w-full max-w-lg glass-strong rounded-[2rem] p-6 sm:p-8 border border-theme space-y-5 modal-panel-anim">
-            <button id="reset-modal-close" type="button" aria-label="Fechar modal" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-theme-muted text-carbon/65 hover:text-carbon hover:bg-slate-200/70 transition-colors flex items-center justify-center">
+    <div id="reset-senha-modal" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title" class="hidden aero-modal-backdrop fixed inset-0 z-[100] items-center justify-center p-4 sm:p-6 modal-backdrop-anim">
+        <div class="aero-modal relative w-full max-w-lg p-6 sm:p-8 space-y-5 modal-panel-anim">
+            <button id="reset-modal-close" type="button" aria-label="Fechar modal" class="aero-icon-btn absolute top-4 right-4">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M18 6 6 18"></path>
                     <path d="m6 6 12 12"></path>
                 </svg>
             </button>
 
-            <div class="flex items-center gap-3.5 pr-8">
-                <div class="w-11 h-11 rounded-2xl bg-accent/12 text-accent border border-accent/20 flex items-center justify-center shrink-0">
+            <div class="flex items-center gap-3.5 pr-12">
+                <div class="aero-icon-box" data-size="lg" data-variant="caution">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"></path>
                         <path d="m21 2-9.6 9.6"></path>
@@ -1130,22 +1127,22 @@
                     </svg>
                 </div>
                 <div>
-                    <h3 id="reset-modal-title" class="font-poppins font-bold text-xl text-carbon">Resetar Senha do Aluno</h3>
-                    <p class="text-xs text-carbon/65">Defina uma nova senha (mínimo 8 caracteres) e copie para enviar ao aluno.</p>
+                    <h3 id="reset-modal-title" class="font-poppins font-bold text-xl text-theme-primary">Resetar Senha do Aluno</h3>
+                    <p class="text-xs text-theme-muted">Defina uma nova senha (mínimo 8 caracteres) e copie para enviar ao aluno.</p>
                 </div>
             </div>
 
-            <div class="surface-card bg-cloud/80 p-4 space-y-0.5">
-                <p id="reset-aluno-nome" class="font-poppins font-semibold text-sm text-carbon"></p>
-                <p id="reset-aluno-email" class="text-xs text-carbon/65 break-all"></p>
+            <div class="aero-surface p-4 space-y-0.5">
+                <p id="reset-aluno-nome" class="font-poppins font-semibold text-sm text-theme-primary"></p>
+                <p id="reset-aluno-email" class="text-xs text-theme-muted break-all"></p>
             </div>
 
             <form id="reset-senha-form" class="space-y-4">
                 <input type="hidden" id="reset-aluno-id">
 
                 <div>
-                    <label for="reset-nova-senha" class="block text-xs font-poppins font-semibold text-carbon/80 uppercase tracking-wide mb-1.5">Nova Senha</label>
-                    <input id="reset-nova-senha" type="text" required minlength="8" autocomplete="off" placeholder="Mínimo de 8 caracteres" class="input-field font-mono">
+                    <label for="reset-nova-senha" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide mb-1.5">Nova Senha</label>
+                    <input id="reset-nova-senha" type="text" required minlength="8" autocomplete="off" placeholder="Mínimo de 8 caracteres" class="aero-input font-mono">
                 </div>
 
                 <div class="flex flex-wrap gap-2">

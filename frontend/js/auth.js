@@ -67,9 +67,7 @@ function bootstrapAuth() {
     tabButtons.forEach((btn) => {
       const isActive = btn.dataset.authTab === currentMode;
       btn.classList.toggle('auth-tab-active', isActive);
-      btn.classList.toggle('text-primary', isActive);
-      btn.classList.toggle('shadow-xs', isActive);
-      btn.classList.toggle('text-carbon/65', !isActive);
+      btn.dataset.state = isActive ? 'active' : 'idle';
       btn.setAttribute('aria-selected', String(isActive));
     });
 
@@ -100,7 +98,8 @@ function bootstrapAuth() {
     if (sessionPerfil) {
       const isCurador = usuario.perfil === 'ADMIN' || usuario.perfil === 'INSTRUTOR';
       sessionPerfil.textContent = usuario.perfil;
-      sessionPerfil.className = isCurador ? 'badge badge-accent' : 'badge badge-primary';
+      sessionPerfil.className = 'aero-badge';
+      sessionPerfil.dataset.variant = isCurador ? 'accent' : 'active';
     }
 
     if (adminPanelLink) {

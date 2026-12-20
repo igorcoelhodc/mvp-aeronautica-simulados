@@ -80,8 +80,8 @@
                     <path d="m9 9 6 6"></path>
                 </svg>
             </div>
-            <h1 class="font-poppins font-bold text-xl text-carbon">Não foi possível abrir o simulado</h1>
-            <p id="simulado-erro-msg" class="text-sm text-carbon/70 leading-relaxed"></p>
+            <h1 class="font-poppins font-bold text-xl text-theme-primary">Não foi possível abrir o simulado</h1>
+            <p id="simulado-erro-msg" class="text-sm text-theme-muted leading-relaxed"></p>
             <a href="./dashboard.html" class="btn btn-primary">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m12 19-7-7 7-7"></path>
@@ -96,30 +96,30 @@
     <main id="simulado-main" class="hidden relative z-10 flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 pt-24 pb-24 md:pb-16 space-y-6 page-enter">
 
         <!-- HUD Superior Limpo (Progresso + Cronômetro) -->
-        <div id="exam-hud-bar" class="hidden sticky top-[68px] sm:top-[72px] z-30 glass-strong rounded-2xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div id="exam-hud-bar" class="hidden sticky top-[68px] sm:top-[72px] z-30 aero-surface-glass rounded-2xl px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <span id="progress-badge" class="badge badge-primary !text-xs sm:!text-sm !px-3.5 !py-1 tabular-nums">
+                <span id="progress-badge" class="aero-badge !text-xs sm:!text-sm !px-3.5 !py-1 tabular-nums" data-variant="accent">
                     Questão 1 de 20
                 </span>
-                <span id="simulado-banca" class="hidden sm:inline-block text-xs font-medium text-carbon/65 truncate max-w-[260px]">
+                <span id="simulado-banca" class="hidden sm:inline-block text-xs font-medium text-theme-muted truncate max-w-[260px]">
                     Simulado
                 </span>
             </div>
 
             <div class="flex items-center gap-3 sm:gap-4 ml-auto">
                 <div class="hidden md:flex items-center gap-2.5 w-36">
-                    <div class="h-2 w-full bg-theme-muted rounded-full overflow-hidden">
-                        <div id="progress-bar" class="h-full bg-gradient-to-r from-primary to-secondary w-0 rounded-full transition-all duration-300"></div>
+                    <div class="aero-progress-track">
+                        <div id="progress-bar" class="aero-progress-fill w-0"></div>
                     </div>
-                    <span id="progress-percent" class="text-xs font-poppins font-bold text-primary whitespace-nowrap tabular-nums">0%</span>
+                    <span id="progress-percent" class="aero-readout text-xs font-bold text-primary whitespace-nowrap tabular-nums">0%</span>
                 </div>
 
-                <div id="timer-box" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full surface-elevated border border-carbon/12 text-carbon font-poppins font-bold text-sm shadow-xs transition-all duration-300">
+                <div id="timer-box" class="aero-surface flex items-center gap-2 px-3.5 py-1.5 rounded-full text-theme-primary font-bold text-sm transition-all duration-300">
                     <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="12" cy="12" r="10"></circle>
                         <polyline points="12 6 12 12 16 14"></polyline>
                     </svg>
-                    <span id="timer-display" class="tabular-nums tracking-tight">30:00</span>
+                    <span id="timer-display" class="aero-readout tabular-nums tracking-tight">30:00</span>
                 </div>
             </div>
         </div>
@@ -131,23 +131,25 @@
         <div id="modo-execucao" class="hidden space-y-5">
 
             <!-- Card Principal da Questão (Foco em Conforto Cognitivo e Leitura) -->
-            <section class="relative surface-card rounded-3xl sm:rounded-[2rem] p-4 sm:p-9 surface-elevated shadow-sm border border-carbon/8 min-w-0">
-                <h1 id="questao-enunciado" class="font-inter font-semibold text-base sm:text-xl text-carbon leading-[1.65] mb-5"></h1>
+            <section class="relative aero-panel p-4 sm:p-9 min-w-0">
+                <div class="aero-reading">
+                    <h1 id="questao-enunciado" class="font-inter font-semibold text-base sm:text-xl text-theme-primary leading-[1.65] mb-5"></h1>
 
-                <div id="questao-enunciado-imagem" class="hidden mb-6"></div>
+                    <div id="questao-enunciado-imagem" class="hidden mb-6"></div>
 
-                <div id="alternativas-lista" role="radiogroup" aria-label="Alternativas da questão" class="space-y-3"></div>
+                    <div id="alternativas-lista" role="radiogroup" aria-label="Alternativas da questão" class="space-y-3"></div>
+                </div>
 
                 <!-- Controles de Navegação -->
-                <div class="mt-8 pt-6 border-t border-carbon/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+                <div class="mt-8 pt-6 border-t border-theme flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
                     <div class="flex items-center gap-2.5">
-                        <button id="btn-anterior" type="button" class="btn btn-secondary flex-1 sm:flex-initial">
+                        <button id="btn-anterior" type="button" class="aero-btn flex-1 sm:flex-initial" data-variant="secondary">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m15 18-6-6 6-6"></path>
                             </svg>
                             <span>Anterior</span>
                         </button>
-                        <button id="btn-proxima" type="button" class="btn btn-primary flex-1 sm:flex-initial">
+                        <button id="btn-proxima" type="button" class="aero-btn flex-1 sm:flex-initial" data-variant="primary">
                             <span>Próxima</span>
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="m9 18 6-6-6-6"></path>
@@ -155,7 +157,7 @@
                         </button>
                     </div>
 
-                    <button id="btn-finalizar" type="button" class="btn btn-accent">
+                    <button id="btn-finalizar" type="button" class="btn btn-accent min-h-[44px]">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <circle cx="12" cy="12" r="10"></circle>
                             <path d="m9 12 2 2 4-4"></path>
@@ -166,10 +168,10 @@
             </section>
 
             <!-- Mapa de Questões -->
-            <section class="glass rounded-3xl sm:rounded-[1.75rem] p-4 sm:p-6 border border-theme space-y-3.5 min-w-0">
+            <section class="aero-panel p-4 sm:p-6 space-y-3.5 min-w-0">
                 <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="font-poppins font-semibold text-carbon uppercase tracking-wide">Questões</span>
-                    <span id="respondidas-resumo" class="font-medium text-carbon/65 tabular-nums">0 de 0 respondidas</span>
+                    <span class="font-poppins font-semibold text-theme-primary uppercase tracking-wide">Questões</span>
+                    <span id="respondidas-resumo" class="aero-readout font-medium text-theme-muted tabular-nums">0 de 0 respondidas</span>
                 </div>
                 <div id="questoes-nav" class="flex flex-wrap gap-2"></div>
             </section>
@@ -179,23 +181,23 @@
         <!-- MODO RESULTADO E GABARITO COMENTADO (FINALIZADO) -->
         <section id="modo-resultado" class="hidden space-y-7">
             <!-- Resumo do Resultado -->
-            <div class="glass-strong rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 border border-theme flex flex-col md:flex-row md:items-center justify-between gap-6 min-w-0">
+            <div class="aero-panel p-4 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 min-w-0">
                 <div class="space-y-2.5">
                     <div class="flex flex-wrap items-center gap-2">
-                        <span id="resultado-categoria" class="badge badge-primary"></span>
-                        <span id="resultado-status-badge" class="badge"></span>
+                        <span id="resultado-categoria" class="aero-badge" data-variant="accent"></span>
+                        <span id="resultado-status-badge" class="aero-badge"></span>
                     </div>
-                    <h1 id="resultado-titulo" class="font-poppins font-extrabold text-2xl sm:text-3xl text-carbon tracking-tight">Resultado do Simulado</h1>
-                    <p id="resultado-subtitulo" class="text-sm text-carbon/70 max-w-xl leading-relaxed"></p>
+                    <h1 id="resultado-titulo" class="aero-page-title text-theme-primary">Resultado do Simulado</h1>
+                    <p id="resultado-subtitulo" class="text-sm text-theme-muted max-w-xl leading-relaxed"></p>
                 </div>
 
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between md:justify-end gap-3.5 pt-3 md:pt-0 border-t md:border-t-0 border-carbon/10 shrink-0">
-                    <div class="text-left md:text-center px-4 py-2.5 rounded-2xl surface-elevated border border-carbon/8">
-                        <div id="resultado-percentual" class="font-poppins font-extrabold text-3xl sm:text-4xl text-primary leading-none tabular-nums">0%</div>
-                        <div id="resultado-acertos" class="text-xs font-medium text-carbon/65 mt-1 tabular-nums">0 de 0 acertos</div>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between md:justify-end gap-3.5 pt-3 md:pt-0 border-t md:border-t-0 border-theme shrink-0">
+                    <div class="aero-kpi text-left md:text-center px-4 py-2.5">
+                        <div id="resultado-percentual" class="aero-kpi-value text-3xl sm:text-4xl text-primary leading-none tabular-nums">0%</div>
+                        <div id="resultado-acertos" class="text-xs font-medium text-theme-muted mt-1 tabular-nums">0 de 0 acertos</div>
                     </div>
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-                        <a id="btn-resultado-flashcards" href="./estudos.html" class="btn btn-secondary min-h-[44px] !py-3 !px-5">
+                        <a id="btn-resultado-flashcards" href="./estudos.html" class="aero-btn !py-3 !px-5" data-variant="secondary">
                             <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                                 <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
@@ -214,23 +216,23 @@
             </div>
 
             <!-- Lista Completa de Revisão Comentada -->
-            <div id="gabarito-secao" class="surface-card rounded-3xl sm:rounded-[2rem] p-4 sm:p-8 surface-elevated space-y-6 min-w-0">
-                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-carbon/8 pb-5 min-w-0">
+            <div id="gabarito-secao" class="aero-panel p-4 sm:p-8 space-y-6 min-w-0">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-theme pb-5 min-w-0">
                     <div class="flex items-start sm:items-center gap-3.5 min-w-0">
-                        <div class="w-11 h-11 rounded-2xl bg-primary/10 text-primary border border-primary/15 flex items-center justify-center shrink-0">
+                        <div class="aero-icon-box" data-size="lg" data-variant="accent">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                                 <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                             </svg>
                         </div>
                         <div class="min-w-0">
-                            <h2 class="font-poppins font-bold text-xl sm:text-2xl text-carbon">Gabarito</h2>
+                            <h2 class="font-poppins font-bold text-xl sm:text-2xl text-theme-primary">Gabarito</h2>
                         </div>
                     </div>
 
                     <div class="w-full lg:w-64 shrink-0 min-w-0">
-                        <label for="gabarito-filtro-status" class="block text-[11px] font-poppins font-semibold text-carbon/70 uppercase tracking-wide mb-1">Filtrar</label>
-                        <select id="gabarito-filtro-status" class="input-field min-h-[44px] !py-2 !text-sm">
+                        <label for="gabarito-filtro-status" class="block text-xs font-poppins font-semibold text-theme-muted uppercase tracking-wide mb-1">Filtrar</label>
+                        <select id="gabarito-filtro-status" class="aero-select !py-2">
                             <option value="all">Todas as questões</option>
                             <option value="wrong">Erradas e em branco</option>
                             <option value="correct">Apenas acertos</option>
@@ -249,16 +251,16 @@
     </main>
 
     <!-- Modal de Zoom (Lightbox) para Imagens de Cartas e Instrumentos -->
-    <div id="image-lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da imagem" class="hidden fixed inset-0 z-[120] bg-carbon/80 backdrop-blur-md items-center justify-center p-4 sm:p-8 modal-backdrop-anim">
-        <div id="lightbox-dialog" class="relative max-w-5xl w-full max-h-[92vh] glass-strong rounded-[2rem] p-4 sm:p-6 border border-theme flex flex-col items-center gap-3 modal-panel-anim">
-            <button id="lightbox-close" type="button" aria-label="Fechar visualização ampliada" class="absolute -top-3 -right-3 w-10 h-10 rounded-full bg-carbon text-white hover:bg-accent shadow-lg transition-colors flex items-center justify-center">
+    <div id="image-lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da imagem" class="hidden aero-modal-backdrop fixed inset-0 z-[120] items-center justify-center p-4 sm:p-8 modal-backdrop-anim">
+        <div id="lightbox-dialog" class="aero-modal relative max-w-5xl w-full max-h-[92vh] p-4 sm:p-6 flex flex-col items-center gap-3 modal-panel-anim">
+            <button id="lightbox-close" type="button" aria-label="Fechar visualização ampliada" class="aero-icon-btn absolute top-3 right-3">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M18 6 6 18"></path>
                     <path d="m6 6 12 12"></path>
                 </svg>
             </button>
-            <img id="lightbox-img" alt="Imagem ampliada" class="max-h-[78vh] w-auto max-w-full object-contain rounded-xl bg-white p-1 border border-carbon/10">
-            <p id="lightbox-caption" class="text-xs sm:text-sm font-medium text-carbon/75 text-center"></p>
+            <img id="lightbox-img" alt="Imagem ampliada" class="max-h-[78vh] w-auto max-w-full object-contain rounded-xl surface-elevated p-1 border border-theme">
+            <p id="lightbox-caption" class="text-xs sm:text-sm font-medium text-theme-muted text-center"></p>
         </div>
     </div>
 

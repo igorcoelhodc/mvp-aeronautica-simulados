@@ -407,8 +407,8 @@ function bootstrapAdminPage() {
   function setWidgetStatus(widget, message, isError = false) {
     if (!widget?.statusEl) return;
     widget.statusEl.textContent = message || '';
-    widget.statusEl.classList.toggle('text-red-600', isError);
-    widget.statusEl.classList.toggle('text-carbon/65', !isError);
+    widget.statusEl.classList.toggle('aero-text-warning', isError);
+    widget.statusEl.classList.toggle('text-theme-muted', !isError);
   }
 
   function setImageFieldValue(fieldKey, url) {
@@ -584,7 +584,7 @@ function bootstrapAdminPage() {
     img.src = url;
     img.alt = altText;
     img.loading = 'lazy';
-    img.className = `${sizeClass} w-auto max-w-full rounded-xl border border-carbon/12 bg-white p-1 mt-2.5 object-contain shadow-xs`;
+    img.className = `${sizeClass} w-auto max-w-full rounded-xl border border-theme surface-elevated p-1 mt-2.5 object-contain shadow-xs`;
     return img;
   }
 
@@ -650,7 +650,7 @@ function bootstrapAdminPage() {
 
     if (!todosCursos.length) {
       const empty = document.createElement('p');
-      empty.className = 'text-xs text-carbon/60 md:col-span-2';
+      empty.className = 'text-xs text-theme-muted md:col-span-2';
       empty.textContent = 'Nenhum curso cadastrado ainda.';
       cursosAdminList.appendChild(empty);
       return;
@@ -667,16 +667,19 @@ function bootstrapAdminPage() {
       topRow.className = 'flex flex-wrap items-center gap-1.5';
 
       const tipoBadge = document.createElement('span');
-      tipoBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-poppins font-semibold bg-primary/10 text-primary';
+      tipoBadge.className = 'aero-badge';
+      tipoBadge.dataset.variant = 'accent';
       tipoBadge.textContent = formatCursoTipoLabel(curso.tipo);
 
       const codeBadge = document.createElement('span');
-      codeBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-poppins font-bold border border-theme text-carbon/80';
+      codeBadge.className = 'aero-badge aero-readout';
+      codeBadge.dataset.variant = 'neutral';
       codeBadge.textContent = curso.codigo;
 
       if (!curso.ativo) {
         const inactiveBadge = document.createElement('span');
-        inactiveBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-poppins font-semibold status-badge-danger';
+        inactiveBadge.className = 'aero-badge';
+        inactiveBadge.dataset.variant = 'warning';
         inactiveBadge.textContent = 'Inativo';
         topRow.append(tipoBadge, codeBadge, inactiveBadge);
       } else {
@@ -684,11 +687,11 @@ function bootstrapAdminPage() {
       }
 
       const title = document.createElement('p');
-      title.className = 'text-sm font-poppins font-semibold text-carbon truncate';
+      title.className = 'text-sm font-poppins font-semibold text-theme-primary truncate';
       title.textContent = curso.nome;
 
       const meta = document.createElement('p');
-      meta.className = 'text-[11px] text-carbon/60';
+      meta.className = 'text-xs text-theme-muted';
       const fabTxt = curso.fabricante ? `${curso.fabricante} • ` : '';
       meta.textContent = `${fabTxt}${Number(curso.total_categorias ?? 0)} matéria(s) • ${Number(curso.total_questoes ?? 0)} questões`;
 
@@ -699,13 +702,17 @@ function bootstrapAdminPage() {
 
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
-      editBtn.className = 'btn btn-secondary !py-1.5 !px-2.5 !text-xs !rounded-lg min-h-[36px]';
+      editBtn.className = 'aero-btn !px-3';
+      editBtn.dataset.variant = 'secondary';
+      editBtn.dataset.size = 'sm';
       editBtn.textContent = 'Editar';
       editBtn.addEventListener('click', () => enterCursoEditMode(curso));
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
-      delBtn.className = 'btn btn-danger-soft !py-1.5 !px-2.5 !text-xs !rounded-lg min-h-[36px]';
+      delBtn.className = 'aero-btn !px-3';
+      delBtn.dataset.variant = 'danger';
+      delBtn.dataset.size = 'sm';
       delBtn.textContent = 'Excluir';
       delBtn.addEventListener('click', async () => {
         const confirmed = await confirmAction({
@@ -795,7 +802,7 @@ function bootstrapAdminPage() {
     if (!todasCategorias.length) {
       categoriasPagination.update({ page: 1, total: 0 });
       const empty = document.createElement('span');
-      empty.className = 'text-carbon/55 text-xs';
+      empty.className = 'text-theme-muted text-xs';
       empty.textContent = 'Nenhuma categoria cadastrada ainda.';
       categoriasChips.appendChild(empty);
       return;
@@ -813,7 +820,7 @@ function bootstrapAdminPage() {
     slice.forEach((cat) => {
       const chip = document.createElement('div');
       chip.className =
-        'inline-flex flex-wrap items-center gap-1.5 px-3.5 py-2 rounded-2xl surface-elevated border border-theme shadow-xs text-carbon font-medium';
+        'aero-surface inline-flex flex-wrap items-center gap-2 px-3.5 py-2.5 text-theme-primary font-medium';
 
       const lic = document.createElement('strong');
       lic.className = 'text-primary font-poppins font-bold';
@@ -824,16 +831,17 @@ function bootstrapAdminPage() {
 
       const qtd = Number(cat.total_questoes_ativas ?? 0);
       const countPill = document.createElement('span');
-      countPill.className =
-        'px-2 py-0.5 rounded-full bg-primary/10 text-primary font-poppins font-semibold text-[11px] tabular-nums';
+      countPill.className = 'aero-badge tabular-nums';
+      countPill.dataset.variant = 'accent';
       countPill.textContent = String(qtd);
 
       const cursoBadge = document.createElement('span');
-      cursoBadge.className = 'px-2 py-0.5 rounded-full surface-muted border border-theme text-[11px] text-carbon/75';
+      cursoBadge.className = 'aero-badge';
+      cursoBadge.dataset.variant = 'neutral';
       cursoBadge.textContent = cat.curso_nome || 'Sem curso';
 
       const linkSelect = document.createElement('select');
-      linkSelect.className = 'input-field !py-1 !px-2 !text-[11px] !w-auto min-h-[32px]';
+      linkSelect.className = 'aero-select !py-1.5 !px-2.5 !w-auto';
       linkSelect.setAttribute('aria-label', `Vincular curso para ${cat.licenca} - ${cat.materia}`);
 
       const noneOpt = document.createElement('option');
@@ -895,20 +903,20 @@ function bootstrapAdminPage() {
 
     if (!questoes.length) {
       const emptyBox = document.createElement('div');
-      emptyBox.className =
-        'rounded-2xl bg-cloud/80 border border-dashed border-carbon/15 p-10 text-center space-y-2';
+      emptyBox.className = 'aero-empty space-y-2';
 
       const iconWrap = document.createElement('div');
-      iconWrap.className =
-        'w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto';
+      iconWrap.className = 'aero-icon-box mx-auto';
+      iconWrap.dataset.size = 'lg';
+      iconWrap.dataset.variant = 'accent';
       iconWrap.appendChild(createIcon('search', 'w-5 h-5'));
 
       const title = document.createElement('p');
-      title.className = 'font-poppins font-semibold text-base text-carbon';
+      title.className = 'font-poppins font-semibold text-base text-theme-primary';
       title.textContent = 'Nenhuma questão encontrada';
 
       const sub = document.createElement('p');
-      sub.className = 'text-sm text-carbon/60';
+      sub.className = 'text-sm text-theme-muted';
       sub.textContent = 'Ajuste os filtros de busca ou cadastre uma nova questão comentada.';
 
       emptyBox.append(iconWrap, title, sub);
@@ -919,25 +927,28 @@ function bootstrapAdminPage() {
     questoes.forEach((q) => {
       const card = document.createElement('article');
       card.className = q.ativa
-        ? 'surface-card p-5 sm:p-6 bg-cloud/45 space-y-4 hover:border-primary/35 transition-colors'
-        : 'surface-card p-5 sm:p-6 bg-slate-50/80 opacity-80 space-y-4';
+        ? 'aero-surface p-5 sm:p-6 space-y-4 hover:border-primary/35 transition-colors'
+        : 'aero-surface p-5 sm:p-6 opacity-75 space-y-4';
 
       const header = document.createElement('div');
-      header.className = 'flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-carbon/8';
+      header.className = 'flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-theme';
 
       const badges = document.createElement('div');
       badges.className = 'flex flex-wrap items-center gap-2';
 
       const catBadge = document.createElement('span');
-      catBadge.className = 'badge badge-primary';
+      catBadge.className = 'aero-badge';
+      catBadge.dataset.variant = 'accent';
       catBadge.textContent = `${q.categoria_licenca} • ${q.categoria_materia}`;
 
       const statusBadge = document.createElement('span');
-      statusBadge.className = q.ativa ? 'badge badge-success' : 'badge badge-neutral';
+      statusBadge.className = 'aero-badge';
+      statusBadge.dataset.variant = q.ativa ? 'nominal' : 'neutral';
       statusBadge.textContent = q.ativa ? 'Ativa' : 'Inativa';
 
       const gabBadge = document.createElement('span');
-      gabBadge.className = 'badge badge-accent';
+      gabBadge.className = 'aero-badge';
+      gabBadge.dataset.variant = 'caution';
       gabBadge.textContent = `Gabarito: ${q.gabarito}`;
 
       badges.append(catBadge, statusBadge, gabBadge);
@@ -945,8 +956,9 @@ function bootstrapAdminPage() {
       const hasImages = IMAGE_FIELD_KEYS.some((key) => isSafeUploadUrl(q[key]));
       if (hasImages) {
         const imgBadge = document.createElement('span');
-        imgBadge.className = 'badge badge-neutral !text-primary';
-        imgBadge.append(createIcon('image', 'w-3.5 h-3.5'), document.createTextNode('Com imagem'));
+        imgBadge.className = 'aero-badge';
+        imgBadge.dataset.variant = 'neutral';
+        imgBadge.append(createIcon('image', 'w-3.5 h-3.5 text-primary'), document.createTextNode('Com imagem'));
         badges.appendChild(imgBadge);
       }
 
@@ -955,7 +967,9 @@ function bootstrapAdminPage() {
 
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
-      editBtn.className = 'btn btn-secondary btn-sm !py-1.5 !px-3';
+      editBtn.className = 'aero-btn !px-3';
+      editBtn.dataset.variant = 'secondary';
+      editBtn.dataset.size = 'sm';
       editBtn.append(createIcon('edit', 'w-3.5 h-3.5'), document.createTextNode('Editar'));
       editBtn.addEventListener('click', () => enterEditMode(q));
       actions.appendChild(editBtn);
@@ -963,14 +977,18 @@ function bootstrapAdminPage() {
       if (q.ativa) {
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'btn btn-danger btn-sm !py-1.5 !px-3';
+        delBtn.className = 'aero-btn !px-3';
+        delBtn.dataset.variant = 'danger';
+        delBtn.dataset.size = 'sm';
         delBtn.append(createIcon('eye-off', 'w-3.5 h-3.5'), document.createTextNode('Desativar'));
         delBtn.addEventListener('click', () => handleDesativarQuestao(q.id));
         actions.appendChild(delBtn);
       } else {
         const reactivateBtn = document.createElement('button');
         reactivateBtn.type = 'button';
-        reactivateBtn.className = 'btn btn-secondary btn-sm !py-1.5 !px-3 badge-success';
+        reactivateBtn.className = 'aero-btn !px-3';
+        reactivateBtn.dataset.variant = 'nominal';
+        reactivateBtn.dataset.size = 'sm';
         reactivateBtn.append(createIcon('eye', 'w-3.5 h-3.5'), document.createTextNode('Ativar'));
         reactivateBtn.addEventListener('click', () => handleReativarQuestao(q));
         actions.appendChild(reactivateBtn);
@@ -980,7 +998,7 @@ function bootstrapAdminPage() {
 
       const enunciadoWrap = document.createElement('div');
       const enunciadoEl = document.createElement('h3');
-      enunciadoEl.className = 'font-inter font-semibold text-base text-carbon leading-relaxed';
+      enunciadoEl.className = 'font-inter font-semibold text-base text-theme-primary leading-relaxed';
       enunciadoEl.textContent = q.enunciado;
       enunciadoWrap.appendChild(enunciadoEl);
 
@@ -1008,9 +1026,8 @@ function bootstrapAdminPage() {
         textLine.className = 'flex items-start gap-2';
 
         const chip = document.createElement('span');
-        chip.className = isCorrect
-          ? 'w-6 h-6 rounded-lg bg-primary text-[var(--text-on-primary)] font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5'
-          : 'w-6 h-6 rounded-lg bg-theme-muted text-theme-muted font-poppins font-bold text-xs flex items-center justify-center shrink-0 mt-0.5';
+        chip.className = 'aero-option-letter';
+        chip.dataset.state = isCorrect ? 'selected' : 'idle';
         chip.textContent = letra;
 
         const span = document.createElement('span');
@@ -1039,7 +1056,7 @@ function bootstrapAdminPage() {
 
       if (q.referencia && String(q.referencia).trim()) {
         const refText = document.createElement('p');
-        refText.className = 'text-[11px] text-carbon/65 mt-1.5 font-medium';
+        refText.className = 'text-xs text-theme-muted mt-1.5 font-medium';
         refText.textContent = `Referência: ${String(q.referencia).trim()}`;
         comentarioBox.appendChild(refText);
       }
@@ -1048,7 +1065,7 @@ function bootstrapAdminPage() {
       if (comThumb) comentarioBox.appendChild(comThumb);
 
       const auditFooter = document.createElement('p');
-      auditFooter.className = 'text-xs text-carbon/55 flex flex-wrap items-center gap-1.5 pt-1';
+      auditFooter.className = 'text-xs text-theme-muted flex flex-wrap items-center gap-1.5 pt-1';
       const autorNome = q.updated_by_name ? q.updated_by_name : 'Importação via SSH';
       auditFooter.textContent = `Atualizada em ${formatDate(q.updated_at || q.atualizado_em)} por ${autorNome}`;
 
@@ -1076,20 +1093,20 @@ function bootstrapAdminPage() {
 
     if (!alunos.length) {
       const emptyBox = document.createElement('div');
-      emptyBox.className =
-        'rounded-2xl bg-cloud/80 border border-dashed border-carbon/15 p-10 text-center space-y-2';
+      emptyBox.className = 'aero-empty space-y-2';
 
       const iconWrap = document.createElement('div');
-      iconWrap.className =
-        'w-11 h-11 rounded-2xl badge-success flex items-center justify-center mx-auto';
+      iconWrap.className = 'aero-icon-box mx-auto';
+      iconWrap.dataset.size = 'lg';
+      iconWrap.dataset.variant = 'nominal';
       iconWrap.appendChild(createIcon('users', 'w-5 h-5'));
 
       const title = document.createElement('p');
-      title.className = 'font-poppins font-semibold text-base text-carbon';
+      title.className = 'font-poppins font-semibold text-base text-theme-primary';
       title.textContent = 'Nenhum aluno encontrado';
 
       const sub = document.createElement('p');
-      sub.className = 'text-sm text-carbon/60';
+      sub.className = 'text-sm text-theme-muted';
       sub.textContent = 'Tente outro filtro ou aguarde novas solicitações de cadastro.';
 
       emptyBox.append(iconWrap, title, sub);
@@ -1100,15 +1117,15 @@ function bootstrapAdminPage() {
     alunos.forEach((aluno) => {
       const row = document.createElement('article');
       row.className =
-        'surface-card surface-card-interactive p-5 bg-cloud/50 flex flex-col lg:flex-row lg:items-center justify-between gap-4';
+        'aero-surface surface-card-interactive p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4';
 
       const left = document.createElement('div');
       left.className = 'flex items-start gap-3.5 min-w-0';
 
       const avatar = document.createElement('span');
-      avatar.className = aluno.ativo
-        ? 'w-10 h-10 rounded-2xl bg-primary/12 text-primary font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5'
-        : 'w-10 h-10 rounded-2xl badge-danger font-poppins font-bold text-sm flex items-center justify-center shrink-0 mt-0.5';
+      avatar.className = 'aero-icon-box font-poppins font-bold text-sm mt-0.5';
+      avatar.dataset.size = 'md';
+      avatar.dataset.variant = aluno.ativo ? 'accent' : 'warning';
       avatar.textContent = extractInitials(aluno.nome);
 
       const metaWrap = document.createElement('div');
@@ -1118,18 +1135,19 @@ function bootstrapAdminPage() {
       nameLine.className = 'flex flex-wrap items-center gap-2';
 
       const nameEl = document.createElement('h3');
-      nameEl.className = 'font-poppins font-semibold text-base text-carbon truncate';
+      nameEl.className = 'font-poppins font-semibold text-base text-theme-primary truncate';
       nameEl.textContent = aluno.nome;
 
       const statusBadge = document.createElement('span');
+      statusBadge.className = 'aero-badge';
       if (aluno.ativo) {
-        statusBadge.className = 'badge badge-success';
+        statusBadge.dataset.variant = 'nominal';
         statusBadge.append(
           createIcon('check-circle', 'w-3 h-3'),
           document.createTextNode('Habilitado')
         );
       } else {
-        statusBadge.className = 'badge badge-danger';
+        statusBadge.dataset.variant = 'warning';
         statusBadge.append(
           createIcon('x-circle', 'w-3 h-3'),
           document.createTextNode('Desabilitado')
@@ -1138,22 +1156,24 @@ function bootstrapAdminPage() {
 
       const roleBadge = document.createElement('span');
       const isInstrutor = aluno.perfil === 'INSTRUTOR';
-      roleBadge.className = isInstrutor ? 'badge badge-accent' : 'badge badge-primary';
+      roleBadge.className = 'aero-badge';
+      roleBadge.dataset.variant = isInstrutor ? 'caution' : 'accent';
       roleBadge.textContent = isInstrutor ? 'Instrutor' : 'Aluno';
 
       const simsBadge = document.createElement('span');
-      simsBadge.className = 'badge badge-neutral';
+      simsBadge.className = 'aero-badge tabular-nums';
+      simsBadge.dataset.variant = 'neutral';
       const totalSims = Number(aluno.total_simulados ?? 0);
       simsBadge.textContent = `${totalSims} ${totalSims === 1 ? 'simulado' : 'simulados'}`;
 
       nameLine.append(nameEl, roleBadge, statusBadge, simsBadge);
 
       const emailEl = document.createElement('p');
-      emailEl.className = 'text-sm text-carbon/75 break-all';
+      emailEl.className = 'text-sm text-theme-muted break-all';
       emailEl.textContent = aluno.email;
 
       const metaEl = document.createElement('p');
-      metaEl.className = 'text-xs text-carbon/55';
+      metaEl.className = 'text-xs text-theme-muted';
       const finalizados = Number(aluno.simulados_finalizados ?? 0);
       metaEl.textContent = `Cadastro em ${formatDate(aluno.criado_em)} • ${finalizados} ${
         finalizados === 1 ? 'finalizado' : 'finalizados'
@@ -1164,30 +1184,34 @@ function bootstrapAdminPage() {
 
       const actions = document.createElement('div');
       actions.className =
-        'flex flex-wrap items-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-carbon/8 shrink-0';
+        'flex flex-wrap items-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-theme shrink-0';
 
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
+      toggleBtn.className = 'aero-btn !px-3.5';
+      toggleBtn.dataset.size = 'sm';
       if (aluno.ativo) {
-        toggleBtn.className = 'btn btn-danger btn-sm !py-2 !px-3.5';
+        toggleBtn.dataset.variant = 'danger';
         toggleBtn.append(createIcon('user-x', 'w-4 h-4'), document.createTextNode('Desabilitar'));
       } else {
-        toggleBtn.className =
-          'btn btn-sm !py-2 !px-3.5 !bg-emerald-600 !text-white hover:!bg-emerald-700 shadow-xs';
+        toggleBtn.dataset.variant = 'nominal';
         toggleBtn.append(createIcon('user-check', 'w-4 h-4'), document.createTextNode('Habilitar'));
       }
       toggleBtn.addEventListener('click', () => handleToggleStatusAluno(aluno, toggleBtn));
 
       const resetBtn = document.createElement('button');
       resetBtn.type = 'button';
-      resetBtn.className =
-        'btn btn-secondary btn-sm !py-2 !px-3.5 !text-accent !border-accent/30 hover:!bg-accent hover:!text-white';
+      resetBtn.className = 'aero-btn !px-3.5';
+      resetBtn.dataset.variant = 'caution';
+      resetBtn.dataset.size = 'sm';
       resetBtn.append(createIcon('key', 'w-4 h-4'), document.createTextNode('Resetar Senha'));
       resetBtn.addEventListener('click', () => openResetSenhaModal(aluno));
 
       const roleBtn = document.createElement('button');
       roleBtn.type = 'button';
-      roleBtn.className = 'btn btn-secondary btn-sm !py-2 !px-3.5';
+      roleBtn.className = 'aero-btn !px-3.5';
+      roleBtn.dataset.variant = 'secondary';
+      roleBtn.dataset.size = 'sm';
       roleBtn.textContent = aluno.perfil === 'INSTRUTOR' ? 'Voltar para aluno' : 'Promover a instrutor';
       roleBtn.addEventListener('click', () => handleTogglePerfilUsuario(aluno, roleBtn));
 
@@ -1900,7 +1924,7 @@ function bootstrapAdminPage() {
     const list = Array.isArray(cursos) ? cursos : [];
     if (!list.length) {
       const empty = document.createElement('p');
-      empty.className = 'text-xs sm:text-sm text-carbon/60';
+      empty.className = 'text-xs sm:text-sm text-theme-muted';
       empty.textContent = 'Nenhum simulado finalizado no período selecionado.';
       msUsoCursos.appendChild(empty);
       return;
@@ -1923,26 +1947,28 @@ function bootstrapAdminPage() {
       left.className = 'flex items-center gap-2 min-w-0';
 
       const tipoBadge = document.createElement('span');
-      tipoBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-poppins font-semibold bg-primary/10 text-primary shrink-0';
+      tipoBadge.className = 'aero-badge shrink-0';
+      tipoBadge.dataset.variant = 'accent';
       tipoBadge.textContent = formatCursoTipoLabel(item.curso_tipo);
 
       const nome = document.createElement('span');
-      nome.className = 'font-poppins font-semibold text-carbon truncate';
+      nome.className = 'font-poppins font-semibold text-theme-primary truncate';
       nome.textContent = item.curso_nome || 'Sem curso';
 
       left.append(tipoBadge, nome);
 
       const right = document.createElement('span');
-      right.className = 'text-xs text-carbon/70 tabular-nums shrink-0';
+      right.className = 'aero-readout text-xs text-theme-muted tabular-nums shrink-0';
       right.textContent = `${simCount} simulado(s) • ${qCount} questões`;
 
       header.append(left, right);
 
       const track = document.createElement('div');
-      track.className = 'w-full h-2.5 rounded-full surface-muted overflow-hidden';
+      track.className = 'aero-meter';
 
       const bar = document.createElement('div');
-      bar.className = 'h-full rounded-full bg-primary transition-all duration-300';
+      bar.className = 'aero-meter-fill';
+      bar.dataset.tone = 'accent';
       bar.style.width = `${widthPct}%`;
 
       track.appendChild(bar);
@@ -1964,26 +1990,27 @@ function bootstrapAdminPage() {
       tr.className = 'hover:bg-primary/5 transition-colors';
 
       const tdTime = document.createElement('td');
-      tdTime.className = 'py-2.5 px-3.5 whitespace-nowrap text-carbon/75 tabular-nums';
+      tdTime.className = 'aero-readout py-2.5 px-3.5 whitespace-nowrap text-theme-muted tabular-nums';
       tdTime.textContent = formatSecurityEventTime(ev.timestamp);
 
       const tdEvent = document.createElement('td');
       tdEvent.className = 'py-2.5 px-3.5 whitespace-nowrap';
       const evBadge = document.createElement('span');
-      evBadge.className = 'px-2 py-0.5 rounded-full text-[11px] font-poppins font-semibold status-badge-danger';
+      evBadge.className = 'aero-badge';
+      evBadge.dataset.variant = 'warning';
       evBadge.textContent = ev.event || 'unknown';
       tdEvent.appendChild(evBadge);
 
       const tdIP = document.createElement('td');
-      tdIP.className = 'py-2.5 px-3.5 whitespace-nowrap font-mono text-carbon/85';
+      tdIP.className = 'aero-readout py-2.5 px-3.5 whitespace-nowrap font-mono text-theme-primary';
       tdIP.textContent = ev.client_ip || '—';
 
       const tdPath = document.createElement('td');
-      tdPath.className = 'py-2.5 px-3.5 whitespace-nowrap font-mono text-carbon/80';
+      tdPath.className = 'aero-readout py-2.5 px-3.5 whitespace-nowrap font-mono text-theme-muted';
       tdPath.textContent = `${ev.method || ''} ${ev.path || ''}`.trim() || '—';
 
       const tdReason = document.createElement('td');
-      tdReason.className = 'py-2.5 px-3.5 whitespace-nowrap text-carbon/65';
+      tdReason.className = 'py-2.5 px-3.5 whitespace-nowrap text-theme-muted';
       tdReason.textContent = ev.reason || '—';
 
       tr.append(tdTime, tdEvent, tdIP, tdPath, tdReason);

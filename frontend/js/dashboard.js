@@ -287,7 +287,7 @@ function bootstrapDashboard() {
       const isPrioritySubject = itemKey === lowestKey && media < 85;
 
       const card = document.createElement('div');
-      card.className = 'surface-card p-4 sm:p-5 space-y-3.5 min-w-0 flex flex-col justify-between';
+      card.className = 'aero-surface p-4 sm:p-5 space-y-3.5 min-w-0 flex flex-col justify-between';
 
       const topBlock = document.createElement('div');
       topBlock.className = 'space-y-3.5 min-w-0';
@@ -302,48 +302,49 @@ function bootstrapDashboard() {
       badgesRow.className = 'flex flex-wrap items-center gap-1.5';
 
       const licBadge = document.createElement('span');
-      licBadge.className = 'badge badge-primary';
+      licBadge.className = 'aero-badge';
+      licBadge.dataset.variant = 'accent';
       licBadge.textContent = item.licenca;
       badgesRow.appendChild(licBadge);
 
       if (isPrioritySubject && !atingiuMeta) {
         const focusBadge = document.createElement('span');
-        focusBadge.className = 'badge badge-warning';
+        focusBadge.className = 'aero-badge';
+        focusBadge.dataset.variant = 'caution';
         focusBadge.textContent = 'Priorizar revisão';
         badgesRow.appendChild(focusBadge);
       }
 
       const matTitle = document.createElement('h3');
-      matTitle.className = 'font-poppins font-semibold text-sm text-carbon leading-snug';
+      matTitle.className = 'font-poppins font-semibold text-sm text-theme-primary leading-snug';
       matTitle.textContent = item.materia;
 
       info.append(badgesRow, matTitle);
 
       const mediaEl = document.createElement('span');
       mediaEl.className = `font-poppins font-extrabold text-lg shrink-0 tabular-nums ${
-        atingiuMeta ? 'study-stat-dominei' : faixaMedia ? 'study-stat-dificil' : 'study-stat-erro'
+        atingiuMeta ? 'aero-text-nominal' : faixaMedia ? 'aero-text-caution' : 'aero-text-warning'
       }`;
       mediaEl.textContent = formatPercent(media);
 
       top.append(info, mediaEl);
 
       const barWrap = document.createElement('div');
-      barWrap.className = 'h-2 w-full bg-theme-muted rounded-full overflow-hidden';
+      barWrap.className = 'aero-meter';
       const barFill = document.createElement('div');
-      barFill.className = `h-full rounded-full transition-all duration-500 ${
-        atingiuMeta ? 'bg-emerald-500' : faixaMedia ? 'bg-amber-500' : 'bg-red-500'
-      }`;
+      barFill.className = 'aero-meter-fill';
+      barFill.dataset.tone = atingiuMeta ? 'nominal' : faixaMedia ? 'caution' : 'warning';
       barFill.style.width = `${Math.min(100, Math.max(0, media))}%`;
       barWrap.appendChild(barFill);
 
       const metaText = document.createElement('p');
-      metaText.className = 'text-xs text-carbon/60 flex items-center justify-between';
+      metaText.className = 'text-xs text-theme-muted flex items-center justify-between';
       const leftSpan = document.createElement('span');
       leftSpan.textContent = `${item.total_simulados} ${
         item.total_simulados === 1 ? 'simulado' : 'simulados'
       }`;
       const rightSpan = document.createElement('span');
-      rightSpan.className = 'font-medium text-carbon/75';
+      rightSpan.className = 'font-medium text-theme-primary';
       rightSpan.textContent = `${item.aprovacoes} ${
         item.aprovacoes === 1 ? 'aprovação' : 'aprovações'
       }`;
@@ -358,8 +359,9 @@ function bootstrapDashboard() {
           : './estudos.html';
         const studyLink = document.createElement('a');
         studyLink.href = studyHref;
-        studyLink.className =
-          'btn btn-secondary btn-sm w-full min-h-[44px] justify-center !text-xs mt-1';
+        studyLink.className = 'aero-btn w-full mt-1';
+        studyLink.dataset.variant = 'secondary';
+        studyLink.dataset.size = 'sm';
         studyLink.append(
           createIcon('book-open', 'w-3.5 h-3.5 text-primary shrink-0'),
           document.createTextNode(
@@ -400,20 +402,20 @@ function bootstrapDashboard() {
     if (!simulados.length) {
       historicoPagination.update({ page: 1, total: 0 });
       const emptyBox = document.createElement('div');
-      emptyBox.className =
-        'rounded-2xl bg-cloud/80 border border-dashed border-carbon/15 p-10 text-center space-y-2.5';
+      emptyBox.className = 'aero-empty space-y-2.5';
 
       const iconWrap = document.createElement('div');
-      iconWrap.className =
-        'w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mx-auto';
+      iconWrap.className = 'aero-icon-box mx-auto';
+      iconWrap.dataset.size = 'lg';
+      iconWrap.dataset.variant = 'accent';
       iconWrap.appendChild(createIcon('file-text', 'w-6 h-6'));
 
       const title = document.createElement('p');
-      title.className = 'font-poppins font-semibold text-base text-carbon';
+      title.className = 'font-poppins font-semibold text-base text-theme-primary';
       title.textContent = 'Nenhum simulado realizado ainda.';
 
       const sub = document.createElement('p');
-      sub.className = 'text-sm text-carbon/60 max-w-md mx-auto';
+      sub.className = 'text-sm text-theme-muted max-w-md mx-auto';
       sub.textContent =
         'Selecione uma licença e matéria acima para fazer seu primeiro diagnóstico.';
 
@@ -439,7 +441,7 @@ function bootstrapDashboard() {
 
       const card = document.createElement('article');
       card.className =
-        'surface-card surface-card-interactive p-4 sm:p-5 bg-cloud/55 flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0';
+        'aero-surface surface-card-interactive p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 min-w-0';
 
       const left = document.createElement('div');
       left.className = 'space-y-2 min-w-0';
@@ -448,28 +450,30 @@ function bootstrapDashboard() {
       badges.className = 'flex flex-wrap items-center gap-2 min-w-0';
 
       const catBadge = document.createElement('span');
-      catBadge.className = 'badge badge-primary max-w-full whitespace-normal break-words';
+      catBadge.className = 'aero-badge max-w-full whitespace-normal break-words';
+      catBadge.dataset.variant = 'accent';
       catBadge.textContent = `${sim.categoria_licenca} • ${sim.categoria_materia}`;
       badges.appendChild(catBadge);
 
       const statusBadge = document.createElement('span');
+      statusBadge.className = 'aero-badge';
       if (!isFinalizado) {
-        statusBadge.className = 'badge badge-warning';
+        statusBadge.dataset.variant = 'caution';
         statusBadge.append(createIcon('clock', 'w-3.5 h-3.5'), document.createTextNode('Em Andamento'));
       } else if (isAprovado) {
-        statusBadge.className = 'badge badge-success';
+        statusBadge.dataset.variant = 'nominal';
         statusBadge.append(
           createIcon('check-circle', 'w-3.5 h-3.5'),
           document.createTextNode(pct >= 85 ? 'Aprovado • Excelente' : 'Aprovado')
         );
       } else if (pct >= 50) {
-        statusBadge.className = 'badge badge-warning';
+        statusBadge.dataset.variant = 'caution';
         statusBadge.append(
           createIcon('alert-triangle', 'w-3.5 h-3.5'),
           document.createTextNode('Quase lá (< 70%)')
         );
       } else {
-        statusBadge.className = 'badge badge-danger';
+        statusBadge.dataset.variant = 'warning';
         statusBadge.append(
           createIcon('x-circle', 'w-3.5 h-3.5'),
           document.createTextNode('Reprovado')
@@ -478,7 +482,7 @@ function bootstrapDashboard() {
       badges.appendChild(statusBadge);
 
       const meta = document.createElement('p');
-      meta.className = 'text-xs sm:text-sm text-carbon/65';
+      meta.className = 'text-xs sm:text-sm text-theme-muted';
       if (isFinalizado) {
         meta.textContent = `Finalizado em ${formatDateTime(sim.finalizado_em)} • ${
           sim.acertos ?? 0
@@ -493,7 +497,7 @@ function bootstrapDashboard() {
 
       const right = document.createElement('div');
       right.className =
-        'flex flex-wrap items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-carbon/8 shrink-0';
+        'flex flex-wrap items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-theme shrink-0';
 
       if (isFinalizado) {
         const scorePill = document.createElement('div');
@@ -501,12 +505,12 @@ function bootstrapDashboard() {
 
         const notaEl = document.createElement('div');
         notaEl.className = `font-poppins font-extrabold text-xl sm:text-2xl leading-none tabular-nums ${
-          isAprovado ? 'study-stat-dominei' : pct >= 50 ? 'study-stat-dificil' : 'study-stat-erro'
+          isAprovado ? 'aero-text-nominal' : pct >= 50 ? 'aero-text-caution' : 'aero-text-warning'
         }`;
         notaEl.textContent = formatPercent(pct);
 
         const subScore = document.createElement('div');
-        subScore.className = 'text-[11px] text-carbon/50 font-medium mt-0.5';
+        subScore.className = 'text-xs text-theme-muted font-medium mt-0.5';
         subScore.textContent = 'aproveitamento';
 
         scorePill.append(notaEl, subScore);
@@ -521,7 +525,9 @@ function bootstrapDashboard() {
         flashLink.href = sim.categoria_id
           ? `./estudos.html?categoria_id=${encodeURIComponent(sim.categoria_id)}`
           : './estudos.html';
-        flashLink.className = 'btn btn-ghost btn-sm min-h-[44px] !px-3';
+        flashLink.className = 'aero-btn';
+        flashLink.dataset.variant = 'ghost';
+        flashLink.dataset.size = 'sm';
         flashLink.title = 'Revisar erros desta matéria nos Decks';
         flashLink.append(
           createIcon('layers', 'w-4 h-4 text-primary'),
@@ -533,13 +539,15 @@ function bootstrapDashboard() {
       const actionLink = document.createElement('a');
       actionLink.href = `./simulado.html?id=${encodeURIComponent(sim.id)}`;
       if (isFinalizado) {
-        actionLink.className = 'btn btn-secondary btn-sm min-h-[44px] !px-4';
+        actionLink.className = 'aero-btn';
+        actionLink.dataset.variant = 'secondary';
+        actionLink.dataset.size = 'sm';
         actionLink.append(
           createIcon('book-open', 'w-4 h-4 text-primary'),
           document.createTextNode('Ver gabarito')
         );
       } else {
-        actionLink.className = 'btn btn-accent btn-sm min-h-[44px] !px-4';
+        actionLink.className = 'btn btn-accent min-h-[44px] !px-4 !text-xs';
         actionLink.append(createIcon('play', 'w-4 h-4'), document.createTextNode('Continuar'));
       }
 

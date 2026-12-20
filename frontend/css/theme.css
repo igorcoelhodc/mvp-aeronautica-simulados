@@ -1204,6 +1204,10 @@ svg[stroke="currentColor"] {
   padding: 1rem;
 }
 
+.aero-modal-backdrop.hidden {
+  display: none;
+}
+
 .aero-modal {
   position: relative;
   width: 100%;
@@ -3087,6 +3091,202 @@ html[data-theme="noturna"] tbody tr:hover {
 .aa-no-motion .aa-spotlight-popover {
   animation: none !important;
   transition: none !important;
+}
+
+/* Primitivas Auxiliares para Telas 27B (zero cores hardcoded) */
+.aero-hero-title {
+  font-family: var(--aero-font-display);
+  font-size: var(--aero-text-hero);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: var(--heading-tracking);
+  color: var(--aero-text-primary);
+}
+
+.aero-page-title {
+  font-family: var(--aero-font-display);
+  font-size: var(--aero-text-2xl);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: var(--heading-tracking);
+  color: var(--aero-text-primary);
+}
+
+.aero-signal-dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--aero-radius-pill);
+  display: inline-block;
+  flex-shrink: 0;
+  background-color: var(--aero-signal-active);
+}
+
+.aero-signal-dot[data-variant="nominal"] {
+  background-color: var(--aero-signal-nominal);
+}
+
+.aero-signal-dot[data-variant="caution"] {
+  background-color: var(--aero-signal-caution);
+}
+
+.aero-signal-dot[data-variant="warning"] {
+  background-color: var(--aero-signal-warning);
+}
+
+.aero-signal-dot[data-variant="target"] {
+  background-color: var(--aero-signal-target);
+}
+
+.aero-live-dot {
+  position: relative;
+  display: inline-flex;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: var(--aero-radius-pill);
+  background-color: var(--aero-signal-nominal);
+  box-shadow: 0 0 0 3px var(--aero-signal-nominal-bg);
+  flex-shrink: 0;
+}
+
+.aero-icon-box {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--aero-radius-md);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: var(--aero-primary-soft);
+  color: var(--aero-primary-ink);
+  border: 1px solid var(--aero-primary-border);
+}
+
+.aero-icon-box[data-size="sm"] {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--aero-radius-sm);
+}
+
+.aero-icon-box[data-size="lg"] {
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--aero-radius-lg);
+}
+
+.aero-icon-box[data-variant="accent"] {
+  background-color: var(--aero-accent-soft);
+  color: var(--aero-accent-ink);
+  border-color: var(--aero-accent-border);
+}
+
+.aero-icon-box[data-variant="nominal"] {
+  background-color: var(--aero-signal-nominal-bg);
+  color: var(--aero-signal-nominal);
+  border-color: var(--aero-signal-nominal-border);
+}
+
+.aero-icon-box[data-variant="caution"] {
+  background-color: var(--aero-signal-caution-bg);
+  color: var(--aero-signal-caution);
+  border-color: var(--aero-signal-caution-border);
+}
+
+.aero-icon-box[data-variant="warning"] {
+  background-color: var(--aero-signal-warning-bg);
+  color: var(--aero-signal-warning);
+  border-color: var(--aero-signal-warning-border);
+}
+
+.aero-option-letter {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--aero-radius-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--aero-font-display);
+  font-size: var(--aero-text-xs);
+  font-weight: 700;
+  flex-shrink: 0;
+  background-color: var(--aero-bg-muted);
+  color: var(--aero-text-secondary);
+  border: 1px solid var(--aero-border-hairline);
+}
+
+.aero-option-letter[data-state="selected"] {
+  background-color: var(--aero-primary);
+  color: var(--aero-on-primary);
+  border-color: var(--aero-primary);
+}
+
+.aero-option-letter[data-state="correct"] {
+  background-color: var(--aero-nominal-solid);
+  color: var(--aero-on-nominal-solid);
+  border-color: var(--aero-nominal-solid);
+}
+
+.aero-option-letter[data-state="wrong"] {
+  background-color: var(--aero-danger-solid);
+  color: var(--aero-on-danger-solid);
+  border-color: var(--aero-danger-solid);
+}
+
+.aero-text-nominal {
+  color: var(--aero-signal-nominal);
+}
+
+.aero-text-caution {
+  color: var(--aero-signal-caution);
+}
+
+.aero-text-warning {
+  color: var(--aero-signal-warning);
+}
+
+.aero-text-active {
+  color: var(--aero-primary-ink);
+}
+
+.aero-checkbox {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--aero-border-strong);
+  accent-color: var(--aero-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.aero-table-fade {
+  position: relative;
+}
+
+@media (max-width: 767px) {
+  .aero-table-fade::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 1.25rem;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--aero-bg-elevated));
+  }
+}
+
+.aero-progress-track {
+  width: 100%;
+  height: 0.5rem;
+  border-radius: var(--aero-radius-pill);
+  background-color: var(--aero-bg-muted);
+  overflow: hidden;
+}
+
+.aero-progress-fill {
+  height: 100%;
+  border-radius: var(--aero-radius-pill);
+  background: linear-gradient(90deg, var(--aero-primary), var(--aero-secondary));
+  transition: width var(--aero-dur-base) var(--aero-ease-out);
 }
 
 /* ==========================================================================
