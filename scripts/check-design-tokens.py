@@ -333,6 +333,35 @@ def main() -> int:
     if "Métricas &amp; Saúde" not in admin_txt and "Métricas & Saúde" not in admin_txt:
         errors.append("frontend/admin.html: contrato 'Métricas & Saúde' ausente")
 
+    # 6. Regra 35 — Cascata CSS: nenhuma primitiva (.aero-*, .btn, .badge, .feedback-banner)
+    # pode declarar `display:` (exceto `none`) fora de :where(...) ou @media quando usada com hidden/*:hidden
+    coexisting_hidden_classes = set()
+    hidden_tok_re = re.compile(r"^(?:sm:|md:|lg:|xl:)?hidden$")
+    class_attr_re = re.compile(r"""(?:class=|className\s*=)\s*["'`]([^"'`]+)["'`]""")
+    for fpath in all_frontend_files:
+        txt = fpath.read_text(encoding="utf-8")
+        for m in class_attr_re.finditer(txt):
+            toks = m.group(1).split()
+            if any(hidden_tok_re.match(t) for t in toks):
+                for t in toks:
+                    if t.startswith("aero-") or t in ("btn", "badge", "feedback-banner"):
+                        coexisting_hidden_classes.add(t)
+
+    for m in re.finditer(r"([^{}]+)\{([^{}]*display\s*:[^{}]+)\}", clean_theme_css, re.S):
+        sel = " ".join(m.group(1).strip().split())
+        disp_m = re.search(r"display\s*:\s*([^;]+)", m.group(2))
+        if not disp_m:
+            continue
+        disp_val = disp_m.group(1).strip().lower()
+        if disp_val == "none" or sel.startswith("@") or sel.startswith(":where("):
+            continue
+        sel_classes = set(re.findall(r"\.([a-zA-Z0-9_-]+)", sel))
+        # Ignora seletores de estado explícito (ex.: .is-open, [data-...]) e seletores responsivos dedicados
+        if any(c in coexisting_hidden_classes for c in sel_classes) and ".hidden" not in sel:
+            errors.append(
+                f"frontend/css/theme.css: seletor {sel!r} declara 'display: {disp_val}' sem :where(...) e colide com hidden/*:hidden"
+            )
+
     if errors:
         print("FAIL — check-design-tokens encontrou problemas:", file=sys.stderr)
         for err in errors:

@@ -676,8 +676,11 @@ svg[stroke="currentColor"] {
   margin: 0;
 }
 
-.aero-section-header {
+:where(.aero-section-header) {
   display: flex;
+}
+
+.aero-section-header {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
@@ -858,8 +861,11 @@ svg[stroke="currentColor"] {
 }
 
 /* Segmented Control (estilo iOS HIG) */
-.aero-segmented {
+:where(.aero-segmented) {
   display: inline-flex;
+}
+
+.aero-segmented {
   align-items: center;
   gap: 0.25rem;
   padding: 0.25rem;
@@ -902,9 +908,12 @@ svg[stroke="currentColor"] {
 }
 
 /* Chips de Filtro / Seleção */
+:where(.aero-chip) {
+  display: inline-flex;
+}
+
 .aero-chip {
   min-height: var(--aero-hit-min);
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
@@ -942,8 +951,11 @@ svg[stroke="currentColor"] {
 }
 
 /* Campos de Formulário (16px no mobile evita auto-zoom iOS Safari, >= 44px altura) */
-.aero-field {
+:where(.aero-field) {
   display: flex;
+}
+
+.aero-field {
   flex-direction: column;
   gap: 0.375rem;
 }
@@ -1028,6 +1040,8 @@ svg[stroke="currentColor"] {
 .aero-badge {
   align-items: center;
   gap: 0.35rem;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 0.25rem 0.65rem;
   border-radius: var(--aero-radius-pill);
   font-family: var(--aero-font-display);
@@ -1038,6 +1052,12 @@ svg[stroke="currentColor"] {
   background-color: var(--aero-bg-muted);
   color: var(--aero-text-secondary);
   white-space: nowrap;
+}
+
+.aero-badge[data-wrap="true"] {
+  white-space: normal;
+  text-align: left;
+  border-radius: var(--aero-radius-md);
 }
 
 .aero-badge[data-variant="active"],
@@ -1081,12 +1101,15 @@ svg[stroke="currentColor"] {
 }
 
 /* KPI Readout Card (Garmin PFD / MFD precision) */
+:where(.aero-kpi) {
+  display: flex;
+}
+
 .aero-kpi {
   background-color: var(--aero-bg-elevated);
   border: 1px solid var(--aero-border-hairline);
   border-radius: var(--aero-radius-lg);
   padding: 1rem 1.125rem;
-  display: flex;
   flex-direction: column;
   gap: 0.35rem;
   box-shadow: var(--shadow-xs);
@@ -1191,6 +1214,10 @@ svg[stroke="currentColor"] {
 }
 
 /* Modais, Empty State e Skeleton (.aero-modal, .aero-empty, .aero-skeleton) */
+:where(.aero-modal-backdrop) {
+  display: flex;
+}
+
 .aero-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1198,7 +1225,6 @@ svg[stroke="currentColor"] {
   background-color: rgba(8, 13, 21, 0.64);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  display: flex;
   align-items: center;
   justify-content: center;
   padding: 1rem;
@@ -1481,7 +1507,11 @@ svg[stroke="currentColor"] {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  max-width: 100%;
+  min-width: 0;
   min-height: 2.25rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   color: var(--aero-footer-muted);
   text-decoration: none;
   transition: color var(--aero-dur-fast) var(--aero-ease-out);
@@ -1614,7 +1644,7 @@ svg[stroke="currentColor"] {
 }
 
 /* Botões Globais (.btn*) */
-.btn:not(.hidden) {
+:where(.btn) {
   display: inline-flex;
 }
 
@@ -1794,7 +1824,7 @@ svg[stroke="currentColor"] {
 }
 
 /* Badges Legados (.badge*) */
-.badge:not(.hidden) {
+:where(.badge) {
   display: inline-flex;
 }
 
@@ -1849,7 +1879,7 @@ svg[stroke="currentColor"] {
 }
 
 /* Banners de Feedback */
-.feedback-banner:not(.hidden) {
+:where(.feedback-banner) {
   display: flex;
 }
 
@@ -2895,14 +2925,12 @@ html[data-theme="noturna"] tbody tr:hover {
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(0, 4px, 0);
 }
 
 .study-eval-slot:not(.is-eval-hidden) {
   visibility: visible;
   opacity: 1;
   pointer-events: auto;
-  transform: translate3d(0, 0, 0);
 }
 
 .study-eval-row {
@@ -3153,11 +3181,14 @@ html[data-theme="noturna"] tbody tr:hover {
   color: var(--aero-text-primary);
 }
 
+:where(.aero-signal-dot) {
+  display: inline-block;
+}
+
 .aero-signal-dot {
   width: 0.625rem;
   height: 0.625rem;
   border-radius: var(--aero-radius-pill);
-  display: inline-block;
   flex-shrink: 0;
   background-color: var(--aero-signal-active);
 }
@@ -3178,9 +3209,12 @@ html[data-theme="noturna"] tbody tr:hover {
   background-color: var(--aero-signal-target);
 }
 
+:where(.aero-live-dot) {
+  display: inline-flex;
+}
+
 .aero-live-dot {
   position: relative;
-  display: inline-flex;
   width: 0.625rem;
   height: 0.625rem;
   border-radius: var(--aero-radius-pill);
@@ -3189,11 +3223,14 @@ html[data-theme="noturna"] tbody tr:hover {
   flex-shrink: 0;
 }
 
+:where(.aero-icon-box) {
+  display: inline-flex;
+}
+
 .aero-icon-box {
   width: 2.75rem;
   height: 2.75rem;
   border-radius: var(--aero-radius-md);
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
@@ -3238,11 +3275,14 @@ html[data-theme="noturna"] tbody tr:hover {
   border-color: var(--aero-signal-warning-border);
 }
 
+:where(.aero-option-letter) {
+  display: inline-flex;
+}
+
 .aero-option-letter {
   width: 1.75rem;
   height: 1.75rem;
   border-radius: var(--aero-radius-xs);
-  display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: var(--aero-font-display);

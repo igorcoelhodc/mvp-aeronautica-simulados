@@ -11,7 +11,10 @@ function createFooterLink(href, labelText, iconName = '') {
   if (iconName) {
     a.appendChild(createIcon(iconName, 'w-4 h-4 shrink-0 aero-footer-brand-accent'));
   }
-  a.appendChild(document.createTextNode(labelText));
+  const labelSpan = document.createElement('span');
+  labelSpan.className = 'min-w-0';
+  labelSpan.textContent = labelText;
+  a.appendChild(labelSpan);
   li.appendChild(a);
   return li;
 }
@@ -35,9 +38,9 @@ export function initFooter() {
   const grid = document.createElement('div');
   grid.className = 'grid grid-cols-1 md:grid-cols-12 gap-10 pb-10';
 
-  // Coluna 1 (6 cols): Marca e propósito
+  // Coluna 1 (5 cols): Marca e propósito
   const brandCol = document.createElement('div');
-  brandCol.className = 'md:col-span-6 space-y-4';
+  brandCol.className = 'md:col-span-5 min-w-0 space-y-4';
 
   const brandLink = document.createElement('a');
   brandLink.href = './index.html';
@@ -67,7 +70,7 @@ export function initFooter() {
 
   // Coluna 2 (3 cols): Navegação rápida
   const platCol = document.createElement('div');
-  platCol.className = 'md:col-span-3';
+  platCol.className = 'md:col-span-3 min-w-0';
 
   const platTitle = document.createElement('h4');
   platTitle.className = 'aero-footer-heading';
@@ -83,9 +86,9 @@ export function initFooter() {
   );
   platCol.append(platTitle, platList);
 
-  // Coluna 3 (3 cols): Contato
+  // Coluna 3 (4 cols): Contato
   const contactCol = document.createElement('div');
-  contactCol.className = 'md:col-span-3';
+  contactCol.className = 'md:col-span-4 min-w-0';
 
   const contactTitle = document.createElement('h4');
   contactTitle.className = 'aero-footer-heading';
