@@ -17,15 +17,15 @@ Todas as primitivas CSS utilizam atributos `data-variant`, `data-size` e `data-s
 | `.aero-icon-btn` | `<IconButton>` | `ariaLabel: string`, `variant?: 'ghost' \| 'secondary'`, `onClick` | Hit target mínimo `44×44px`. |
 | `.aero-segmented` | `<SegmentedControl>` | `options`, `value`, `onChange` | `role="tablist"` / `aria-selected`, usado em Login/Cadastro. |
 | `.aero-panel`, `.aero-surface`, `.aero-surface-glass` | `<Card>` | `variant: 'panel' \| 'surface' \| 'glass'`, `padding?: 'sm' \| 'md' \| 'lg'` | Superfícies em camadas semânticas (Apple HIG × Garmin Cockpit). |
-| `.aero-badge` | `<Badge>` | `variant: 'accent' \| 'nominal' \| 'caution' \| 'warning' \| 'neutral'` | Contraste WCAG AA validado nos 5 temas. |
+| `.aero-badge` | `<Badge>` | `variant: 'accent' \| 'nominal' \| 'caution' \| 'warning' \| 'neutral'`, `wrap?: boolean` | Contraste WCAG AA validado nos 5 temas; `data-wrap="true"` permite quebra limpa em mobile estreito. |
 | `.aero-kpi`, `.aero-kpi-value`, `.aero-kpi-label` | `<KPICard>` | `label`, `value`, `detail?`, `tone?: 'primary' \| 'accent' \| 'nominal'` | Usa `tabular-nums` + stack monoespaçada/técnica. |
 | `.aero-meter`, `.aero-meter-fill` | `<Meter>` | `valuePct: number`, `tone: 'accent' \| 'nominal' \| 'caution' \| 'warning'` | Barra de progresso pura CSS (sem libs externas). |
 | `.aero-table-wrap`, `.aero-table`, `.aero-table-fade` | `<DataTable>` | `columns`, `rows`, `emptyState` | Scroll horizontal contido com fade lateral; `tabular-nums` via `.aero-readout`. |
 | `.flashcard-stack-wrap`, `.flashcard-3d-scene`, `.flashcard-3d-inner` | `<FlashcardStage>` | `card`, `flipped`, `onFlip`, `onPrev`, `onNext`, `onEvaluate` | Palco de altura fixa (`overscroll-behavior: contain`, reset de `scrollTop`), botões ancorados (`Errei · Quase · Sei`), `data-tour="estudos-card"`. |
-| `.aero-modal-backdrop`, `.aero-modal` | `<Modal>` | `open`, `onClose`, `title`, `size?: 'sm' \| 'md' \| 'lg'` | Foco preso (`focus trap`), fechamento por `Esc` e backdrop. |
+| `.aero-modal-backdrop`, `.aero-modal` | `<Modal>` | `open`, `onClose`, `title`, `size?: 'sm' \| 'md' \| 'lg'` | Foco preso (`focus trap`), fechamento por `Esc` e backdrop (`display` isolado via `:where()`). |
 | `.aero-toast` (`confirm.js` / `estudos.js`) | `<Toast>` | `message`, `variant: 'info' \| 'nominal' \| 'caution' \| 'warning'` | Região `aria-live="polite"` não bloqueante. |
 | `.aero-empty` | `<EmptyState>` | `icon`, `title`, `description`, `action?` | Borda tracejada semântica + CTA opcional. |
-| `.aero-input`, `.aero-select`, `.aero-textarea` | `<Input>`, `<Select>`, `<Textarea>` | `label`, `error?`, `size?: 'sm' \| 'md'` | `font-size: 16px` em `< 640px` para evitar auto-zoom no iOS Safari. |
+| `.aero-field`, `.aero-input`, `.aero-select`, `.aero-textarea` | `<Input>`, `<Select>`, `<Textarea>` | `label`, `error?`, `size?: 'sm' \| 'md'` | `font-size: 16px` em `< 640px` (evita auto-zoom iOS Safari); `.aero-field` isolado com `:where()` para respeitar `.hidden`. |
 | `.aero-reading` | `<ReadingColumn>` | `children` | Limita largura de leitura (`max-width: 65ch`) em enunciados e gabaritos. |
 
 ---
