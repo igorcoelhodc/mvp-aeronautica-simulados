@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aero-static-v14';
+const CACHE_NAME = 'aero-static-v15';
 
 const PRECACHE_URLS = [
   './offline.html',

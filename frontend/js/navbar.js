@@ -9,6 +9,7 @@ import { openThemeModal, syncThemeFromUser } from './theme.js';
 let beforeNavigateGuard = null;
 let activeScrollHandler = null;
 let bottomNavHiddenOverride = null;
+let navbarEventsAbortController = null;
 
 export function setBottomNavVisible(visible) {
   bottomNavHiddenOverride = !visible;
@@ -180,9 +181,9 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
   const brand = createBrandLink();
 
-  // Links centrais (Desktop)
+  // Links centrais (Desktop >= 1120px)
   const desktopLinks = document.createElement('div');
-  desktopLinks.className = 'hidden md:inline-flex aero-nav-pill min-w-0';
+  desktopLinks.className = 'aero-nav-desktop aero-nav-pill min-w-0';
 
   desktopLinks.appendChild(
     createNavLink('./index.html', 'Início', 'home', activePage === 'index', false)
@@ -228,9 +229,9 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     );
   }
 
-  // Ações à direita (Desktop)
+  // Ações à direita (Desktop >= 1120px)
   const desktopActions = document.createElement('div');
-  desktopActions.className = 'hidden md:flex items-center gap-2 min-w-0';
+  desktopActions.className = 'aero-nav-actions-desktop min-w-0';
 
   const handleLogout = () => {
     guardAction(async () => {
@@ -272,24 +273,24 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
     desktopActions.appendChild(authBtn);
   }
 
-  // Botão hambúrguer (Mobile — alvo >= 44x44px)
+  // Botão hambúrguer (Mobile / Tablet < 1120px — alvo >= 44x44px)
   const mobileBtn = document.createElement('button');
   mobileBtn.id = 'mobile-menu-btn';
   mobileBtn.type = 'button';
   mobileBtn.setAttribute('aria-label', 'Abrir menu de navegação');
   mobileBtn.setAttribute('aria-expanded', 'false');
   mobileBtn.setAttribute('aria-controls', 'mobile-menu');
-  mobileBtn.className = 'md:hidden aero-icon-btn';
+  mobileBtn.className = 'aero-nav-toggle aero-icon-btn';
   mobileBtn.dataset.variant = 'surface';
   mobileBtn.appendChild(createIcon('menu', 'w-5 h-5'));
 
   inner.append(brand, desktopLinks, desktopActions, mobileBtn);
 
-  // Drawer Mobile animado
+  // Drawer Mobile animado (< 1120px)
   const mobileMenu = document.createElement('div');
   mobileMenu.id = 'mobile-menu';
   mobileMenu.className =
-    'mobile-nav-drawer md:hidden absolute top-full left-0 right-0 w-full max-w-full overflow-x-hidden box-border';
+    'mobile-nav-drawer aero-nav-drawer absolute top-full left-0 right-0 w-full max-w-full overflow-x-hidden box-border';
 
   const mobileMenuInner = document.createElement('div');
   mobileMenuInner.className = 'aero-shell py-4 flex flex-col gap-1.5 min-w-0';
@@ -468,9 +469,50 @@ function buildNavbarDOM(mountEl, activePage, usuario) {
 
   mobileMenu.appendChild(mobileMenuInner);
 
-  mobileBtn.addEventListener('click', () => {
+  mobileBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
     setMobileMenuState(!isMenuOpen);
   });
+
+  if (navbarEventsAbortController) {
+    navbarEventsAbortController.abort();
+  }
+  navbarEventsAbortController = new AbortController();
+  const { signal } = navbarEventsAbortController;
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (!isMenuOpen) return;
+      const target = event.target;
+      if (!(target instanceof Node) || !target.isConnected || nav.contains(target)) {
+        return;
+      }
+      closeMobileMenu();
+    },
+    { signal }
+  );
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Escape' && isMenuOpen) {
+        closeMobileMenu();
+        mobileBtn.focus();
+      }
+    },
+    { signal }
+  );
+
+  window.addEventListener(
+    'resize',
+    () => {
+      if (window.innerWidth >= 1120 && isMenuOpen) {
+        closeMobileMenu();
+      }
+    },
+    { signal, passive: true }
+  );
 
   nav.append(inner, mobileMenu);
   mountEl.replaceChildren(nav);

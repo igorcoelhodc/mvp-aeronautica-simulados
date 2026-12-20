@@ -687,7 +687,7 @@ svg[stroke="currentColor"] {
 }
 
 /* Botões Semânticos .aero-btn (data-variant / data-size) */
-.aero-btn:not(.hidden) {
+:where(.aero-btn) {
   display: inline-flex;
 }
 
@@ -816,7 +816,7 @@ svg[stroke="currentColor"] {
 }
 
 /* Botão de Ícone Compacto com Hit-Area >= 44x44px */
-.aero-icon-btn:not(.hidden) {
+:where(.aero-icon-btn) {
   display: inline-flex;
 }
 
@@ -1021,7 +1021,7 @@ svg[stroke="currentColor"] {
 }
 
 /* Badges Semânticos Aviônicos (.aero-badge) */
-.aero-badge:not(.hidden) {
+:where(.aero-badge) {
   display: inline-flex;
 }
 
@@ -1281,14 +1281,53 @@ svg[stroke="currentColor"] {
   transform: scale(1.04);
 }
 
-.aero-nav-pill {
+:where(.aero-nav-pill) {
   display: inline-flex;
+}
+
+.aero-nav-pill {
   align-items: center;
   gap: 0.25rem;
   padding: 0.25rem;
   border-radius: var(--aero-radius-pill);
   background-color: var(--aero-bg-muted);
   border: 1px solid var(--aero-border-hairline);
+  flex-shrink: 0;
+}
+
+.aero-nav-desktop,
+.aero-nav-actions-desktop {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.aero-nav-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.aero-nav-drawer {
+  display: block;
+}
+
+@media (min-width: 1120px) {
+  .aero-nav-desktop {
+    display: inline-flex;
+  }
+
+  .aero-nav-actions-desktop {
+    display: flex;
+  }
+
+  .aero-nav-toggle {
+    display: none;
+  }
+
+  .aero-nav-drawer {
+    display: none;
+  }
 }
 
 .aero-nav-item {
@@ -1302,6 +1341,8 @@ svg[stroke="currentColor"] {
   font-family: var(--aero-font-display);
   font-size: var(--aero-text-sm);
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: var(--aero-text-secondary);
   text-decoration: none;
   transition:
