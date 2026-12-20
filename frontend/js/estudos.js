@@ -495,7 +495,7 @@ function bootstrapEstudos() {
 
     const zoomBadge = document.createElement('span');
     zoomBadge.className =
-      'pointer-events-none absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full aero-zoom-pill text-[11px] font-poppins font-medium inline-flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity';
+      'pointer-events-none absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full aero-zoom-pill text-xs font-poppins font-medium inline-flex items-center gap-1 opacity-90 group-hover:opacity-100 transition-opacity';
     zoomBadge.append(createIcon('zoom-in', 'w-3.5 h-3.5'), document.createTextNode('Ampliar'));
 
     img.addEventListener('click', (event) => {

@@ -299,7 +299,7 @@ def main() -> int:
             if "www.w3.org" not in url:
                 errors.append(f"{rel}: URL externa proibida (Zero CDN): {url}")
 
-    # 4. Checagem estrita de cores hardcoded e fontes <12px nos arquivos migrados
+    # 4. Checagem estrita de cores hardcoded e fontes <12px em todo o frontend (HTML + JS + SW)
     hardcoded_re = re.compile(
         r"(?:\b(?:bg|text|border|ring)-(?:white|black|slate|gray|zinc|blue|sky|cyan|emerald|green|amber|yellow|orange|red|rose)(?:-\d+)?(?:/\d+)?\b"
         r"|\b(?:bg|text|border)-carbon(?:/\d+)?\b"
@@ -307,8 +307,9 @@ def main() -> int:
     )
     sub12_re = re.compile(r"text-\[(?:8|9|10|11)px\]")
 
-    for rel_str in MIGRATED_FILES_27A:
-        fpath = ROOT / rel_str
+    all_frontend_files = [pathlib.Path(p) for p in (html_files + js_files)]
+    for fpath in all_frontend_files:
+        rel_str = str(fpath.relative_to(ROOT))
         txt = fpath.read_text(encoding="utf-8")
         hc = hardcoded_re.findall(txt)
         if hc:
@@ -319,14 +320,18 @@ def main() -> int:
 
     # 5. Contratos obrigatórios preservados
     navbar_txt = (ROOT / "frontend" / "js" / "navbar.js").read_text(encoding="utf-8")
-    for tour_id in ("nav-estudos", "menu-aparencia"):
-        if tour_id not in navbar_txt:
-            errors.append(f"frontend/js/navbar.js: data-tour='{tour_id}' ausente")
+    for token in ("nav-estudos", "menu-aparencia", "./estudos.html"):
+        if token not in navbar_txt:
+            errors.append(f"frontend/js/navbar.js: contrato '{token}' ausente")
 
     estudos_txt = (ROOT / "frontend" / "estudos.html").read_text(encoding="utf-8")
-    for tour_id in ('data-tour="estudos-filtros"', 'data-tour="estudos-card"'):
-        if tour_id not in estudos_txt:
-            errors.append(f"frontend/estudos.html: atributo {tour_id} ausente")
+    for token in ('data-tour="estudos-filtros"', 'data-tour="estudos-card"', "Errei", "Quase", "Sei"):
+        if token not in estudos_txt:
+            errors.append(f"frontend/estudos.html: contrato '{token}' ausente")
+
+    admin_txt = (ROOT / "frontend" / "admin.html").read_text(encoding="utf-8")
+    if "Métricas &amp; Saúde" not in admin_txt and "Métricas & Saúde" not in admin_txt:
+        errors.append("frontend/admin.html: contrato 'Métricas & Saúde' ausente")
 
     if errors:
         print("FAIL — check-design-tokens encontrou problemas:", file=sys.stderr)
@@ -336,7 +341,7 @@ def main() -> int:
 
     print("PASS — Design tokens 1:1 sincronizados (JSON <-> CSS), WCAG AA aprovado e CSP íntegra.")
     print("  Temas verificados:", ", ".join(theme_summaries))
-    print(f"  Arquivos 27A auditados (zero cores hardcoded / zero <12px): {len(MIGRATED_FILES_27A)}")
+    print(f"  Arquivos frontend auditados (zero cores hardcoded / zero <12px): {len(all_frontend_files)}")
     return 0
 
 
