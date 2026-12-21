@@ -2382,6 +2382,155 @@ function bootstrapAdminPage() {
     loadAlunos({ showSkeleton: true }).catch(() => {});
   });
 
+  const adminDecksCountEl = document.getElementById('admin-decks-count');
+  const adminDecksStatusEl = document.getElementById('admin-decks-status');
+  const adminDecksDenunciasEl = document.getElementById('admin-decks-denuncias');
+  const btnAtualizarAdminDecks = document.getElementById('btn-atualizar-admin-decks');
+  const adminDecksFeedbackEl = document.getElementById('admin-decks-feedback');
+  const adminDecksListEl = document.getElementById('admin-decks-list');
+  const adminDecksEmptyEl = document.getElementById('admin-decks-empty');
+
+  async function moderateAdminDeck(deckId, payload, successMsg) {
+    if (currentUserPerfil !== 'ADMIN') return;
+    showFeedback(adminDecksFeedbackEl, '');
+    try {
+      await apiRequest(`/admin/decks/${encodeURIComponent(deckId)}/moderacao`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+      showToast(successMsg, 'success');
+      await loadAdminDecks();
+    } catch (err) {
+      showFeedback(adminDecksFeedbackEl, err?.message || 'Erro ao moderar deck.');
+    }
+  }
+
+  async function loadAdminDecks() {
+    if (currentUserPerfil !== 'ADMIN' || !adminDecksListEl) return;
+    showFeedback(adminDecksFeedbackEl, '');
+    const params = new URLSearchParams();
+    const st = String(adminDecksStatusEl?.value || '').trim();
+    if (st) params.set('status', st);
+    if (adminDecksDenunciasEl?.checked) params.set('com_denuncias', 'true');
+
+    try {
+      const resp = await apiRequest(`/admin/decks?${params.toString()}`, { method: 'GET' });
+      const items = Array.isArray(resp?.decks) ? resp.decks : [];
+      if (adminDecksCountEl) adminDecksCountEl.textContent = String(resp?.total ?? items.length);
+
+      adminDecksListEl.replaceChildren();
+      if (items.length === 0) {
+        adminDecksEmptyEl?.classList.remove('hidden');
+        return;
+      }
+      adminDecksEmptyEl?.classList.add('hidden');
+
+      items.forEach((item) => {
+        const d = item.deck || {};
+        const card = document.createElement('article');
+        card.className = 'aero-surface p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0';
+
+        const info = document.createElement('div');
+        info.className = 'min-w-0 flex-1 space-y-1';
+
+        const badges = document.createElement('div');
+        badges.className = 'flex flex-wrap items-center gap-1.5';
+
+        const stBadge = document.createElement('span');
+        stBadge.className = 'aero-badge !px-2 !py-0.5 text-xs';
+        stBadge.dataset.variant =
+          d.status_moderacao === 'ATIVO'
+            ? 'nominal'
+            : d.status_moderacao === 'OCULTO'
+              ? 'warning'
+              : 'caution';
+        stBadge.textContent = d.status_moderacao || 'PENDENTE';
+        badges.appendChild(stBadge);
+
+        if (Number(item.denuncias_abertas || 0) > 0) {
+          const denBadge = document.createElement('span');
+          denBadge.className = 'aero-badge !px-2 !py-0.5 text-xs';
+          denBadge.dataset.variant = 'warning';
+          denBadge.textContent = `${item.denuncias_abertas} denúncia(s)`;
+          badges.appendChild(denBadge);
+        }
+
+        const title = document.createElement('h4');
+        title.className = 'font-poppins font-semibold text-sm text-theme-primary break-words';
+        title.textContent = d.nome || 'Deck';
+
+        const meta = document.createElement('p');
+        meta.className = 'text-xs text-theme-muted break-words';
+        meta.textContent = `${item.autor_nome || 'Autor'} (${item.autor_perfil || 'ALUNO'}) · ${Number(d.total_cartas || 0)} cartas · ${d.visibilidade || 'PRIVADO'}`;
+
+        info.append(badges, title, meta);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex flex-wrap items-center gap-2 shrink-0';
+
+        if (d.status_moderacao !== 'ATIVO') {
+          const approveBtn = document.createElement('button');
+          approveBtn.type = 'button';
+          approveBtn.className = 'aero-btn';
+          approveBtn.dataset.variant = 'primary';
+          approveBtn.dataset.size = 'sm';
+          approveBtn.textContent = 'Aprovar';
+          approveBtn.addEventListener('click', () =>
+            moderateAdminDeck(
+              d.id,
+              { status_moderacao: 'ATIVO', acao_denuncias: 'REVISADA' },
+              'Deck aprovado!'
+            )
+          );
+          actions.appendChild(approveBtn);
+        }
+
+        if (d.status_moderacao !== 'OCULTO') {
+          const hideBtn = document.createElement('button');
+          hideBtn.type = 'button';
+          hideBtn.className = 'aero-btn';
+          hideBtn.dataset.variant = 'secondary';
+          hideBtn.dataset.size = 'sm';
+          hideBtn.textContent = 'Ocultar';
+          hideBtn.addEventListener('click', () =>
+            moderateAdminDeck(
+              d.id,
+              { status_moderacao: 'OCULTO', acao_denuncias: 'REVISADA' },
+              'Deck ocultado.'
+            )
+          );
+          actions.appendChild(hideBtn);
+        }
+
+        if (Number(item.denuncias_abertas || 0) > 0) {
+          const dismissBtn = document.createElement('button');
+          dismissBtn.type = 'button';
+          dismissBtn.className = 'aero-btn';
+          dismissBtn.dataset.variant = 'ghost';
+          dismissBtn.dataset.size = 'sm';
+          dismissBtn.textContent = 'Descartar denúncias';
+          dismissBtn.addEventListener('click', () =>
+            moderateAdminDeck(
+              d.id,
+              { acao_denuncias: 'DESCARTADA' },
+              'Denúncias descartadas.'
+            )
+          );
+          actions.appendChild(dismissBtn);
+        }
+
+        card.append(info, actions);
+        adminDecksListEl.appendChild(card);
+      });
+    } catch (err) {
+      showFeedback(adminDecksFeedbackEl, err?.message || 'Erro ao carregar moderação de decks.');
+    }
+  }
+
+  adminDecksStatusEl?.addEventListener('change', () => void loadAdminDecks());
+  adminDecksDenunciasEl?.addEventListener('change', () => void loadAdminDecks());
+  btnAtualizarAdminDecks?.addEventListener('click', () => void loadAdminDecks());
+
   async function initAdminPage() {
     let usuario = null;
     try {
@@ -2430,6 +2579,7 @@ function bootstrapAdminPage() {
           loadAlunos(),
           loadMetricas({ silent: true }),
           loadMetricasSaude({ silent: true }),
+          loadAdminDecks(),
         ]);
       } else {
         await Promise.all([loadCategorias(), loadQuestoes()]);

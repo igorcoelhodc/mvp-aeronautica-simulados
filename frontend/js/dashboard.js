@@ -528,10 +528,10 @@ function bootstrapDashboard() {
         flashLink.className = 'aero-btn';
         flashLink.dataset.variant = 'ghost';
         flashLink.dataset.size = 'sm';
-        flashLink.title = 'Revisar erros desta matéria nos Decks';
+        flashLink.title = 'Revisar erros desta matéria na aba Deck';
         flashLink.append(
           createIcon('layers', 'w-4 h-4 text-primary'),
-          document.createTextNode('Decks')
+          document.createTextNode('Deck')
         );
         actionsGroup.appendChild(flashLink);
       }
