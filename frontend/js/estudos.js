@@ -143,28 +143,41 @@ function bootstrapEstudos() {
   const lightboxCaption = document.getElementById('lightbox-caption');
   const lightboxCloseBtn = document.getElementById('lightbox-close');
 
-  // Abas de modo e painéis novos (Fatia 29B)
+  // Abas de modo e painéis novos (Fatia 29B/29C)
   const deckModeTabsWrapEl = document.getElementById('deck-mode-tabs-wrap');
   const deckTabButtons = document.querySelectorAll('[data-deck-tab]');
-  const decksSalvosWrapEl = document.getElementById('decks-salvos-wrap');
-  const decksSalvosCounterEl = document.getElementById('decks-salvos-counter');
-  const decksSalvosListEl = document.getElementById('decks-salvos-list');
+  const estudosEmptyDecksEl = document.getElementById('estudos-empty-decks');
+  const btnEmptyTreinoRapido = document.getElementById('btn-empty-treino-rapido');
+  const btnEmptyComunidade = document.getElementById('btn-empty-comunidade');
+  const filtrosCollapsedBarEl = document.getElementById('filtros-collapsed-bar');
+  const btnToggleFiltros = document.getElementById('btn-toggle-filtros');
+  const studyContextOriginEl = document.getElementById('study-context-origin');
+  const studyContextCounterEl = document.getElementById('study-context-counter');
   const hudAutorBadgeEl = document.getElementById('hud-autor-badge');
   const autoralEstudoVazioEl = document.getElementById('autoral-estudo-vazio');
   const autoralEstudoVazioMsgEl = document.getElementById('autoral-estudo-vazio-msg');
   const btnAutoralVazioEditar = document.getElementById('btn-autoral-vazio-editar');
   const btnAutoralVazioVoltar = document.getElementById('btn-autoral-vazio-voltar');
 
-  // Aba Criar Deck
+  // Aba Criar Deck (Master-Detail)
   const deckCriarPanelEl = document.getElementById('deck-criar-panel');
+  const criarMasterDetailEl = document.getElementById('criar-master-detail');
   const criarDeckQuotaEl = document.getElementById('criar-deck-quota');
   const btnNovoAutoral = document.getElementById('btn-novo-autoral');
+  const btnNovoAutoralEmpty = document.getElementById('btn-novo-autoral-empty');
   const autoraisSelectorListEl = document.getElementById('autorais-selector-list');
+  const autoraisEmptyHintEl = document.getElementById('autorais-empty-hint');
+  const criarDesktopEmptyEl = document.getElementById('criar-desktop-empty');
+  const criarEditorCardEl = document.getElementById('criar-editor-card');
+  const criarEditorTitleEl = document.getElementById('criar-editor-title');
+  const btnVoltarAutorais = document.getElementById('btn-voltar-autorais');
   const formAutoralDeck = document.getElementById('form-autoral-deck');
   const inputAutoralNomeEl = document.getElementById('input-autoral-nome');
   const selectAutoralCursoEl = document.getElementById('select-autoral-curso');
   const inputAutoralDescEl = document.getElementById('input-autoral-descricao');
   const selectAutoralVisEl = document.getElementById('select-autoral-visibilidade');
+  const visibilidadeSegmentedEl = document.getElementById('visibilidade-segmented');
+  const visibilidadeHelpEl = document.getElementById('visibilidade-help');
   const autoralModAvisoEl = document.getElementById('autoral-moderacao-aviso');
   const autoralShareBoxEl = document.getElementById('autoral-share-box');
   const inputShareUrlEl = document.getElementById('input-share-url');
@@ -189,6 +202,7 @@ function bootstrapEstudos() {
   const deckComunidadePanelEl = document.getElementById('deck-comunidade-panel');
   const selectComunidadeCursoEl = document.getElementById('select-comunidade-curso');
   const selectComunidadePerfilEl = document.getElementById('select-comunidade-perfil');
+  const comunidadePerfilSegmentedEl = document.getElementById('comunidade-perfil-segmented');
   const inputComunidadeBuscaEl = document.getElementById('input-comunidade-busca');
   const comunidadeDecksListEl = document.getElementById('comunidade-decks-list');
   const comunidadeEmptyEl = document.getElementById('comunidade-empty');
@@ -222,6 +236,7 @@ function bootstrapEstudos() {
   let currentUserId = '';
   let currentUserPerfil = 'ALUNO';
   let activeTab = 'estudar';
+  let filtersCollapsed = false;
   let selectedJanela = 5;
   let selectedQuantidade = 10;
   let selectedDificuldade = 'mista';
@@ -258,6 +273,7 @@ function bootstrapEstudos() {
   let sessionEvaluations = new Map();
 
   let editingAuthorialDeck = null;
+  let isCreatingNewAuthorial = false;
   let editingAuthorialCards = [];
   let editingCardId = '';
   let communityPage = 1;
@@ -727,8 +743,9 @@ function bootstrapEstudos() {
     const filterDecks = savedDecks.filter((d) => d.tipo !== 'AUTORAL');
     const filtroLimite = Number(deckQuotas.filtro_limite || MAX_SAVED_DECKS);
     const limitReached = filterDecks.length >= filtroLimite;
+    const totalReady = savedDecks.length + savedThirdPartyDecks.length;
     if (meusDecksCounterEl) {
-      meusDecksCounterEl.textContent = `${savedDecks.length}`;
+      meusDecksCounterEl.textContent = `${totalReady}`;
     }
     if (criarDeckQuotaEl) {
       const autoralCount = savedDecks.filter((d) => d.tipo === 'AUTORAL').length;
@@ -754,164 +771,145 @@ function bootstrapEstudos() {
     }
   }
 
-  function renderSavedDecks() {
-    syncSavedDecksLimitUI();
-    if (meusDecksListEl && meusDecksEmptyEl) {
-      meusDecksListEl.replaceChildren();
+  function buildUnifiedDeckCard(deck, isThirdParty = false) {
+    const isAutoral = deck.tipo === 'AUTORAL';
+    const card = document.createElement('article');
+    card.className = 'study-saved-deck-card flex-col items-stretch justify-between gap-3 min-w-0';
 
-      if (savedDecks.length === 0) {
-        meusDecksListEl.classList.add('hidden');
-        meusDecksEmptyEl.classList.remove('hidden');
-      } else {
-        meusDecksListEl.classList.remove('hidden');
-        meusDecksEmptyEl.classList.add('hidden');
+    const info = document.createElement('div');
+    info.className = 'min-w-0 space-y-1.5';
 
-        savedDecks.forEach((deck) => {
-          const isAutoral = deck.tipo === 'AUTORAL';
-          const card = document.createElement('article');
-          card.className = 'study-saved-deck-card min-w-0';
+    const topRow = document.createElement('div');
+    topRow.className = 'flex items-center justify-between gap-2 min-w-0';
 
-          const info = document.createElement('div');
-          info.className = 'min-w-0 flex-1 space-y-1';
-
-          const titleRow = document.createElement('div');
-          titleRow.className = 'flex flex-wrap items-center gap-1.5 min-w-0';
-
-          const title = document.createElement('h3');
-          title.className = 'font-poppins font-semibold text-sm sm:text-base text-theme-primary truncate';
-          title.textContent = deck.nome;
-
-          const typeBadge = document.createElement('span');
-          typeBadge.className = 'aero-badge !px-2 !py-0.5 text-xs shrink-0';
-          typeBadge.dataset.variant = isAutoral ? 'accent' : 'neutral';
-          typeBadge.textContent = isAutoral ? 'Autoral' : 'Filtro';
-
-          titleRow.append(title, typeBadge);
-
-          if (isAutoral && deck.status_moderacao === 'PENDENTE') {
-            const pendBadge = document.createElement('span');
-            pendBadge.className = 'aero-badge !px-2 !py-0.5 text-xs shrink-0';
-            pendBadge.dataset.variant = 'caution';
-            pendBadge.textContent = 'Em análise';
-            titleRow.appendChild(pendBadge);
-          } else if (isAutoral && deck.status_moderacao === 'OCULTO') {
-            const occBadge = document.createElement('span');
-            occBadge.className = 'aero-badge !px-2 !py-0.5 text-xs shrink-0';
-            occBadge.dataset.variant = 'warning';
-            occBadge.textContent = 'Oculto';
-            titleRow.appendChild(occBadge);
-          }
-
-          const meta = document.createElement('p');
-          meta.className = 'text-xs text-theme-muted truncate';
-          if (isAutoral) {
-            const nCartas = Number(deck.total_cartas || 0);
-            const cursoPrefix = deck.curso_nome ? `${deck.curso_nome} · ` : '';
-            meta.textContent = `${cursoPrefix}${nCartas} ${nCartas === 1 ? 'carta' : 'cartas'} · ${deck.visibilidade || 'PRIVADO'}`;
-          } else {
-            meta.textContent = describeDeckFilters(deck.filtros);
-          }
-
-          info.append(titleRow, meta);
-
-          const actions = document.createElement('div');
-          actions.className = 'flex items-center gap-1.5 shrink-0';
-
-          const openBtn = document.createElement('button');
-          openBtn.type = 'button';
-          openBtn.className = 'btn btn-primary btn-sm min-h-[44px] !px-3.5 whitespace-nowrap';
-          openBtn.append(createIcon('play', 'w-3.5 h-3.5'), document.createTextNode('Abrir'));
-          openBtn.addEventListener('click', () => {
-            if (isAutoral) {
-              void openAuthorialDeckStudy(deck.id);
-            } else {
-              void handleOpenSavedDeck(deck);
-            }
-          });
-
-          actions.appendChild(openBtn);
-
-          if (isAutoral) {
-            const editBtn = document.createElement('button');
-            editBtn.type = 'button';
-            editBtn.className = 'btn btn-ghost btn-sm min-h-[44px] min-w-[44px] !px-2.5 text-theme-muted';
-            editBtn.setAttribute('aria-label', `Editar deck ${deck.nome}`);
-            editBtn.title = 'Editar deck';
-            editBtn.appendChild(createIcon('edit', 'w-4 h-4'));
-            editBtn.addEventListener('click', () => {
-              void selectAuthorialDeckForEdit(deck);
-              setActiveTab('criar');
-            });
-            actions.appendChild(editBtn);
-          }
-
-          const deleteBtn = document.createElement('button');
-          deleteBtn.type = 'button';
-          deleteBtn.className = 'btn btn-ghost btn-sm min-h-[44px] min-w-[44px] !px-2.5 text-theme-muted';
-          deleteBtn.setAttribute('aria-label', `Excluir deck ${deck.nome}`);
-          deleteBtn.title = 'Excluir deck';
-          deleteBtn.appendChild(createIcon('trash', 'w-4 h-4'));
-          deleteBtn.addEventListener('click', () => handleDeleteSavedDeck(deck));
-
-          actions.appendChild(deleteBtn);
-          card.append(info, actions);
-          meusDecksListEl.appendChild(card);
-        });
-      }
+    const typeBadge = document.createElement('span');
+    typeBadge.className = 'aero-badge !px-2 !py-0.5 text-xs shrink-0';
+    if (isThirdParty) {
+      typeBadge.dataset.variant = 'nominal';
+      typeBadge.textContent = 'Salvo';
+    } else if (isAutoral) {
+      typeBadge.dataset.variant = 'accent';
+      typeBadge.textContent = 'Autoral';
+    } else {
+      typeBadge.dataset.variant = 'neutral';
+      typeBadge.textContent = 'Filtro';
     }
 
-    if (decksSalvosWrapEl && decksSalvosListEl && decksSalvosCounterEl) {
-      decksSalvosListEl.replaceChildren();
-      decksSalvosCounterEl.textContent = `${savedThirdPartyDecks.length}/${deckQuotas.salvos_limite || 5}`;
-      if (savedThirdPartyDecks.length === 0) {
-        decksSalvosWrapEl.classList.add('hidden');
+    const countEl = document.createElement('span');
+    countEl.className = 'text-xs font-medium text-theme-muted tabular-nums shrink-0';
+    const nCartas = isAutoral || isThirdParty
+      ? Number(deck.total_cartas || 0)
+      : Number(deck.filtros?.quantidade || 10);
+    countEl.textContent = `${nCartas} ${nCartas === 1 ? 'carta' : 'cartas'}`;
+
+    topRow.append(typeBadge, countEl);
+
+    const title = document.createElement('h3');
+    title.className = 'font-poppins font-semibold text-sm text-theme-primary truncate';
+    title.textContent = deck.nome;
+
+    const meta = document.createElement('p');
+    meta.className = 'text-xs text-theme-muted truncate';
+    if (isThirdParty) {
+      meta.textContent = `${deck.autor_nome_publico || 'Autor'} (${deck.autor_selo || 'Aluno'})`;
+    } else if (isAutoral) {
+      const modText = deck.status_moderacao === 'PENDENTE'
+        ? 'Em revisão'
+        : deck.status_moderacao === 'OCULTO'
+          ? 'Oculto'
+          : deck.visibilidade || 'PRIVADO';
+      meta.textContent = deck.curso_nome ? `${deck.curso_nome} · ${modText}` : modText;
+    } else {
+      meta.textContent = describeDeckFilters(deck.filtros);
+    }
+
+    info.append(topRow, title, meta);
+
+    const actions = document.createElement('div');
+    actions.className = 'flex items-center gap-1.5 pt-2 border-t border-theme min-w-0';
+
+    const openBtn = document.createElement('button');
+    openBtn.type = 'button';
+    openBtn.className = 'btn btn-primary btn-sm min-h-[44px] !px-3.5 flex-1 whitespace-nowrap';
+    openBtn.append(createIcon('play', 'w-3.5 h-3.5'), document.createTextNode('Estudar'));
+    openBtn.addEventListener('click', () => {
+      if (isAutoral || isThirdParty) {
+        void openAuthorialDeckStudy(deck.id);
       } else {
-        decksSalvosWrapEl.classList.remove('hidden');
-        savedThirdPartyDecks.forEach((deck) => {
-          const card = document.createElement('article');
-          card.className = 'study-saved-deck-card min-w-0';
+        void handleOpenSavedDeck(deck);
+      }
+    });
+    actions.appendChild(openBtn);
 
-          const info = document.createElement('div');
-          info.className = 'min-w-0 flex-1 space-y-0.5';
+    if (!isThirdParty && isAutoral) {
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn btn-ghost btn-sm min-h-[44px] min-w-[44px] !px-2.5 text-theme-muted shrink-0';
+      editBtn.setAttribute('aria-label', `Editar deck ${deck.nome}`);
+      editBtn.title = 'Editar deck';
+      editBtn.appendChild(createIcon('edit', 'w-4 h-4'));
+      editBtn.addEventListener('click', () => {
+        void selectAuthorialDeckForEdit(deck);
+        setActiveTab('criar');
+      });
+      actions.appendChild(editBtn);
+    }
 
-          const title = document.createElement('h4');
-          title.className = 'font-poppins font-semibold text-sm text-theme-primary truncate';
-          title.textContent = deck.nome;
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn btn-ghost btn-sm min-h-[44px] min-w-[44px] !px-2.5 text-theme-muted shrink-0';
+    delBtn.setAttribute('aria-label', `${isThirdParty ? 'Remover' : 'Excluir'} deck ${deck.nome}`);
+    delBtn.title = isThirdParty ? 'Remover dos salvos' : 'Excluir deck';
+    delBtn.appendChild(createIcon('trash', 'w-4 h-4'));
+    delBtn.addEventListener('click', () => {
+      if (isThirdParty) {
+        void handleRemoveThirdPartyDeck(deck);
+      } else {
+        void handleDeleteSavedDeck(deck);
+      }
+    });
+    actions.appendChild(delBtn);
 
-          const meta = document.createElement('p');
-          meta.className = 'text-xs text-theme-muted truncate';
-          const nCartas = Number(deck.total_cartas || 0);
-          meta.textContent = `${deck.autor_nome_publico || 'Autor'} (${deck.autor_selo || 'Aluno'}) · ${nCartas} ${nCartas === 1 ? 'carta' : 'cartas'}`;
+    card.append(info, actions);
+    return card;
+  }
 
-          info.append(title, meta);
+  function renderSavedDecks() {
+    syncSavedDecksLimitUI();
+    if (meusDecksListEl && estudosEmptyDecksEl) {
+      meusDecksListEl.replaceChildren();
+      const totalReady = savedDecks.length + savedThirdPartyDecks.length;
 
-          const actions = document.createElement('div');
-          actions.className = 'flex items-center gap-1.5 shrink-0';
-
-          const openBtn = document.createElement('button');
-          openBtn.type = 'button';
-          openBtn.className = 'btn btn-primary btn-sm min-h-[44px] !px-3.5 whitespace-nowrap';
-          openBtn.append(createIcon('play', 'w-3.5 h-3.5'), document.createTextNode('Estudar'));
-          openBtn.addEventListener('click', () => {
-            void openAuthorialDeckStudy(deck.id);
-          });
-
-          const removeBtn = document.createElement('button');
-          removeBtn.type = 'button';
-          removeBtn.className = 'btn btn-ghost btn-sm min-h-[44px] min-w-[44px] !px-2.5 text-theme-muted';
-          removeBtn.setAttribute('aria-label', `Remover deck salvo ${deck.nome}`);
-          removeBtn.title = 'Remover dos salvos';
-          removeBtn.appendChild(createIcon('trash', 'w-4 h-4'));
-          removeBtn.addEventListener('click', () => handleRemoveThirdPartyDeck(deck));
-
-          actions.append(openBtn, removeBtn);
-          card.append(info, actions);
-          decksSalvosListEl.appendChild(card);
-        });
+      if (totalReady === 0) {
+        meusDecksListEl.classList.add('hidden');
+        estudosEmptyDecksEl.classList.remove('hidden');
+      } else {
+        meusDecksListEl.classList.remove('hidden');
+        estudosEmptyDecksEl.classList.add('hidden');
+        savedDecks.forEach((deck) => meusDecksListEl.appendChild(buildUnifiedDeckCard(deck, false)));
+        savedThirdPartyDecks.forEach((deck) =>
+          meusDecksListEl.appendChild(buildUnifiedDeckCard(deck, true))
+        );
       }
     }
 
     renderAutoraisSelectorList();
+  }
+
+  function syncConfiguratorVisibility() {
+    if (isFocusModeActive() || activeTab !== 'estudar') {
+      filtrosCollapsedBarEl?.classList.add('hidden');
+      return;
+    }
+    if (totalSimuladosFinalizados === 0) {
+      vazioHistoricoEl?.classList.remove('hidden');
+      configuradorEl?.classList.add('hidden');
+      filtrosCollapsedBarEl?.classList.add('hidden');
+      return;
+    }
+    vazioHistoricoEl?.classList.add('hidden');
+    configuradorEl?.classList.toggle('hidden', filtersCollapsed);
+    filtrosCollapsedBarEl?.classList.toggle('hidden', !filtersCollapsed);
   }
 
   async function refreshSavedDecks() {
@@ -952,16 +950,8 @@ function bootstrapEstudos() {
     if (!isFocusModeActive() && activeTab === 'estudar') {
       headerEl?.classList.remove('hidden');
       deckModeTabsWrapEl?.classList.remove('hidden');
-      const hasAnyDeck = savedDecks.length > 0 || savedThirdPartyDecks.length > 0;
-      if (totalSimuladosFinalizados === 0) {
-        vazioHistoricoEl?.classList.remove('hidden');
-        configuradorEl?.classList.add('hidden');
-        meusDecksSectionEl?.classList.toggle('hidden', !hasAnyDeck);
-      } else {
-        vazioHistoricoEl?.classList.add('hidden');
-        meusDecksSectionEl?.classList.remove('hidden');
-        configuradorEl?.classList.remove('hidden');
-      }
+      meusDecksSectionEl?.classList.remove('hidden');
+      syncConfiguratorVisibility();
     }
     renderDisciplinasSelect();
     renderSavedDecks();
@@ -1077,6 +1067,17 @@ function bootstrapEstudos() {
     }
     if (versoDisciplinaBadge) {
       versoDisciplinaBadge.textContent = disciplinaLabel;
+    }
+
+    if (studyContextOriginEl) {
+      studyContextOriginEl.textContent = isAutoralCard
+        ? card.autor_label
+          ? `${card.deck_nome || 'Deck'} · ${card.autor_label}`
+          : `${card.deck_nome || 'Deck'} · Autoral`
+        : `${card.licenca} ${card.materia} · Filtro`;
+    }
+    if (studyContextCounterEl) {
+      studyContextCounterEl.textContent = `${currentIndex + 1} / ${currentDeck.length}`;
     }
 
     if (hudAutorBadgeEl) {
@@ -1248,11 +1249,13 @@ function bootstrapEstudos() {
     currentDeck = Array.isArray(cards) ? cards.slice() : [];
     currentIndex = 0;
     sessionEvaluations = new Map();
+    filtersCollapsed = true;
 
     // Modo Foco: oculta cabeçalho, abas, Meus Decks, criador e comunidade
     headerEl?.classList.add('hidden');
     deckModeTabsWrapEl?.classList.add('hidden');
     meusDecksSectionEl?.classList.add('hidden');
+    filtrosCollapsedBarEl?.classList.add('hidden');
     configuradorEl?.classList.add('hidden');
     vazioHistoricoEl?.classList.add('hidden');
     deckCriarPanelEl?.classList.add('hidden');
@@ -1599,19 +1602,12 @@ function bootstrapEstudos() {
     if (activeTab === 'estudar') {
       deckCriarPanelEl?.classList.add('hidden');
       deckComunidadePanelEl?.classList.add('hidden');
-      const hasAnyDeck = savedDecks.length > 0 || savedThirdPartyDecks.length > 0;
-      if (totalSimuladosFinalizados === 0) {
-        vazioHistoricoEl?.classList.remove('hidden');
-        configuradorEl?.classList.add('hidden');
-        meusDecksSectionEl?.classList.toggle('hidden', !hasAnyDeck);
-      } else {
-        vazioHistoricoEl?.classList.add('hidden');
-        meusDecksSectionEl?.classList.remove('hidden');
-        configuradorEl?.classList.remove('hidden');
-      }
+      meusDecksSectionEl?.classList.remove('hidden');
+      syncConfiguratorVisibility();
     } else if (activeTab === 'criar') {
       vazioHistoricoEl?.classList.add('hidden');
       meusDecksSectionEl?.classList.add('hidden');
+      filtrosCollapsedBarEl?.classList.add('hidden');
       configuradorEl?.classList.add('hidden');
       deckComunidadePanelEl?.classList.add('hidden');
       deckCriarPanelEl?.classList.remove('hidden');
@@ -1619,6 +1615,7 @@ function bootstrapEstudos() {
     } else {
       vazioHistoricoEl?.classList.add('hidden');
       meusDecksSectionEl?.classList.add('hidden');
+      filtrosCollapsedBarEl?.classList.add('hidden');
       configuradorEl?.classList.add('hidden');
       deckCriarPanelEl?.classList.add('hidden');
       deckComunidadePanelEl?.classList.remove('hidden');
@@ -1712,16 +1709,81 @@ function bootstrapEstudos() {
     }
   }
 
+  function setCriarView(view) {
+    if (criarMasterDetailEl) {
+      criarMasterDetailEl.dataset.view = view === 'detail' ? 'detail' : 'list';
+    }
+  }
+
+  function formatDeckStatusLabel(deck) {
+    if (deck?.status_moderacao === 'OCULTO') return { text: 'Oculto', variant: 'warning' };
+    if (deck?.status_moderacao === 'PENDENTE' && deck?.visibilidade === 'PUBLICO') {
+      return { text: 'Em revisão', variant: 'caution' };
+    }
+    if (deck?.visibilidade === 'PUBLICO') return { text: 'Publicado', variant: 'nominal' };
+    if (deck?.visibilidade === 'LINK') return { text: 'Link', variant: 'accent' };
+    return { text: 'Privado', variant: 'neutral' };
+  }
+
+  function syncAutoralVisibilitySegmented(vis, isOculto = false) {
+    const normalized = vis === 'LINK' || vis === 'PUBLICO' ? vis : 'PRIVADO';
+    if (selectAutoralVisEl) selectAutoralVisEl.value = normalized;
+    if (visibilidadeSegmentedEl) {
+      visibilidadeSegmentedEl.querySelectorAll('button[data-vis]').forEach((btn) => {
+        const isMatch = btn.dataset.vis === normalized;
+        btn.setAttribute('aria-pressed', String(isMatch));
+        btn.dataset.state = isMatch ? 'active' : 'idle';
+        btn.disabled = Boolean(isOculto);
+      });
+    }
+    if (visibilidadeHelpEl) {
+      if (normalized === 'LINK') {
+        visibilidadeHelpEl.textContent = 'Qualquer aluno autenticado com o link pode estudar.';
+      } else if (normalized === 'PUBLICO') {
+        const isCurador = currentUserPerfil === 'INSTRUTOR' || currentUserPerfil === 'ADMIN';
+        visibilidadeHelpEl.textContent = isCurador
+          ? 'Publicado imediatamente na vitrine da comunidade.'
+          : 'Enviado para revisão da equipe antes de aparecer na vitrine.';
+      } else {
+        visibilidadeHelpEl.textContent = 'Apenas você acessa este deck.';
+      }
+    }
+  }
+
   function renderAutoraisSelectorList() {
     if (!autoraisSelectorListEl) return;
     autoraisSelectorListEl.replaceChildren();
     const autorais = savedDecks.filter((d) => d.tipo === 'AUTORAL');
+    autoraisEmptyHintEl?.classList.toggle('hidden', autorais.length > 0);
+
     autorais.forEach((d) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       const isSelected = editingAuthorialDeck && editingAuthorialDeck.id === d.id;
-      btn.className = `study-chip${isSelected ? ' study-chip-active' : ''}`;
-      btn.textContent = `${d.nome} (${Number(d.total_cartas || 0)})`;
+      btn.className = 'aero-deck-list-item';
+      btn.dataset.state = isSelected ? 'active' : 'idle';
+
+      const left = document.createElement('div');
+      left.className = 'min-w-0 flex-1';
+
+      const name = document.createElement('div');
+      name.className = 'font-poppins font-semibold text-sm text-theme-primary truncate';
+      name.textContent = d.nome;
+
+      const sub = document.createElement('div');
+      sub.className = 'text-xs text-theme-muted tabular-nums';
+      const nCartas = Number(d.total_cartas || 0);
+      sub.textContent = `${nCartas} ${nCartas === 1 ? 'carta' : 'cartas'}`;
+
+      left.append(name, sub);
+
+      const st = formatDeckStatusLabel(d);
+      const badge = document.createElement('span');
+      badge.className = 'aero-badge !px-2 !py-0.5 text-xs shrink-0';
+      badge.dataset.variant = st.variant;
+      badge.textContent = st.text;
+
+      btn.append(left, badge);
       btn.addEventListener('click', () => {
         void selectAuthorialDeckForEdit(d);
       });
@@ -1732,21 +1794,25 @@ function bootstrapEstudos() {
   function renderAuthorialFormState() {
     renderAutoraisSelectorList();
     const deck = editingAuthorialDeck;
+    const showEditor = Boolean(deck || isCreatingNewAuthorial);
+
+    criarDesktopEmptyEl?.classList.toggle('hidden', showEditor);
+    criarEditorCardEl?.classList.toggle('hidden', !showEditor);
+
+    if (criarEditorTitleEl) {
+      criarEditorTitleEl.textContent = deck ? deck.nome || 'Editar Deck' : 'Novo Deck Autoral';
+    }
     if (btnSalvarAutoralLabel) {
       btnSalvarAutoralLabel.textContent = deck ? 'Salvar alterações' : 'Criar deck autoral';
     }
     if (btnEstudarAutoral) {
       btnEstudarAutoral.classList.toggle('hidden', !deck);
+      btnEstudarAutoral.disabled = !deck || editingAuthorialCards.length === 0;
     }
 
     const isOculto = deck?.status_moderacao === 'OCULTO';
-    if (selectAutoralVisEl) {
-      const optLink = selectAutoralVisEl.querySelector('option[value="LINK"]');
-      const optPub = selectAutoralVisEl.querySelector('option[value="PUBLICO"]');
-      if (optLink) optLink.disabled = Boolean(isOculto);
-      if (optPub) optPub.disabled = Boolean(isOculto);
-      selectAutoralVisEl.disabled = Boolean(isOculto);
-    }
+    const currentVis = deck ? deck.visibilidade || 'PRIVADO' : selectAutoralVisEl?.value || 'PRIVADO';
+    syncAutoralVisibilitySegmented(currentVis, isOculto);
 
     if (autoralModAvisoEl) {
       if (isOculto) {
@@ -1758,7 +1824,7 @@ function bootstrapEstudos() {
       } else if (deck?.status_moderacao === 'PENDENTE' && deck?.visibilidade === 'PUBLICO') {
         renderFeedbackBanner(
           autoralModAvisoEl,
-          'Enviado para revisão da equipe antes de aparecer na vitrine da comunidade. O link direto já funciona.',
+          'Em revisão pela equipe para entrar na vitrine da comunidade. O link direto já funciona.',
           'info'
         );
       } else {
@@ -1789,14 +1855,16 @@ function bootstrapEstudos() {
 
   function resetAuthorialDeckForm() {
     editingAuthorialDeck = null;
+    isCreatingNewAuthorial = true;
     editingAuthorialCards = [];
     editingCardId = '';
     if (inputAutoralNomeEl) inputAutoralNomeEl.value = '';
     if (selectAutoralCursoEl) selectAutoralCursoEl.value = '';
     if (inputAutoralDescEl) inputAutoralDescEl.value = '';
-    if (selectAutoralVisEl) selectAutoralVisEl.value = 'PRIVADO';
+    syncAutoralVisibilitySegmented('PRIVADO', false);
     renderFeedbackBanner(autoralFormFeedbackEl, '');
     resetCardForm();
+    setCriarView('detail');
     renderAuthorialFormState();
   }
 
@@ -1813,6 +1881,9 @@ function bootstrapEstudos() {
     if (!autoralCartasListEl || !autoralCartasEmptyEl || !autoralCartasCounterEl) return;
     const maxCartas = Number(deckQuotas.cartas_por_deck_limite || 50);
     autoralCartasCounterEl.textContent = `${editingAuthorialCards.length}/${maxCartas}`;
+    if (btnEstudarAutoral && editingAuthorialDeck) {
+      btnEstudarAutoral.disabled = editingAuthorialCards.length === 0;
+    }
     autoralCartasListEl.replaceChildren();
 
     if (editingAuthorialCards.length === 0) {
@@ -1823,24 +1894,20 @@ function bootstrapEstudos() {
 
     editingAuthorialCards.forEach((card, idx) => {
       const row = document.createElement('article');
-      row.className = 'aero-surface p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 min-w-0';
+      row.className = 'aero-surface p-3 flex items-center justify-between gap-3 min-w-0';
 
       const body = document.createElement('div');
-      body.className = 'min-w-0 flex-1 space-y-1';
+      body.className = 'min-w-0 flex-1 space-y-0.5';
 
       const frente = document.createElement('p');
-      frente.className = 'text-sm font-semibold text-theme-primary break-words';
+      frente.className = 'text-sm font-semibold text-theme-primary truncate';
       frente.textContent = `${idx + 1}. ${card.frente}`;
 
-      const verso = document.createElement('p');
-      verso.className = 'text-xs text-theme-muted break-words';
-      verso.textContent = card.verso;
-
-      body.append(frente, verso);
+      body.appendChild(frente);
       if (card.referencia) {
         const ref = document.createElement('p');
-        ref.className = 'text-xs font-mono text-theme-muted break-words';
-        ref.textContent = `Ref.: ${card.referencia}`;
+        ref.className = 'text-xs font-mono text-theme-muted truncate';
+        ref.textContent = card.referencia;
         body.appendChild(ref);
       }
 
@@ -1894,12 +1961,14 @@ function bootstrapEstudos() {
 
   async function selectAuthorialDeckForEdit(deck) {
     editingAuthorialDeck = deck;
+    isCreatingNewAuthorial = false;
     if (inputAutoralNomeEl) inputAutoralNomeEl.value = deck?.nome || '';
     if (selectAutoralCursoEl) selectAutoralCursoEl.value = deck?.curso_id || '';
     if (inputAutoralDescEl) inputAutoralDescEl.value = deck?.descricao || '';
-    if (selectAutoralVisEl) selectAutoralVisEl.value = deck?.visibilidade || 'PRIVADO';
+    syncAutoralVisibilitySegmented(deck?.visibilidade || 'PRIVADO', deck?.status_moderacao === 'OCULTO');
     renderFeedbackBanner(autoralFormFeedbackEl, '');
     resetCardForm();
+    setCriarView('detail');
     renderAuthorialFormState();
 
     if (deck?.id) {
@@ -1941,17 +2010,17 @@ function bootstrapEstudos() {
         comunidadeEmptyEl.classList.add('hidden');
         decks.forEach((deck) => {
           const card = document.createElement('article');
-          card.className = 'aero-surface p-4 flex flex-col justify-between gap-3 min-w-0';
+          card.className = 'aero-community-card';
 
           const top = document.createElement('div');
-          top.className = 'space-y-1.5 min-w-0';
+          top.className = 'space-y-2 min-w-0';
 
           const badges = document.createElement('div');
-          badges.className = 'flex flex-wrap items-center gap-1.5';
+          badges.className = 'flex flex-wrap items-center gap-1.5 min-w-0';
 
           const seloBadge = document.createElement('span');
           seloBadge.className = 'aero-badge !px-2 !py-0.5 text-xs';
-          seloBadge.dataset.variant = deck.autor_selo === 'Instrutor' ? 'accent' : 'neutral';
+          seloBadge.dataset.variant = deck.autor_selo === 'Instrutor' ? 'active' : 'neutral';
           seloBadge.textContent = deck.autor_selo || 'Aluno';
 
           const priceBadge = document.createElement('span');
@@ -1969,23 +2038,24 @@ function bootstrapEstudos() {
           }
 
           const title = document.createElement('h3');
-          title.className = 'font-poppins font-bold text-base text-theme-primary break-words';
+          title.className = 'font-poppins font-semibold text-base text-theme-primary aero-line-clamp-2';
           title.textContent = deck.nome;
 
-          const meta = document.createElement('p');
-          meta.className = 'text-xs text-theme-muted';
-          meta.textContent = `Por ${deck.autor_nome_publico || 'Piloto'} · ${Number(deck.total_cartas || 0)} cartas · ${Number(deck.salvos_count || 0)} salvos`;
-
-          top.append(badges, title, meta);
+          top.append(badges, title);
           if (deck.descricao) {
             const desc = document.createElement('p');
-            desc.className = 'text-xs sm:text-sm text-theme-muted line-clamp-2 break-words';
+            desc.className = 'text-xs sm:text-sm text-theme-muted aero-line-clamp-2';
             desc.textContent = deck.descricao;
             top.appendChild(desc);
           }
 
+          const meta = document.createElement('p');
+          meta.className = 'text-xs text-theme-muted tabular-nums truncate';
+          meta.textContent = `${Number(deck.total_cartas || 0)} cartas · ${Number(deck.salvos_count || 0)} salvos · por ${deck.autor_nome_publico || 'Piloto'}`;
+          top.appendChild(meta);
+
           const actions = document.createElement('div');
-          actions.className = 'flex flex-wrap items-center gap-2 pt-2 border-t border-theme';
+          actions.className = 'aero-community-card-footer';
 
           const previewBtn = document.createElement('button');
           previewBtn.type = 'button';
@@ -2003,14 +2073,17 @@ function bootstrapEstudos() {
           actions.appendChild(previewBtn);
 
           if (!deck.eh_dono && deck.share_code) {
-            const saveBtn = document.createElement('button');
-            saveBtn.type = 'button';
-            saveBtn.className = 'aero-btn';
-            saveBtn.dataset.variant = deck.ja_salvo ? 'ghost' : 'primary';
-            saveBtn.dataset.size = 'sm';
-            saveBtn.textContent = deck.ja_salvo ? 'Salvo' : 'Salvar';
-            saveBtn.disabled = Boolean(deck.ja_salvo);
-            saveBtn.addEventListener('click', async () => {
+            const primaryBtn = document.createElement('button');
+            primaryBtn.type = 'button';
+            primaryBtn.className = 'aero-btn flex-1';
+            primaryBtn.dataset.variant = 'primary';
+            primaryBtn.dataset.size = 'sm';
+            primaryBtn.textContent = deck.ja_salvo ? 'Estudar' : 'Salvar';
+            primaryBtn.addEventListener('click', async () => {
+              if (deck.ja_salvo) {
+                void openAuthorialDeckStudy(deck.id);
+                return;
+              }
               try {
                 await apiRequest(
                   `/estudos/decks/compartilhados/${encodeURIComponent(deck.share_code)}/salvar`,
@@ -2022,16 +2095,7 @@ function bootstrapEstudos() {
                 showToast(err?.message || 'Não foi possível salvar o deck.', 'error');
               }
             });
-            actions.appendChild(saveBtn);
-
-            const repBtn = document.createElement('button');
-            repBtn.type = 'button';
-            repBtn.className = 'aero-btn ml-auto';
-            repBtn.dataset.variant = 'ghost';
-            repBtn.dataset.size = 'sm';
-            repBtn.textContent = 'Denunciar';
-            repBtn.addEventListener('click', () => openReportModal(deck.id));
-            actions.appendChild(repBtn);
+            actions.appendChild(primaryBtn);
           }
 
           card.append(top, actions);
@@ -2050,10 +2114,17 @@ function bootstrapEstudos() {
     }
   }
 
+  function syncModalBodyScroll() {
+    const sharedOpen = Boolean(sharedModalEl && !sharedModalEl.classList.contains('hidden'));
+    const reportOpen = Boolean(reportModalEl && !reportModalEl.classList.contains('hidden'));
+    document.body.style.overflow = sharedOpen || reportOpen || isLightboxOpen() ? 'hidden' : '';
+  }
+
   function closeSharedModal() {
     sharedModalEl?.classList.add('hidden');
     sharedModalEl?.classList.remove('flex');
     activePreviewDeck = null;
+    syncModalBodyScroll();
   }
 
   async function openSharedDeckPreview(shareCode) {
@@ -2121,6 +2192,7 @@ function bootstrapEstudos() {
 
       sharedModalEl?.classList.remove('hidden');
       sharedModalEl?.classList.add('flex');
+      syncModalBodyScroll();
     } catch (err) {
       showToast(err?.message || 'Link de deck não encontrado ou indisponível.', 'error');
     }
@@ -2131,12 +2203,15 @@ function bootstrapEstudos() {
     if (inputReportDetalhe) inputReportDetalhe.value = '';
     reportModalEl?.classList.remove('hidden');
     reportModalEl?.classList.add('flex');
+    syncModalBodyScroll();
+    selectReportMotivo?.focus();
   }
 
   function closeReportModal() {
     reportModalEl?.classList.add('hidden');
     reportModalEl?.classList.remove('flex');
     activeReportDeckId = '';
+    syncModalBodyScroll();
   }
 
   async function returnToConfigurator(skipConfirm = false) {
@@ -2267,15 +2342,30 @@ function bootstrapEstudos() {
     void flushPendingReviews();
   });
 
-  // Atalhos de teclado: Escape fecha Lightbox; Espaço alterna frente/verso; ← / → navegam na pilha
+  // Atalhos de teclado: Escape fecha Modais/Lightbox; Espaço alterna frente/verso; ← / → navegam na pilha
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && isLightboxOpen()) {
-      event.preventDefault();
-      closeLightbox();
-      return;
+    if (event.key === 'Escape') {
+      if (reportModalEl && !reportModalEl.classList.contains('hidden')) {
+        event.preventDefault();
+        closeReportModal();
+        sharedModalReport?.focus();
+        return;
+      }
+      if (sharedModalEl && !sharedModalEl.classList.contains('hidden')) {
+        event.preventDefault();
+        closeSharedModal();
+        return;
+      }
+      if (isLightboxOpen()) {
+        event.preventDefault();
+        closeLightbox();
+        return;
+      }
     }
 
     if (isLightboxOpen()) return;
+    if (reportModalEl && !reportModalEl.classList.contains('hidden')) return;
+    if (sharedModalEl && !sharedModalEl.classList.contains('hidden')) return;
     if (document.getElementById('theme-selector-modal')) return;
     if (document.getElementById('aa-novidades-modal')) return;
     if (document.getElementById('aa-spotlight-root')) return;
@@ -2310,14 +2400,47 @@ function bootstrapEstudos() {
     }
   });
 
-  // Eventos das abas, Criar Deck, Comunidade e Modais (Fatia 29B)
+  // Eventos das abas, Criar Deck, Comunidade e Modais (Fatia 29B/29C)
   deckTabButtons.forEach((btn) => {
     btn.addEventListener('click', () => setActiveTab(btn.dataset.deckTab));
+  });
+
+  btnEmptyTreinoRapido?.addEventListener('click', () => {
+    filtersCollapsed = false;
+    syncConfiguratorVisibility();
+    selectCursoEl?.focus();
+  });
+
+  btnEmptyComunidade?.addEventListener('click', () => {
+    setActiveTab('comunidade');
+  });
+
+  btnToggleFiltros?.addEventListener('click', () => {
+    filtersCollapsed = false;
+    syncConfiguratorVisibility();
+    selectCursoEl?.focus();
   });
 
   btnNovoAutoral?.addEventListener('click', () => {
     resetAuthorialDeckForm();
     inputAutoralNomeEl?.focus();
+  });
+
+  btnNovoAutoralEmpty?.addEventListener('click', () => {
+    resetAuthorialDeckForm();
+    inputAutoralNomeEl?.focus();
+  });
+
+  btnVoltarAutorais?.addEventListener('click', () => {
+    isCreatingNewAuthorial = false;
+    setCriarView('list');
+  });
+
+  visibilidadeSegmentedEl?.querySelectorAll('button[data-vis]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled || editingAuthorialDeck?.status_moderacao === 'OCULTO') return;
+      syncAutoralVisibilitySegmented(btn.dataset.vis || 'PRIVADO', false);
+    });
   });
 
   btnEstudarAutoral?.addEventListener('click', () => {
@@ -2468,6 +2591,20 @@ function bootstrapEstudos() {
   selectComunidadePerfilEl?.addEventListener('change', () => {
     communityPage = 1;
     void loadCommunityDecks();
+  });
+
+  comunidadePerfilSegmentedEl?.querySelectorAll('button[data-autor-perfil]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const perfil = btn.dataset.autorPerfil || '';
+      if (selectComunidadePerfilEl) selectComunidadePerfilEl.value = perfil;
+      comunidadePerfilSegmentedEl.querySelectorAll('button[data-autor-perfil]').forEach((item) => {
+        const active = (item.dataset.autorPerfil || '') === perfil;
+        item.setAttribute('aria-pressed', active ? 'true' : 'false');
+        item.dataset.state = active ? 'active' : 'inactive';
+      });
+      communityPage = 1;
+      void loadCommunityDecks();
+    });
   });
 
   inputComunidadeBuscaEl?.addEventListener('input', () => {

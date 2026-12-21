@@ -881,8 +881,9 @@ svg[stroke="currentColor"] {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  min-height: calc(var(--aero-hit-min) - 0.5rem);
-  padding: 0.45rem 0.9rem;
+  min-width: 0;
+  min-height: var(--aero-hit-min);
+  padding: 0.45rem 0.75rem;
   border-radius: var(--aero-radius-sm);
   border: 1px solid transparent;
   background: transparent;
@@ -893,9 +894,20 @@ svg[stroke="currentColor"] {
   cursor: pointer;
   white-space: nowrap;
   transition:
+    transform 140ms var(--aero-ease-out),
+    opacity 140ms var(--aero-ease-out),
     background-color var(--aero-dur-fast) var(--aero-ease-out),
     color var(--aero-dur-fast) var(--aero-ease-out),
     box-shadow var(--aero-dur-fast) var(--aero-ease-out);
+}
+
+.aero-segmented-item:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.aero-segmented-item:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
 }
 
 .aero-segmented-item[data-state="active"],
@@ -905,6 +917,19 @@ svg[stroke="currentColor"] {
   color: var(--aero-primary-ink);
   border-color: var(--aero-border-hairline);
   box-shadow: var(--shadow-xs);
+}
+
+.aero-segmented-icon {
+  display: none;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+
+@media (min-width: 420px) {
+  .aero-segmented-icon {
+    display: inline-block;
+  }
 }
 
 /* Chips de Filtro / Seleção */
@@ -3368,6 +3393,171 @@ html[data-theme="noturna"] tbody tr:hover {
   border-radius: var(--aero-radius-pill);
   background: linear-gradient(90deg, var(--aero-primary), var(--aero-secondary));
   transition: width var(--aero-dur-base) var(--aero-ease-out);
+}
+
+/* ==========================================================================
+   10.5. PRIMITIVAS DE DECK (Fatia 29C — Estudar | Criar | Comunidade)
+   ========================================================================== */
+
+:where(.aero-deck-grid) {
+  display: grid;
+}
+
+.aero-deck-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.aero-deck-grid > * {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .aero-deck-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .aero-deck-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.aero-deck-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--aero-radius-sm);
+  background-color: var(--aero-bg-muted);
+  border: 1px solid var(--aero-border-hairline);
+  color: var(--aero-text-secondary);
+  font-size: var(--aero-text-xs);
+  min-width: 0;
+}
+
+:where(.aero-master-detail) {
+  display: grid;
+}
+
+.aero-master-detail {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.aero-master-detail > * {
+  min-width: 0;
+}
+
+.aero-master-detail[data-view="list"] .aero-master-detail-pane {
+  display: none;
+}
+
+.aero-master-detail[data-view="detail"] .aero-master-list-pane {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .aero-master-detail {
+    grid-template-columns: 320px minmax(0, 1fr);
+  }
+
+  .aero-master-detail[data-view="list"] .aero-master-detail-pane,
+  .aero-master-detail[data-view="detail"] .aero-master-list-pane {
+    display: block;
+  }
+
+  .aero-master-back-btn {
+    display: none !important;
+  }
+}
+
+.aero-deck-list-item {
+  width: 100%;
+  min-height: var(--aero-hit-min);
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--aero-radius-md);
+  background-color: var(--aero-bg-elevated);
+  border: 1px solid var(--aero-border-hairline);
+  color: var(--aero-text-primary);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  cursor: pointer;
+  min-width: 0;
+  transition:
+    border-color var(--aero-dur-fast) var(--aero-ease-out),
+    background-color var(--aero-dur-fast) var(--aero-ease-out);
+}
+
+.aero-deck-list-item:hover {
+  border-color: var(--aero-primary-border);
+  background-color: var(--aero-bg-surface);
+}
+
+.aero-deck-list-item[data-state="active"] {
+  border-color: var(--aero-primary);
+  background-color: var(--aero-primary-soft);
+}
+
+:where(.aero-community-grid) {
+  display: grid;
+}
+
+.aero-community-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: stretch;
+}
+
+.aero-community-grid > * {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .aero-community-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+:where(.aero-community-card) {
+  display: flex;
+}
+
+.aero-community-card {
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.875rem;
+  padding: 1rem 1.125rem;
+  height: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+  background-color: var(--aero-bg-elevated);
+  border: 1px solid var(--aero-border-hairline);
+  border-radius: var(--aero-radius-lg);
+}
+
+.aero-community-card-footer {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--aero-border-hairline);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.aero-line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
 }
 
 /* ==========================================================================

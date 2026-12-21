@@ -27,6 +27,9 @@ Todas as primitivas CSS utilizam atributos `data-variant`, `data-size` e `data-s
 | `.aero-empty` | `<EmptyState>` | `icon`, `title`, `description`, `action?` | Borda tracejada semântica + CTA opcional. |
 | `.aero-field`, `.aero-input`, `.aero-select`, `.aero-textarea` | `<Input>`, `<Select>`, `<Textarea>` | `label`, `error?`, `size?: 'sm' \| 'md'` | `font-size: 16px` em `< 640px` (evita auto-zoom iOS Safari); `.aero-field` isolado com `:where()` para respeitar `.hidden`. |
 | `.aero-reading` | `<ReadingColumn>` | `children` | Limita largura de leitura (`max-width: 65ch`) em enunciados e gabaritos. |
+| `.aero-deck-grid`, `.aero-deck-readout` | `<DeckGrid>`, `<DeckReadout>` | `decks`, `originLabel`, `counterLabel` | Grade unificada (`1`/`2`/`3` cols) com `min-width: 0` nos filhos e readout compacto do palco de estudo (`tabular-nums`). |
+| `.aero-master-detail`, `.aero-deck-list-item` | `<DeckMasterDetail>` | `view: 'list' \| 'detail'`, `items` | Layout master–detail (`320px 1fr` em `>= 1024px`) com troca fluida lista/editor no mobile via `data-view`. |
+| `.aero-community-grid`, `.aero-community-card` | `<CommunityDeckGrid>`, `<CommunityDeckCard>` | `decks`, `onPreview`, `onToggleSave` | Grade simétrica (`1`/`2` cols) com rodapé ancorado (`margin-top: auto`) e `overflow-wrap: break-word` (Regra 35 via `:where()`). |
 
 ---
 
