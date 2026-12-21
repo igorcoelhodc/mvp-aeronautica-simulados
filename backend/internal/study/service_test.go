@@ -30,6 +30,11 @@ type fakeRepository struct {
 	listCandidateCall int
 	decksByUser       map[string][]SavedDeck
 	deckSeq           int
+	cardsByDeck       map[string][]DeckCard
+	cardSeq           int
+	savedByUser       map[string][]string
+	reports           map[string]map[string]CreateDenunciaInput
+	usersMeta         map[string]struct{ nome, perfil string }
 }
 
 func (f *fakeRepository) GetUserSummaryStats(_ context.Context, _ string) (SummaryRawStats, error) {
@@ -71,35 +76,49 @@ func (f *fakeRepository) ListSavedDecks(_ context.Context, usuarioID string) ([]
 	return out, nil
 }
 
-func (f *fakeRepository) CreateSavedDeck(_ context.Context, usuarioID string, nome string, filtros SavedDeckFilters) (SavedDeck, error) {
+func (f *fakeRepository) CreateSavedDeck(_ context.Context, usuarioID string, nome string, filtros SavedDeckFilters, maxFiltro int) (SavedDeck, error) {
 	if f.decksByUser == nil {
 		f.decksByUser = make(map[string][]SavedDeck)
 	}
-	if len(f.decksByUser[usuarioID]) >= MaxSavedDecksPerUser {
+	filtroCount := 0
+	for _, d := range f.decksByUser[usuarioID] {
+		if d.Tipo != DeckTipoAutoral {
+			filtroCount++
+		}
+	}
+	if filtroCount >= maxFiltro {
 		return SavedDeck{}, ErrDeckLimitReached
 	}
 	f.deckSeq++
 	now := time.Date(2026, 12, 13, 12, 0, f.deckSeq, 0, time.UTC)
 	deck := SavedDeck{
-		ID:           fmt.Sprintf("aaaaaaaa-aaaa-4aaa-8aaa-%012d", f.deckSeq),
-		Nome:         nome,
-		Filtros:      filtros,
-		CriadoEm:     now,
-		AtualizadoEm: now,
+		ID:              fmt.Sprintf("aaaaaaaa-aaaa-4aaa-8aaa-%012d", f.deckSeq),
+		Tipo:            DeckTipoFiltro,
+		Nome:            nome,
+		Filtros:         filtros,
+		Visibilidade:    VisibilidadePrivado,
+		StatusModeracao: ModeracaoAtivo,
+		EhDono:          true,
+		CriadoEm:        now,
+		AtualizadoEm:    now,
 	}
 	f.decksByUser[usuarioID] = append([]SavedDeck{deck}, f.decksByUser[usuarioID]...)
 	return deck, nil
 }
 
-func (f *fakeRepository) DeleteSavedDeck(_ context.Context, usuarioID string, deckID string) error {
+func (f *fakeRepository) DeleteSavedDeck(_ context.Context, usuarioID string, deckID string, isAdmin bool) error {
 	if f.decksByUser == nil {
 		return ErrDeckNotFound
 	}
-	items := f.decksByUser[usuarioID]
-	for i, d := range items {
-		if d.ID == deckID {
-			f.decksByUser[usuarioID] = append(items[:i], items[i+1:]...)
-			return nil
+	for uid, items := range f.decksByUser {
+		if !isAdmin && uid != usuarioID {
+			continue
+		}
+		for i, d := range items {
+			if d.ID == deckID {
+				f.decksByUser[uid] = append(items[:i], items[i+1:]...)
+				return nil
+			}
 		}
 	}
 	return ErrDeckNotFound
@@ -580,7 +599,7 @@ func TestSavedDecks_ValidationLimitAndIsolation(t *testing.T) {
 	svc := NewService(&fakeRepository{})
 
 	t.Run("valida nome vazio e maior que 60 caracteres", func(t *testing.T) {
-		_, err := svc.CreateDeck(ctx, testUserID, CreateDeckInput{
+		_, err := svc.CreateDeck(ctx, testUserID, "ALUNO", CreateDeckInput{
 			Nome:    "   ",
 			Filtros: SavedDeckFilters{JanelaSimulados: 5, FiltroDificuldade: "mista", Quantidade: 10},
 		})
@@ -590,7 +609,7 @@ func TestSavedDecks_ValidationLimitAndIsolation(t *testing.T) {
 		}
 
 		longName := "1234567890123456789012345678901234567890123456789012345678901" // 61 chars
-		_, err = svc.CreateDeck(ctx, testUserID, CreateDeckInput{
+		_, err = svc.CreateDeck(ctx, testUserID, "ALUNO", CreateDeckInput{
 			Nome:    longName,
 			Filtros: SavedDeckFilters{JanelaSimulados: 5, FiltroDificuldade: "mista", Quantidade: 10},
 		})
@@ -600,7 +619,7 @@ func TestSavedDecks_ValidationLimitAndIsolation(t *testing.T) {
 	})
 
 	t.Run("respeita limite de 2 decks por usuario e isola entre usuarios", func(t *testing.T) {
-		d1, err := svc.CreateDeck(ctx, testUserID, CreateDeckInput{
+		d1, err := svc.CreateDeck(ctx, testUserID, "ALUNO", CreateDeckInput{
 			Nome:    "  Meteorologia IFR  ",
 			Filtros: SavedDeckFilters{CategoriaID: testCatMet, JanelaSimulados: 5, FiltroDificuldade: "alta", Quantidade: 10},
 		})
@@ -611,7 +630,7 @@ func TestSavedDecks_ValidationLimitAndIsolation(t *testing.T) {
 			t.Fatalf("nome deveria ter sido higienizado, obteve %q", d1.Nome)
 		}
 
-		_, err = svc.CreateDeck(ctx, testUserID, CreateDeckInput{
+		_, err = svc.CreateDeck(ctx, testUserID, "ALUNO", CreateDeckInput{
 			Nome:    "Navegação Geral",
 			Filtros: SavedDeckFilters{JanelaSimulados: 10, FiltroDificuldade: "mista", Quantidade: 20},
 		})
@@ -619,7 +638,7 @@ func TestSavedDecks_ValidationLimitAndIsolation(t *testing.T) {
 			t.Fatalf("erro inesperado ao criar deck 2: %v", err)
 		}
 
-		_, err = svc.CreateDeck(ctx, testUserID, CreateDeckInput{
+		_, err = svc.CreateDeck(ctx, testUserID, "ALUNO", CreateDeckInput{
 			Nome:    "Terceiro Deck",
 			Filtros: SavedDeckFilters{JanelaSimulados: 5, FiltroDificuldade: "mista", Quantidade: 10},
 		})
@@ -628,22 +647,22 @@ func TestSavedDecks_ValidationLimitAndIsolation(t *testing.T) {
 		}
 
 		// Outro usuário pode criar normalmente e não consegue excluir deck do primeiro usuário
-		otherDeck, err := svc.CreateDeck(ctx, otherUserID, CreateDeckInput{
+		otherDeck, err := svc.CreateDeck(ctx, otherUserID, "ALUNO", CreateDeckInput{
 			Nome:    "Deck Outro Usuário",
 			Filtros: SavedDeckFilters{JanelaSimulados: 3, FiltroDificuldade: "mista", Quantidade: 10},
 		})
 		if err != nil {
 			t.Fatalf("erro inesperado ao criar deck para outro usuário: %v", err)
 		}
-		if err := svc.DeleteDeck(ctx, otherUserID, d1.ID); !errors.Is(err, ErrDeckNotFound) {
+		if err := svc.DeleteDeck(ctx, otherUserID, "ALUNO", d1.ID); !errors.Is(err, ErrDeckNotFound) {
 			t.Fatalf("outro usuário não deveria excluir deck alheio, obteve %v", err)
 		}
 
 		// Excluir 1 libera vaga para criar novamente
-		if err := svc.DeleteDeck(ctx, testUserID, d1.ID); err != nil {
+		if err := svc.DeleteDeck(ctx, testUserID, "ALUNO", d1.ID); err != nil {
 			t.Fatalf("erro inesperado ao excluir deck próprio: %v", err)
 		}
-		if _, err := svc.CreateDeck(ctx, testUserID, CreateDeckInput{
+		if _, err := svc.CreateDeck(ctx, testUserID, "ALUNO", CreateDeckInput{
 			Nome:    "Novo Deck na Vaga",
 			Filtros: SavedDeckFilters{JanelaSimulados: 0, FiltroDificuldade: "mista", Quantidade: 10},
 		}); err != nil {
