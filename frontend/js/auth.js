@@ -118,10 +118,54 @@ function bootstrapAuth() {
     authCard.classList.remove('hidden');
   }
 
+  const ALLOWED_NEXT_PATHS = new Set([
+    '/index.html',
+    '/dashboard.html',
+    '/estudos.html',
+    '/simulado.html',
+    '/admin.html',
+  ]);
+
+  function resolveSafeNextUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get('next');
+      if (!raw) return '';
+      if (
+        raw.includes('\\') ||
+        raw.includes('//') ||
+        raw.includes(':') ||
+        /[\r\n]/.test(raw) ||
+        /%5c/i.test(raw)
+      ) {
+        return '';
+      }
+      if (!raw.startsWith('./') && !raw.startsWith('/')) {
+        return '';
+      }
+      const parsed = new URL(raw, window.location.origin);
+      if (parsed.origin !== window.location.origin) return '';
+      if (!ALLOWED_NEXT_PATHS.has(parsed.pathname)) return '';
+
+      if (parsed.pathname === '/estudos.html' && parsed.searchParams.has('deck')) {
+        const deckCode = parsed.searchParams.get('deck') || '';
+        if (!/^[A-Za-z0-9]{6,16}$/.test(deckCode)) return '';
+      }
+      return `.${parsed.pathname}${parsed.search}`;
+    } catch {
+      return '';
+    }
+  }
+
   async function verifyExistingSession() {
     try {
       const data = await apiRequest('/auth/me', { method: 'GET' });
       if (data?.usuario) {
+        const nextUrl = resolveSafeNextUrl();
+        if (nextUrl) {
+          window.location.href = nextUrl;
+          return;
+        }
         showSession(data.usuario);
         return;
       }
@@ -212,6 +256,12 @@ function bootstrapAuth() {
         if (usuario?.tema_preferido) {
           const { syncThemeFromLogin } = await import('./theme.js');
           syncThemeFromLogin(usuario.tema_preferido);
+        }
+
+        const nextUrl = resolveSafeNextUrl();
+        if (nextUrl) {
+          window.location.href = nextUrl;
+          return;
         }
 
         if (usuario?.perfil === 'ADMIN' || usuario?.perfil === 'INSTRUTOR') {

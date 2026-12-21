@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="AA Simulados">
-    <title>Decks | Aeronáutica Simulados</title>
+    <title>Deck | Aeronáutica Simulados</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
@@ -82,10 +82,10 @@
             <div class="space-y-2 min-w-0">
                 <span class="aero-badge" data-variant="accent">Active Recall</span>
                 <h1 class="aero-page-title text-theme-primary break-words">
-                    Seus <span class="theme-gradient-text">Decks</span>
+                    Seu <span class="theme-gradient-text">Deck</span>
                 </h1>
                 <p class="text-sm sm:text-base text-theme-muted max-w-xl">
-                    Revise em cartas rápidas o que você errou ou deixou em branco nos simulados e foque no que ainda precisa fixar.
+                    Revise em cartas rápidas os erros dos simulados, monte seus próprios decks autorais ou estude decks da comunidade.
                 </p>
             </div>
 
@@ -104,6 +104,15 @@
                 </div>
             </div>
         </section>
+
+        <!-- Abas de Navegação do Deck (Oculto no Modo Foco) -->
+        <div id="deck-mode-tabs-wrap" class="flex justify-center sm:justify-start">
+            <div id="deck-mode-tabs" role="tablist" aria-label="Modos de estudo" class="aero-segmented w-full sm:w-auto">
+                <button type="button" role="tab" id="tab-deck-estudar" data-deck-tab="estudar" data-state="active" aria-selected="true" class="aero-segmented-btn flex-1 sm:flex-initial">Estudar</button>
+                <button type="button" role="tab" id="tab-deck-criar" data-deck-tab="criar" data-state="idle" aria-selected="false" class="aero-segmented-btn flex-1 sm:flex-initial">Criar</button>
+                <button type="button" role="tab" id="tab-deck-comunidade" data-deck-tab="comunidade" data-state="idle" aria-selected="false" class="aero-segmented-btn flex-1 sm:flex-initial">Comunidade</button>
+            </div>
+        </div>
 
         <!-- Estado Vazio Global (0 simulados finalizados) -->
         <section id="estudos-vazio-historico" class="hidden aero-panel p-6 sm:p-10 text-center space-y-4">
@@ -130,20 +139,33 @@
             </div>
         </section>
 
-        <!-- Meus Decks Salvos (até 2 por usuário) -->
-        <section id="meus-decks-section" class="hidden aero-panel p-4 sm:p-7 space-y-4 min-w-0">
-            <div class="flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                    <h2 class="font-poppins font-bold text-base sm:text-lg text-theme-primary">Meus Decks</h2>
-                    <p class="text-xs text-theme-muted">Abra seus Decks salvos em 1 clique para revisar direto.</p>
+        <!-- Meus Decks Salvos (filtros + autorais) e Decks Salvos de Terceiros -->
+        <section id="meus-decks-section" class="hidden aero-panel p-4 sm:p-7 space-y-5 min-w-0">
+            <div class="space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h2 class="font-poppins font-bold text-base sm:text-lg text-theme-primary">Meus Decks</h2>
+                        <p class="text-xs text-theme-muted">Abra seus decks de filtro ou autorais em 1 clique.</p>
+                    </div>
+                    <span id="meus-decks-counter" class="aero-badge tabular-nums shrink-0" data-variant="accent">0/2</span>
                 </div>
-                <span id="meus-decks-counter" class="aero-badge tabular-nums shrink-0" data-variant="accent">0/2</span>
+
+                <div id="meus-decks-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <p id="meus-decks-empty" class="text-xs sm:text-sm text-theme-muted">
+                    Nenhum deck salvo ainda. Monte um abaixo ou crie um deck autoral na aba <strong class="text-theme-primary">Criar</strong>.
+                </p>
             </div>
 
-            <div id="meus-decks-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-            <p id="meus-decks-empty" class="text-xs sm:text-sm text-theme-muted">
-                Nenhum Deck salvo ainda. Monte um abaixo e clique em <strong class="text-theme-primary">Salvar deck</strong> para deixar salvo.
-            </p>
+            <div id="decks-salvos-wrap" class="hidden pt-4 border-t border-theme space-y-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h3 class="font-poppins font-semibold text-sm sm:text-base text-theme-primary">Decks salvos</h3>
+                        <p class="text-xs text-theme-muted">Referência viva de decks compartilhados por outros autores.</p>
+                    </div>
+                    <span id="decks-salvos-counter" class="aero-badge tabular-nums shrink-0" data-variant="neutral">0/5</span>
+                </div>
+                <div id="decks-salvos-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            </div>
         </section>
 
         <!-- Criador Simplificado de Deck (Oculto no Modo Foco) -->
@@ -252,6 +274,170 @@
             </div>
         </section>
 
+        <!-- Aba Criar: CRUD de Deck Autoral + Cartas + Link Compartilhável -->
+        <section id="deck-criar-panel" class="hidden space-y-5 min-w-0">
+            <div class="aero-panel p-4 sm:p-7 space-y-4 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-theme pb-4">
+                    <div class="min-w-0">
+                        <h2 class="font-poppins font-bold text-lg sm:text-xl text-theme-primary">Criar Deck</h2>
+                        <p class="text-xs sm:text-sm text-theme-muted">Escreva suas próprias cartas de Active Recall e compartilhe por link ou na comunidade.</p>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <span id="criar-deck-quota" class="aero-badge tabular-nums" data-variant="accent">0/3 autorais</span>
+                        <button id="btn-novo-autoral" type="button" class="aero-btn whitespace-nowrap" data-variant="secondary" data-size="sm">
+                            <span>+ Novo deck</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lista rápida de decks autorais para seleção -->
+                <div id="autorais-selector-list" class="flex flex-wrap gap-2"></div>
+
+                <form id="form-autoral-deck" class="space-y-4" novalidate>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="input-autoral-nome" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Título do deck *</label>
+                            <input id="input-autoral-nome" type="text" maxlength="60" required placeholder="Ex.: Emergências C172S" class="aero-input">
+                        </div>
+
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="select-autoral-curso" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Curso (opcional)</label>
+                            <select id="select-autoral-curso" class="aero-select">
+                                <option value="">Sem curso específico</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-2 space-y-1.5 min-w-0">
+                            <label for="input-autoral-descricao" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Descrição (opcional)</label>
+                            <textarea id="input-autoral-descricao" rows="2" maxlength="280" placeholder="Resumo do conteúdo, capítulo ou dica de estudo..." class="aero-textarea"></textarea>
+                        </div>
+
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="select-autoral-visibilidade" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Visibilidade</label>
+                            <select id="select-autoral-visibilidade" class="aero-select">
+                                <option value="PRIVADO">Privado (só você)</option>
+                                <option value="LINK">Link compartilhável</option>
+                                <option value="PUBLICO">Comunidade (público)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="autoral-moderacao-aviso" class="hidden" role="status"></div>
+
+                    <div id="autoral-share-box" class="hidden aero-surface p-3.5 flex flex-col sm:flex-row sm:items-center gap-2.5 min-w-0">
+                        <div class="flex-1 min-w-0">
+                            <label for="input-share-url" class="block text-xs font-semibold text-theme-primary mb-1">Link compartilhável</label>
+                            <input id="input-share-url" type="text" readonly class="aero-input text-xs font-mono">
+                        </div>
+                        <button id="btn-copiar-share-link" type="button" class="aero-btn whitespace-nowrap shrink-0 sm:self-end" data-variant="secondary">
+                            <span>Copiar link</span>
+                        </button>
+                    </div>
+
+                    <div id="autoral-form-feedback" class="hidden" role="alert"></div>
+
+                    <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-theme">
+                        <button id="btn-estudar-autoral" type="button" class="hidden aero-btn whitespace-nowrap" data-variant="secondary">
+                            <span>Estudar este deck</span>
+                        </button>
+                        <button id="btn-salvar-autoral" type="submit" class="btn btn-accent min-h-[44px] !px-6 whitespace-nowrap">
+                            <span id="btn-salvar-autoral-label">Criar deck autoral</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Editor de Cartas do Deck Autoral Selecionado -->
+            <div id="autoral-cartas-panel" class="hidden aero-panel p-4 sm:p-7 space-y-4 min-w-0">
+                <div class="flex items-center justify-between gap-3 border-b border-theme pb-3">
+                    <div class="min-w-0">
+                        <h3 class="font-poppins font-bold text-base sm:text-lg text-theme-primary">Cartas do Deck</h3>
+                        <p class="text-xs text-theme-muted">Adicione frente, verso e referência opcional (POH, RBAC, ICA).</p>
+                    </div>
+                    <span id="autoral-cartas-counter" class="aero-badge tabular-nums shrink-0" data-variant="neutral">0/50</span>
+                </div>
+
+                <form id="form-autoral-carta" class="space-y-3" novalidate>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="input-carta-frente" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Frente (pergunta) *</label>
+                            <textarea id="input-carta-frente" rows="3" maxlength="500" required placeholder="Pergunta ou conceito para recordar..." class="aero-textarea"></textarea>
+                        </div>
+                        <div class="space-y-1.5 min-w-0">
+                            <label for="input-carta-verso" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Verso (resposta) *</label>
+                            <textarea id="input-carta-verso" rows="3" maxlength="1000" required placeholder="Resposta objetiva e explicação..." class="aero-textarea"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-end gap-3">
+                        <div class="flex-1 space-y-1.5 min-w-0">
+                            <label for="input-carta-referencia" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Referência (opcional)</label>
+                            <input id="input-carta-referencia" type="text" maxlength="160" placeholder="Ex.: POH C172S Seção 3 / ICA 100-12" class="aero-input">
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button id="btn-cancelar-carta" type="button" class="hidden aero-btn whitespace-nowrap" data-variant="ghost">
+                                <span>Cancelar</span>
+                            </button>
+                            <button id="btn-salvar-carta" type="submit" class="aero-btn whitespace-nowrap" data-variant="primary">
+                                <span id="btn-salvar-carta-label">Adicionar carta</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div id="autoral-cartas-list" class="space-y-2.5 pt-2"></div>
+                <p id="autoral-cartas-empty" class="text-xs sm:text-sm text-theme-muted">
+                    Nenhuma carta adicionada ainda. Preencha frente e verso acima para começar.
+                </p>
+            </div>
+        </section>
+
+        <!-- Aba Comunidade: Vitrine Pública de Decks -->
+        <section id="deck-comunidade-panel" class="hidden aero-panel p-4 sm:p-7 space-y-5 min-w-0">
+            <div class="space-y-2 border-b border-theme pb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-poppins font-bold text-lg sm:text-xl text-theme-primary">Decks da Comunidade</h2>
+                    <span class="aero-badge" data-variant="nominal">Gratuito</span>
+                </div>
+                <p class="text-xs sm:text-sm text-theme-muted">
+                    Conteúdo compartilhado por instrutores e alunos. Apoio de revisão — não substitui o POH/AFM ou publicações oficiais.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="space-y-1.5 min-w-0">
+                    <label for="select-comunidade-curso" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Curso</label>
+                    <select id="select-comunidade-curso" class="aero-select">
+                        <option value="">Todos os cursos</option>
+                    </select>
+                </div>
+                <div class="space-y-1.5 min-w-0">
+                    <label for="select-comunidade-perfil" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Autor</label>
+                    <select id="select-comunidade-perfil" class="aero-select">
+                        <option value="">Todos os autores</option>
+                        <option value="INSTRUTOR">Instrutores</option>
+                        <option value="ALUNO">Alunos</option>
+                    </select>
+                </div>
+                <div class="space-y-1.5 min-w-0">
+                    <label for="input-comunidade-busca" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Buscar</label>
+                    <input id="input-comunidade-busca" type="search" maxlength="80" placeholder="Título ou tema..." class="aero-input">
+                </div>
+            </div>
+
+            <div id="comunidade-decks-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+            <div id="comunidade-empty" class="hidden aero-empty text-sm text-theme-muted">
+                Nenhum deck comunitário encontrado para esses filtros.
+            </div>
+            <div id="comunidade-paginacao" class="hidden flex items-center justify-between gap-3 pt-2 border-t border-theme">
+                <button id="btn-comunidade-prev" type="button" class="aero-btn" data-variant="secondary" data-size="sm">Anterior</button>
+                <span id="comunidade-page-info" class="text-xs text-theme-muted tabular-nums">Página 1 de 1</span>
+                <button id="btn-comunidade-next" type="button" class="aero-btn" data-variant="secondary" data-size="sm">Próxima</button>
+            </div>
+        </section>
+
         <!-- Sessão Interativa do Deck (Modo Foco + Palco de Altura Fixa + Física Tátil) -->
         <section id="estudos-sessao" class="hidden space-y-3.5 min-w-0">
 
@@ -272,6 +458,7 @@
                         <span id="flashcard-progresso-pct" class="aero-readout text-xs font-bold text-primary whitespace-nowrap tabular-nums">0%</span>
                     </div>
 
+                    <span id="hud-autor-badge" class="hidden aero-badge whitespace-nowrap" data-variant="neutral"></span>
                     <span id="hud-historico-badge" class="badge badge-warning tabular-nums">Errou 0 de 0</span>
                 </div>
             </div>
@@ -480,7 +667,112 @@
             </div>
         </section>
 
+        <!-- Estado Vazio de Deck Autoral sem Cartas -->
+        <section id="autoral-estudo-vazio" class="hidden aero-panel p-6 sm:p-10 text-center space-y-4">
+            <div class="space-y-1.5 max-w-md mx-auto">
+                <span class="aero-badge" data-variant="neutral">Deck autoral</span>
+                <h2 class="font-poppins font-bold text-lg sm:text-xl text-theme-primary">Este deck ainda não tem cartas</h2>
+                <p id="autoral-estudo-vazio-msg" class="text-sm text-theme-muted leading-relaxed">
+                    Adicione cartas frente e verso para iniciar sua sessão de Active Recall.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <button id="btn-autoral-vazio-editar" type="button" class="hidden btn btn-accent min-h-[44px] !px-5">
+                    <span>Adicionar cartas</span>
+                </button>
+                <button id="btn-autoral-vazio-voltar" type="button" class="aero-btn !px-5" data-variant="secondary">
+                    <span>Voltar</span>
+                </button>
+            </div>
+        </section>
+
     </main>
+
+    <!-- Modal de Prévia de Deck Compartilhado (?deck=SHARE_CODE ou Comunidade) -->
+    <div id="shared-deck-modal" role="dialog" aria-modal="true" aria-labelledby="shared-modal-title" class="hidden aero-modal-backdrop fixed inset-0 z-[115] items-center justify-center p-4 modal-backdrop-anim">
+        <div class="aero-modal w-full max-w-xl max-h-[90vh] overflow-y-auto p-5 sm:p-7 space-y-4 modal-panel-anim">
+            <div class="flex items-start justify-between gap-3">
+                <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="shared-modal-selo" class="aero-badge" data-variant="accent">Instrutor</span>
+                        <span id="shared-modal-curso" class="hidden aero-badge" data-variant="neutral"></span>
+                        <span class="aero-badge" data-variant="nominal">Gratuito</span>
+                    </div>
+                    <h2 id="shared-modal-title" class="font-poppins font-bold text-lg sm:text-xl text-theme-primary break-words">Prévia do Deck</h2>
+                    <p id="shared-modal-meta" class="text-xs text-theme-muted"></p>
+                </div>
+                <button id="shared-modal-close" type="button" aria-label="Fechar prévia" class="aero-icon-btn shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18"></path>
+                        <path d="m6 6 12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <p id="shared-modal-desc" class="text-sm text-theme-muted leading-relaxed"></p>
+
+            <div class="space-y-2">
+                <p class="text-xs font-poppins font-semibold uppercase tracking-wide text-theme-primary">Amostra de cartas</p>
+                <div id="shared-modal-amostra" class="space-y-2"></div>
+            </div>
+
+            <p class="text-xs text-theme-muted border-t border-theme pt-3">
+                Conteúdo comunitário de revisão — não substitui o POH/AFM ou publicações oficiais da ANAC.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-end gap-2.5">
+                <button id="shared-modal-report" type="button" class="hidden aero-btn mr-auto" data-variant="ghost" data-size="sm">
+                    <span>Denunciar</span>
+                </button>
+                <button id="shared-modal-remove" type="button" class="hidden aero-btn" data-variant="secondary">
+                    <span>Remover dos salvos</span>
+                </button>
+                <button id="shared-modal-save" type="button" class="hidden aero-btn" data-variant="secondary">
+                    <span>Salvar nos meus decks</span>
+                </button>
+                <button id="shared-modal-study" type="button" class="btn btn-accent min-h-[44px] !px-5">
+                    <span>Estudar agora</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Denúncia de Deck -->
+    <div id="report-deck-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title" class="hidden aero-modal-backdrop fixed inset-0 z-[118] items-center justify-center p-4 modal-backdrop-anim">
+        <div class="aero-modal w-full max-w-md p-5 sm:p-6 space-y-4 modal-panel-anim">
+            <div class="flex items-center justify-between gap-3">
+                <h2 id="report-modal-title" class="font-poppins font-bold text-lg text-theme-primary">Denunciar Deck</h2>
+                <button id="report-modal-close" type="button" aria-label="Fechar" class="aero-icon-btn">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M18 6 6 18"></path>
+                        <path d="m6 6 12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <form id="form-report-deck" class="space-y-3" novalidate>
+                <div class="space-y-1.5">
+                    <label for="select-report-motivo" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Motivo *</label>
+                    <select id="select-report-motivo" class="aero-select" required>
+                        <option value="erro_tecnico">Erro técnico ou regulatório</option>
+                        <option value="conteudo_inadequado">Conteúdo inadequado</option>
+                        <option value="direitos_autorais">Direitos autorais</option>
+                        <option value="spam">Spam ou propaganda</option>
+                    </select>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label for="input-report-detalhe" class="block text-xs font-poppins font-semibold text-theme-primary uppercase tracking-wide">Detalhes (opcional)</label>
+                    <textarea id="input-report-detalhe" rows="3" maxlength="280" placeholder="Explique brevemente o problema encontrado..." class="aero-textarea"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button id="report-modal-cancel" type="button" class="aero-btn" data-variant="ghost">Cancelar</button>
+                    <button id="report-modal-submit" type="submit" class="btn btn-accent min-h-[44px] !px-5">Enviar denúncia</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
     <!-- Modal de Zoom (Lightbox) para Imagens de Cartas e Instrumentos -->
     <div id="image-lightbox" role="dialog" aria-modal="true" aria-label="Visualização ampliada da imagem" class="hidden aero-modal-backdrop fixed inset-0 z-[120] items-center justify-center p-4 sm:p-8 modal-backdrop-anim">

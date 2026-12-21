@@ -82,7 +82,7 @@ export function initFooter() {
     createFooterLink('./index.html', 'Início'),
     createFooterLink('./login.html', 'Entrar ou criar conta'),
     createFooterLink('./dashboard.html', 'Painel de simulados'),
-    createFooterLink('./estudos.html', 'Decks')
+    createFooterLink('./estudos.html', 'Deck')
   );
   platCol.append(platTitle, platList);
 

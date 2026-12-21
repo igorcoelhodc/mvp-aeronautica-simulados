@@ -320,12 +320,25 @@ def main() -> int:
 
     # 5. Contratos obrigatórios preservados
     navbar_txt = (ROOT / "frontend" / "js" / "navbar.js").read_text(encoding="utf-8")
-    for token in ("nav-estudos", "menu-aparencia", "./estudos.html"):
+    for token in ("nav-estudos", "menu-aparencia", "./estudos.html", "'Deck'"):
         if token not in navbar_txt:
             errors.append(f"frontend/js/navbar.js: contrato '{token}' ausente")
 
+    footer_txt = (ROOT / "frontend" / "js" / "footer.js").read_text(encoding="utf-8")
+    if "createFooterLink('./estudos.html', 'Deck')" not in footer_txt:
+        errors.append("frontend/js/footer.js: link isolado deve usar 'Deck'")
+
     estudos_txt = (ROOT / "frontend" / "estudos.html").read_text(encoding="utf-8")
-    for token in ('data-tour="estudos-filtros"', 'data-tour="estudos-card"', "Errei", "Quase", "Sei"):
+    for token in (
+        "<title>Deck | Aeronáutica Simulados</title>",
+        'data-tour="estudos-filtros"',
+        'data-tour="estudos-card"',
+        "Errei",
+        "Quase",
+        "Sei",
+        "Meus Decks",
+        "Decks da Comunidade",
+    ):
         if token not in estudos_txt:
             errors.append(f"frontend/estudos.html: contrato '{token}' ausente")
 

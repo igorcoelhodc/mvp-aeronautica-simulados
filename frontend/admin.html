@@ -699,6 +699,42 @@
             <div id="lista-questoes" class="space-y-4"></div>
 
             <div id="questoes-pagination-bottom" class="hidden"></div>
+
+            <!-- Subseção Admin: Moderação de Decks da Comunidade -->
+            <div id="admin-decks-moderacao" data-admin-only="true" class="pt-6 border-t border-theme space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <h3 class="font-poppins font-bold text-lg text-theme-primary">Moderação de Decks</h3>
+                        <p class="text-xs text-theme-muted">Aprove decks enviados por alunos, revise denúncias ou oculte conteúdo inadequado.</p>
+                    </div>
+                    <span id="admin-decks-count" class="aero-badge tabular-nums" data-variant="accent">0</span>
+                </div>
+
+                <div class="flex flex-wrap items-end gap-3">
+                    <div class="space-y-1 min-w-0">
+                        <label for="admin-decks-status" class="block text-xs font-poppins font-semibold text-theme-muted">Status</label>
+                        <select id="admin-decks-status" class="aero-select">
+                            <option value="">Todos</option>
+                            <option value="PENDENTE" selected>Pendentes</option>
+                            <option value="ATIVO">Ativos</option>
+                            <option value="OCULTO">Ocultos</option>
+                        </select>
+                    </div>
+                    <label class="inline-flex items-center gap-2 min-h-[44px] px-3 aero-surface cursor-pointer text-xs font-medium text-theme-primary">
+                        <input id="admin-decks-denuncias" type="checkbox" class="w-4 h-4">
+                        <span>Apenas com denúncias abertas</span>
+                    </label>
+                    <button id="btn-atualizar-admin-decks" type="button" class="aero-btn" data-variant="secondary" data-size="sm">
+                        <span>Atualizar</span>
+                    </button>
+                </div>
+
+                <div id="admin-decks-feedback" role="alert" class="hidden"></div>
+                <div id="admin-decks-list" class="space-y-3"></div>
+                <div id="admin-decks-empty" class="hidden aero-empty text-xs sm:text-sm text-theme-muted">
+                    Nenhum deck encontrado para este filtro de moderação.
+                </div>
+            </div>
         </section>
 
         <!-- PAINEL 4: Gestão de Alunos e Reset de Senha -->

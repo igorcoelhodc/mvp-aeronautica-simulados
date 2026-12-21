@@ -305,7 +305,7 @@
     var pStudy = document.createElement('p');
     pStudy.className = 'text-xs sm:text-sm text-theme-muted leading-relaxed';
     pStudy.textContent =
-      'Monte Decks com as questões que você errou nos simulados, salve até 2 favoritos e revise rápido no celular ou no PC.';
+      'Monte Decks com as questões que você errou, crie seus próprios decks autorais, compartilhe por link e explore a comunidade.';
 
     bodyStudy.append(hStudy, pStudy);
     cardStudy.append(iconStudy, bodyStudy);
@@ -474,7 +474,7 @@
         },
         title: 'Monte ou salve seu Deck',
         description:
-          'Escolha a disciplina, a janela de provas e a dificuldade. Você também pode salvar até 2 Decks para abrir em 1 clique.',
+          'Escolha o curso, a janela de provas e a dificuldade, ou salve seus Decks favoritos para abrir em 1 clique.',
       },
       {
         getTarget: function () {
