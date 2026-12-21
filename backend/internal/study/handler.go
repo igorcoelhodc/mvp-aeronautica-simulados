@@ -118,7 +118,7 @@ func (h *Handler) SalvarRevisao(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, out)
 }
 
-// ListDecks trata GET /api/estudos/decks.
+// ListDecks trata GET /api/estudos/decks mantendo retrocompatibilidade com "decks" e adicionando meus_decks/decks_salvos/cotas.
 func (h *Handler) ListDecks(w http.ResponseWriter, r *http.Request) {
 	claims, ok := claimsFromCtx(r.Context())
 	if !ok {
@@ -126,7 +126,7 @@ func (h *Handler) ListDecks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	decks, err := h.service.ListDecks(r.Context(), claims.Subject)
+	resp, err := h.service.ListDecksWithQuotas(r.Context(), claims.Subject, claims.Perfil)
 	if err != nil {
 		var valErr *ValidationError
 		if errors.As(err, &valErr) {
@@ -137,7 +137,7 @@ func (h *Handler) ListDecks(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	writeJSON(w, http.StatusOK, map[string]any{"decks": decks})
+	writeJSON(w, http.StatusOK, resp)
 }
 
 // CreateDeck trata POST /api/estudos/decks.
@@ -154,7 +154,7 @@ func (h *Handler) CreateDeck(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	deck, err := h.service.CreateDeck(r.Context(), claims.Subject, req)
+	deck, err := h.service.CreateDeck(r.Context(), claims.Subject, claims.Perfil, req)
 	if err != nil {
 		var valErr *ValidationError
 		if errors.As(err, &valErr) {
@@ -162,7 +162,7 @@ func (h *Handler) CreateDeck(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if errors.Is(err, ErrDeckLimitReached) {
-			writeJSONError(w, http.StatusConflict, "Você já atingiu o limite de 2 decks salvos. Exclua um para criar outro.")
+			writeJSONError(w, http.StatusConflict, "Você atingiu o limite de decks de filtro salvos. Exclua um para criar outro.")
 			return
 		}
 		writeJSONError(w, http.StatusInternalServerError, "Erro ao salvar deck.")
@@ -181,7 +181,7 @@ func (h *Handler) DeleteDeck(w http.ResponseWriter, r *http.Request) {
 	}
 
 	deckID := chi.URLParam(r, "id")
-	if err := h.service.DeleteDeck(r.Context(), claims.Subject, deckID); err != nil {
+	if err := h.service.DeleteDeck(r.Context(), claims.Subject, claims.Perfil, deckID); err != nil {
 		var valErr *ValidationError
 		if errors.As(err, &valErr) {
 			writeJSONError(w, http.StatusBadRequest, valErr.Message)

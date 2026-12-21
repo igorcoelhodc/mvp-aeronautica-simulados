@@ -469,8 +469,8 @@ func (s *Service) ListDecks(ctx context.Context, usuarioID string) ([]SavedDeck,
 	return decks, nil
 }
 
-// CreateDeck valida e cria um novo deck salvo respeitando o limite de 2 por usuário.
-func (s *Service) CreateDeck(ctx context.Context, usuarioID string, raw CreateDeckInput) (SavedDeck, error) {
+// CreateDeck valida e cria um novo deck de filtro respeitando a cota do perfil.
+func (s *Service) CreateDeck(ctx context.Context, usuarioID string, perfil string, raw CreateDeckInput) (SavedDeck, error) {
 	uid := strings.ToLower(strings.TrimSpace(usuarioID))
 	if !isValidUUID(uid) {
 		return SavedDeck{}, &ValidationError{Message: "Usuário inválido."}
@@ -481,11 +481,12 @@ func (s *Service) CreateDeck(ctx context.Context, usuarioID string, raw CreateDe
 		return SavedDeck{}, err
 	}
 
-	return s.repo.CreateSavedDeck(ctx, uid, nome, filtros)
+	quotas := QuotasForRole(perfil)
+	return s.repo.CreateSavedDeck(ctx, uid, nome, filtros, quotas.FiltroLimite)
 }
 
-// DeleteDeck exclui um deck salvo pertencente ao usuário autenticado.
-func (s *Service) DeleteDeck(ctx context.Context, usuarioID string, deckID string) error {
+// DeleteDeck exclui um deck pertencente ao usuário autenticado (ou qualquer deck se ADMIN).
+func (s *Service) DeleteDeck(ctx context.Context, usuarioID string, perfil string, deckID string) error {
 	uid := strings.ToLower(strings.TrimSpace(usuarioID))
 	if !isValidUUID(uid) {
 		return &ValidationError{Message: "Usuário inválido."}
@@ -496,5 +497,6 @@ func (s *Service) DeleteDeck(ctx context.Context, usuarioID string, deckID strin
 		return &ValidationError{Message: "ID do deck inválido."}
 	}
 
-	return s.repo.DeleteSavedDeck(ctx, uid, did)
+	isAdmin := strings.EqualFold(strings.TrimSpace(perfil), "ADMIN")
+	return s.repo.DeleteSavedDeck(ctx, uid, did, isAdmin)
 }

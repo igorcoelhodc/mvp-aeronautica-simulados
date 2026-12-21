@@ -84,6 +84,8 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 	changePassLimiter := ratelimit.NewLimiter(ctx, 5, 3)
 	telemetryLimiter := ratelimit.NewLimiter(ctx, 60, 20)
 	simuladoCreateLimiter := ratelimit.NewLimiterWithRate(ctx, 10.0/3600.0, 5)
+	deckCreateShareLimiter := ratelimit.NewLimiter(ctx, 10, 5)
+	deckCardCrudLimiter := ratelimit.NewLimiter(ctx, 60, 20)
 
 	userOrIPKeyFn := func(req *http.Request) string {
 		if claims, ok := auth.ClaimsFromContext(req.Context()); ok {
@@ -136,9 +138,27 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 			r.Get("/resumo", studyHandler.GetResumo)
 			r.Post("/flashcards/gerar", studyHandler.GerarFlashcards)
 			r.Post("/revisoes", studyHandler.SalvarRevisao)
+
 			r.Get("/decks", studyHandler.ListDecks)
-			r.Post("/decks", studyHandler.CreateDeck)
+			r.With(ratelimit.Middleware(deckCreateShareLimiter, userOrIPKeyFn)).Post("/decks", studyHandler.CreateDeck)
+
+			// Rotas estáticas antes de /decks/{id}
+			r.With(ratelimit.Middleware(deckCreateShareLimiter, userOrIPKeyFn)).Post("/decks/autorais", studyHandler.CreateAuthorialDeck)
+			r.Get("/decks/comunidade", studyHandler.ListCommunityDecks)
+			r.Get("/decks/compartilhados/{shareCode}", studyHandler.GetSharedDeckPreview)
+			r.With(ratelimit.Middleware(deckCreateShareLimiter, userOrIPKeyFn)).Post("/decks/compartilhados/{shareCode}/salvar", studyHandler.SaveSharedDeck)
+			r.Delete("/decks/salvos/{deckId}", studyHandler.RemoveThirdPartySavedDeck)
+			r.Post("/decks/cartas/{cartaId}/avaliar", studyHandler.SaveAuthorialCardReview)
+
+			r.With(ratelimit.Middleware(deckCreateShareLimiter, userOrIPKeyFn)).Put("/decks/{id}", studyHandler.UpdateAuthorialDeck)
 			r.Delete("/decks/{id}", studyHandler.DeleteDeck)
+			r.Post("/decks/{id}/estudar", studyHandler.StudyAuthorialDeck)
+			r.With(ratelimit.Middleware(deckCreateShareLimiter, userOrIPKeyFn)).Post("/decks/{id}/denunciar", studyHandler.ReportDeck)
+
+			r.Get("/decks/{id}/cartas", studyHandler.ListDeckCards)
+			r.With(ratelimit.Middleware(deckCardCrudLimiter, userOrIPKeyFn)).Post("/decks/{id}/cartas", studyHandler.CreateDeckCard)
+			r.With(ratelimit.Middleware(deckCardCrudLimiter, userOrIPKeyFn)).Put("/decks/{id}/cartas/{cartaId}", studyHandler.UpdateDeckCard)
+			r.With(ratelimit.Middleware(deckCardCrudLimiter, userOrIPKeyFn)).Delete("/decks/{id}/cartas/{cartaId}", studyHandler.DeleteDeckCard)
 		})
 
 		r.Route("/admin", func(r chi.Router) {
@@ -170,6 +190,8 @@ func NewRouter(ctx context.Context, pool *pgxpool.Pool, tokens *auth.TokenManage
 				r.Patch("/usuarios/{id}/perfil", curadoriaHandler.UpdatePerfilUsuario)
 				r.Get("/metricas", curadoriaHandler.GetAdminMetricas)
 				r.Get("/analytics/resumo", analyticsHandler.GetResumo)
+				r.Get("/decks", studyHandler.ListAdminDecks)
+				r.Put("/decks/{id}/moderacao", studyHandler.ModerateDeck)
 			})
 		})
 	})
